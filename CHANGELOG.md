@@ -1,0 +1,33 @@
+# Changelog
+
+All notable fixes and feature changes to OpenWindow are documented here.
+
+> **Format**: loosely based on [Keep a Changelog](https://keepachangelog.com/), grouped by date descending. Each entry references the originating PR (when available) and names the area from the conventional-commit prefix.
+>
+> **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openwindow/wiki) is the public-facing main wiki — architecture, protocol, module and platform docs. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR fixes belong here, not as new wiki pages.
+
+## 2026-11-23
+
+### feat(ui): redesign the QML app as a dark "instrument panel"
+
+**What:** New design system (`ui/qml/style/`: `Theme` tokens plus a custom Quick Controls style `OWStyle`), bundled IBM Plex Mono/Sans (SIL OFL 1.1), shared components (`Card`, `Readout`, `PageHeader`, `Badge`) and a rail-nav shell with page transitions. Every page was redone: dashboard with big readouts and tick meters, sortable process/port tables, a tiling control surface with a workspace strip, download rows with progress, wallpaper tiles and an alert-rule editor. Fixed along the way: the dashboard battery card never populated, disk meters filled the whole bar regardless of usage, and text-field placeholders were invisible. See `ui/DESIGN.md`.
+
+**Verified:** Qt tests pass; zero QML warnings offscreen against a live daemon; every page viewed in a real window on macOS. **Not verified:** Windows/Linux rendering.
+
+### feat: download manager, wallpaper manager, system monitor, multi-display tiling with hotkeys, Windows and Linux backends
+
+**What:** Added `openwindow-downloads` (segmented resumable HTTP, queue, speed limit, librqbit torrents), `openwindow-wallpaper` plus the Qt renderer `live/` (`openwindow-live`: video, gif, image and aurora/matrix/waves scenes at the desktop layer, supervised with restart), process/port/stats-history/sensors/alerts methods, multi-display tiling with `config.toml`, float rules, resize/balance, macOS global hotkeys (CGEventTap) and AXObserver events, a Windows (Win32) backend, Linux backends (X11, Hyprland, Sway), and a full QML UI for all of it. The idle daemon uses about 2% CPU (release): window notifications run only while tiling is enabled and process disk IO is sampled every 5 s.
+
+**Verified:** workspace clippy/fmt/tests on macOS; live on macOS: tiling four real windows, real alt+N keystrokes, restore on disable, a 30 MB download with matching SHA-256, live wallpaper restart after kill, process/port kill on owned children, clean daemon shutdown. **Never run:** the Windows and Linux backends, wallpaper placement there, real torrent swarms, multi-display hardware. See `docs/wiki/platform-support.md`.
+
+### feat(tiling): tiling window manager core with 10 workspaces on macOS
+
+**What:** New crates `openwindow-layout` (dwindle/tall/wide/fullscreen geometry) and `openwindow-tiling` (workspaces, focus, swap, float), plus `TilingEngine` in `openwindow-core` that applies them through the new `WindowBackend` methods (`managed_windows`, `set_frames`, `focus_window`, `focused_window`, `display_area`). macOS implements them with the Accessibility API. Workspace switches park hidden windows at the display's bottom-right corner; disabling or stopping the daemon restores original frames. New protocol methods `tiling.*`, `windows.managed|set_frame|focus` and CLI `openwindow tiling ...`. Tiling is off until `openwindow tiling enable`.
+
+**Verified:** unit tests (layout, tiling state, engine against a fake desktop) and a live `set_frame` on a real window. **Not verified live:** multi-window tiling and workspace switching on a real desktop. **Not implemented:** hotkeys, multi-monitor, event-driven retiling, Windows/Linux backends.
+
+### feat: project bootstrap — Rust daemon, CLI and Qt/QML UI
+
+**What:** Added the Cargo workspace (`openwindow-core`, `-stats`, `-ports`, `-platform`, `-daemon`, `-cli`) and a Qt 6 / QML client in `ui/`. The daemon `openwindowd` serves newline-delimited JSON over a per-user local socket (`ping`, `stats.snapshot`, `ports.list`, `ports.kill`, `windows.list`). Window listing works on macOS; Windows and Linux return an explicit "not implemented" error.
+
+**Not yet implemented:** tiling/layout, download manager, wallpaper manager (static and live), Windows and Linux window backends. See `docs/wiki/roadmap.md`.
