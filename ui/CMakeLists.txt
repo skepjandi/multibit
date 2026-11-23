@@ -1,0 +1,100 @@
+cmake_minimum_required(VERSION 3.21)
+project(openwindow-ui VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+
+# Only LGPL Qt modules: no Qt Charts / Graphs / other GPL-only components.
+find_package(Qt6 6.5 REQUIRED COMPONENTS Quick QuickControls2 Network Widgets)
+find_package(Qt6 OPTIONAL_COMPONENTS Test QuickTest)
+qt_standard_project_setup(REQUIRES 6.5)
+
+qt_policy(SET QTP0004 NEW)
+set_source_files_properties(qml/style/Theme.qml qml/Api.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
+# The client is a library so the unit tests link the same code as the app.
+qt_add_library(openwindow-client STATIC src/DaemonClient.cpp src/DaemonClient.h)
+target_include_directories(openwindow-client PUBLIC src)
+target_link_libraries(openwindow-client PUBLIC Qt6::Quick Qt6::Network)
+
+qt_add_executable(openwindow-ui src/main.cpp src/Desktop.h src/Tray.h)
+
+# The custom Quick Controls style, design tokens and bundled fonts (IBM Plex, SIL OFL 1.1).
+qt_add_qml_module(openwindow-style
+    URI OWStyle
+    VERSION 1.0
+    STATIC
+    QML_FILES
+        qml/style/Theme.qml
+        qml/style/Button.qml
+        qml/style/CheckBox.qml
+        qml/style/ComboBox.qml
+        qml/style/Dialog.qml
+        qml/style/DialogButtonBox.qml
+        qml/style/Frame.qml
+        qml/style/ItemDelegate.qml
+        qml/style/Label.qml
+        qml/style/Menu.qml
+        qml/style/MenuItem.qml
+        qml/style/Pane.qml
+        qml/style/ProgressBar.qml
+        qml/style/ScrollBar.qml
+        qml/style/ScrollView.qml
+        qml/style/SpinBox.qml
+        qml/style/Switch.qml
+        qml/style/TextArea.qml
+        qml/style/TextField.qml
+        qml/style/ToolButton.qml
+        qml/style/ToolTip.qml
+    RESOURCES
+        qml/style/fonts/IBMPlexMono-Regular.ttf
+        qml/style/fonts/IBMPlexMono-Medium.ttf
+        qml/style/fonts/IBMPlexMono-SemiBold.ttf
+        qml/style/fonts/IBMPlexSans-Regular.ttf
+        qml/style/fonts/IBMPlexSans-Medium.ttf
+        qml/style/fonts/IBMPlexSans-SemiBold.ttf
+        qml/style/fonts/OFL-IBM-Plex.txt
+)
+target_link_libraries(openwindow-style PRIVATE Qt6::Quick Qt6::QuickControls2)
+
+qt_add_qml_module(openwindow-ui
+    URI OpenWindow
+    VERSION 1.0
+    QML_FILES
+        qml/Main.qml
+        qml/Dashboard.qml
+        qml/Processes.qml
+        qml/Ports.qml
+        qml/Windows.qml
+        qml/Downloads.qml
+        qml/Wallpapers.qml
+        qml/Settings.qml
+        qml/Api.qml
+        qml/DaemonPoll.qml
+        qml/Card.qml
+        qml/ErrorNote.qml
+        qml/Readout.qml
+        qml/PageHeader.qml
+        qml/Badge.qml
+        qml/LineChart.qml
+        qml/DirectionPad.qml
+        qml/TrayIcon.qml
+        qml/Format.js
+    RESOURCES
+        qml/icons/tray.png
+)
+
+target_link_libraries(openwindow-ui PRIVATE openwindow-client openwindow-styleplugin Qt6::Quick Qt6::QuickControls2 Qt6::Widgets)
+
+if(Qt6Test_FOUND AND Qt6QuickTest_FOUND)
+    enable_testing()
+    qt_add_executable(tst_client tests/tst_client.cpp)
+    target_link_libraries(tst_client PRIVATE openwindow-client Qt6::Test)
+    add_test(NAME tst_client COMMAND tst_client)
+
+    qt_add_executable(tst_format tests/tst_format.cpp)
+    target_compile_definitions(tst_format PRIVATE QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests")
+    target_link_libraries(tst_format PRIVATE Qt6::QuickTest Qt6::Quick)
+    add_test(NAME tst_format COMMAND tst_format)
+endif()
