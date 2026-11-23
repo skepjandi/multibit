@@ -10,7 +10,7 @@ All notable fixes and feature changes to OpenWindow are documented here.
 
 ### feat(brand): logo, app icons and v0.0.1 release packaging
 
-**What:** Added the OpenWindow mark (2x2 tiles, one lit amber) and wordmark under `assets/logo/` (SVG, PNG set, `.icns`, `.ico`, tray glyph, social preview) and used it in the README, wiki index, window/tray/dock icon, macOS bundle, Windows exe resource and Linux desktop entry. Added packaging scripts for macOS (`.app` in a DMG), Windows (MinGW cross-build zip) and Linux (podman, bundled Qt tarball). The app now starts a sibling `openwindowd` if none is running. Workspace version is now `0.0.1` (was `0.1.0`).
+**What:** Added the OpenWindow mark (2x2 tiles, one lit amber) and wordmark under `assets/logo/` (SVG, PNG set, `.icns`, `.ico`, tray glyph, social preview) and used it in the README, wiki index, window/tray/dock icon, macOS bundle, Windows exe resource and Linux desktop entry. Added packaging scripts for macOS (`.app` in a DMG), Windows (MinGW cross-build zip) and Linux (podman: x86_64 CLI tarball). The app now starts a sibling `openwindowd` if none is running. Workspace version is now `0.0.1` (was `0.1.0`).
 
 **Verified:** see `docs/wiki/packaging.md` (macOS bundle run for real; Windows daemon and CLI run under Wine; Linux in containers). **Not verified:** real Windows and Linux desktops; signing/notarisation not set up.
 
