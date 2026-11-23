@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+
+# Rust
+target/
+
+# Qt / CMake
+/build-ui/
+/ui/build/
+CMakeUserPresets.txt
+
+# IDE
+.idea/
+.vscode/
+
+# Agent worktrees
+.worktrees/
+
+# Secrets
+.env
+/live/build/
