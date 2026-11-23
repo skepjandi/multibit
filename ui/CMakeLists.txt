@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(openwindow-ui VERSION 0.1.0 LANGUAGES CXX)
+project(openwindow-ui VERSION 0.0.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -83,7 +83,16 @@ qt_add_qml_module(openwindow-ui
         qml/Format.js
     RESOURCES
         qml/icons/tray.png
+        qml/icons/tray@2x.png
+        qml/icons/openwindow-256.png
+        qml/icons/openwindow-512.png
 )
+
+if(WIN32)
+    # Embeds the application icon in the .exe (Explorer, taskbar, Alt-Tab).
+    target_sources(openwindow-ui PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../packaging/windows/openwindow.rc)
+    set_target_properties(openwindow-ui PROPERTIES WIN32_EXECUTABLE TRUE)
+endif()
 
 target_link_libraries(openwindow-ui PRIVATE openwindow-client openwindow-styleplugin Qt6::Quick Qt6::QuickControls2 Qt6::Widgets)
 
