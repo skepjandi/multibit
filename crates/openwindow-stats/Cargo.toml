@@ -1,0 +1,23 @@
+[package]
+name = "openwindow-stats"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+sysinfo.workspace = true
+
+[target.'cfg(any(windows, target_os = "linux"))'.dependencies]
+# Loaded dynamically at runtime (libloading); absence of NVIDIA drivers is not an error.
+nvml-wrapper = "0.11"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = ["Win32_System_Power"] }
+
+[dev-dependencies]
+tempfile = "3"

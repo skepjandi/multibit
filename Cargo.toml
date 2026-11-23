@@ -1,0 +1,29 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/skepjandi/openwindow"
+rust-version = "1.80"
+
+[workspace.dependencies]
+openwindow-core = { path = "crates/openwindow-core" }
+openwindow-stats = { path = "crates/openwindow-stats" }
+openwindow-ports = { path = "crates/openwindow-ports" }
+openwindow-platform = { path = "crates/openwindow-platform" }
+openwindow-config = { path = "crates/openwindow-config" }
+openwindow-downloads = { path = "crates/openwindow-downloads" }
+openwindow-wallpaper = { path = "crates/openwindow-wallpaper" }
+openwindow-layout = { path = "crates/openwindow-layout" }
+openwindow-tiling = { path = "crates/openwindow-tiling" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "io-util", "sync", "time", "signal"] }
+interprocess = { version = "2", features = ["tokio"] }
+sysinfo = "0.37"
+listeners = "0.6"
+clap = { version = "4", features = ["derive"] }

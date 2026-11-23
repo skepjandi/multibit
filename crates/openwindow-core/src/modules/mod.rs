@@ -1,0 +1,23 @@
+//! Feature modules plugged into [`crate::Service`]. Each module owns a method namespace.
+
+use serde_json::Value;
+
+pub mod downloads;
+pub mod system;
+pub mod wallpaper;
+
+pub trait Module: Send + Sync {
+    /// `None` when `method` is not in this module's namespace; otherwise the call's result.
+    fn handle(&self, method: &str, params: &Value) -> Option<Result<Value, String>>;
+
+    /// Called once on daemon shutdown (stop children, flush state).
+    fn shutdown(&self) {}
+}
+
+pub fn all() -> Vec<Box<dyn Module>> {
+    vec![
+        Box::new(downloads::Downloads::new()),
+        Box::new(wallpaper::Wallpaper::new()),
+        Box::new(system::System::new()),
+    ]
+}
