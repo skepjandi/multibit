@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=OpenWindow
+Comment=Tiling windows, ports, downloads, wallpapers and system monitor
+Exec=openwindow-ui
+Icon=openwindow
+Terminal=false
+Categories=Utility;System;
+StartupWMClass=openwindow-ui

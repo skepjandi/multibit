@@ -19,3 +19,4 @@ CMakeUserPresets.txt
 # Secrets
 .env
 /live/build/
+/dist/
