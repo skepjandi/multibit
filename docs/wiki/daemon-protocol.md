@@ -1,0 +1,53 @@
+# Daemon Protocol
+
+> Wire format and methods served by `openwindowd`. Source: `crates/openwindow-core/src/protocol.rs`, `service.rs`, `ipc.rs`.
+
+## Endpoint
+
+| OS | Endpoint |
+|----|----------|
+| macOS / Linux | `$XDG_RUNTIME_DIR/openwindow/openwindow.sock`, else `$TMPDIR/openwindow/openwindow.sock`, else `/tmp/openwindow/openwindow.sock` |
+| Windows | namespaced pipe `openwindow` (`\\.\pipe\openwindow`) |
+
+The unix socket's directory is created with mode `0700` by `ipc::prepare`. The Windows pipe path is derived from the `interprocess` namespaced name and has not been tested on Windows yet.
+
+## Framing
+
+One JSON object per line (`\n`-terminated). The server answers each request with one response line; responses on a connection arrive in request order.
+
+```json
+{"id": 1, "method": "ports.kill", "params": {"pid": 4242}}
+{"id": 1, "result": null}
+{"id": 1, "error": "refusing to terminate pid 1"}
+```
+
+`result` and `error` are mutually exclusive and omitted when absent. A line that is not valid JSON yields `{"id": 0, "error": "invalid request: ..."}`.
+
+## Methods
+
+| Method | Params | Result |
+|--------|--------|--------|
+| `ping` | none | `{ "version": string }` |
+| `stats.snapshot` | none | `Snapshot` — see [Ports & Stats](./ports-and-stats.md) |
+| `ports.list` | none | `PortEntry[]` |
+| `ports.kill` | `{ "pid": u32 }` | `null`; error if pid is 0/1, the daemon itself, missing, or cannot be killed |
+| `windows.list` | none | `WindowInfo[]` (every layer-0 window, read-only); error `window management is not implemented for <os> yet` where unsupported |
+| `windows.managed` | none | `WindowInfo[]` — standard, non-minimized, non-fullscreen windows. macOS: needs Accessibility |
+| `windows.set_frame` | `{ id, x, y, width, height }` | `null`; unknown ids are skipped silently |
+| `windows.focus` | `{ id }` | `null` |
+| `tiling.status` | none | `{ enabled, last_error, active_workspace, workspaces: [{ index, layout, windows, focused }], floating }` |
+| `tiling.enable` | `{ enabled: bool }` | status. Enabling fails fast if the backend or permission is missing; disabling restores every window's pre-tiling frame |
+| `tiling.focus` / `tiling.swap` | `{ direction: left\|right\|up\|down }` | `null` |
+| `tiling.workspace` | `{ index }` (1–10) | `null` |
+| `tiling.move_to_workspace` | `{ index }` (1–10) | `null` |
+| `tiling.layout` | `{ layout: dwindle\|bsp\|tall\|wide\|fullscreen }` | `null`; applies to the active workspace |
+| `tiling.toggle_float` | none | `null` |
+
+All `tiling.*` commands except `status` and `enable` fail with `tiling is disabled; enable it first` while disabled.
+
+Unknown methods return `unknown method: <name>`.
+
+## Compatibility rules
+
+- Adding methods or result fields is non-breaking.
+- Renaming/removing methods or changing param/result shape requires a version bump and updating this page, the CLI and `ui/src/DaemonClient.cpp`.

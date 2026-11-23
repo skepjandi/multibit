@@ -1,0 +1,11 @@
+# Roadmap
+
+> What is not built yet. Everything built is listed in [Platform Support](./platform-support.md).
+
+1. **Run Windows and Linux for real.** The Windows backend, Linux backends, Windows/Linux wallpaper placement and the UI on those OSes are written and type-checked but never run. CI builds them; someone must run them on real machines and fix what breaks.
+2. **Windows/Linux event-driven retiling** (`WindowBackend::watch`): `SetWinEventHook`, X11 property events, Hyprland/Sway event sockets. They poll today.
+3. **Tree layouts** (i3/AeroSpace style nested splits, interactive resize, window borders, animations). Layouts today are flat lists.
+4. **Torrent seeding across daemon restarts**, DHT/tracker discovery verified against a real swarm; browser extension for download capture (native messaging).
+5. **Stats extras:** history in SQLite beyond one hour, GPU temperature on macOS, per-process network.
+6. **Input sharing (maybe):** beamer (Python, GPL-3.0) shares one keyboard/mouse across machines; out of scope, noted as a possible module.
+7. **Packaging:** notarised DMG, Homebrew cask, winget, Flathub; Mac App Store feasibility study (see Platform Support).

@@ -1,0 +1,50 @@
+# OpenWindow Wiki
+
+> Project knowledge base for contributors and AI agents. All pages are automatically synced to the [GitHub Wiki](https://github.com/skepjandi/openwindow/wiki) on every merge to `main`.
+
+## Pages
+
+| Page | Description |
+|------|-------------|
+| [Setup](./setup.md) | Prerequisites, build, run the daemon, CLI and UI |
+| [Architecture](./architecture.md) | Tech stack, crate layout, data flow, design decisions |
+| [Daemon Protocol](./daemon-protocol.md) | Socket location, wire format, every method with params and results |
+| [Window Manager](./window-manager.md) | Layout engine, tiling state, engine and backend trait |
+| [Tiling & Hotkeys](./tiling-and-hotkeys.md) | Multi-display, `config.toml`, global hotkeys, events, tiling methods |
+| [Windows Backend](./windows-backend.md) | Win32 window management and hotkeys |
+| [Linux Backend](./linux-backend.md) | X11, Hyprland and Sway backends |
+| [System Monitor](./system-monitor.md) | Processes, ports, stats history, sensors, alerts |
+| [Downloads](./downloads.md) | HTTP segmented downloader and torrents |
+| [Wallpaper](./wallpaper.md) | Static and live wallpapers, library, rotation, `openwindow-live` |
+| [Ports & Stats](./ports-and-stats.md) | Port manager and performance snapshot modules (overview) |
+| [UI](./ui.md) | Qt 6 / QML client structure and daemon connection |
+| [Platform Support](./platform-support.md) | What works on macOS, Windows, Linux; permissions; store/sandbox constraints |
+| [Development Guide](./development-guide.md) | Dev commands, troubleshooting, contributing |
+| [Roadmap](./roadmap.md) | What is not built yet |
+
+## Quick Start
+
+```bash
+cargo build --workspace
+./target/debug/openwindowd &        # daemon
+./target/debug/openwindow stats     # CLI client
+cmake -S ui -B build-ui -DCMAKE_PREFIX_PATH=/opt/homebrew && cmake --build build-ui
+./build-ui/openwindow-ui            # QML client
+cmake -S live -B live/build -DCMAKE_PREFIX_PATH=/opt/homebrew && cmake --build live/build   # live wallpaper renderer (put next to openwindowd)
+```
+
+## AI Agent Note
+
+If you are an AI agent modifying code in this repository, read [Architecture](./architecture.md) before making significant changes. Any change to the protocol, a module, an OS backend or the UI must update the corresponding wiki page. See `AGENTS.md` for the full wiki-first rule.
+
+## Documentation Philosophy
+
+- **For contributors:** `docs/wiki/` is the source of truth; `CHANGELOG.md` records individual fixes.
+- **For AI agents:** every method, crate and platform limitation is documented here with precise names and paths.
+- **Wiki sync:** edit `docs/wiki/*.md` and open a PR. The CI workflow (`.github/workflows/sync-wiki.yml`) mirrors changes to the GitHub Wiki automatically.
+
+## See Also
+
+- [GitHub Wiki](https://github.com/skepjandi/openwindow/wiki)
+- [CHANGELOG.md](../../CHANGELOG.md)
+- [AGENTS.md](../../AGENTS.md)
