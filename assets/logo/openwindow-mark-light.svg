@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="OpenWindow">
+  <title>OpenWindow</title>
+  <rect x="0" y="0" width="54" height="54" rx="3" fill="#c4c7ce"/>
+    <rect x="66" y="0" width="54" height="54" rx="3" fill="#c4c7ce"/>
+    <rect x="0" y="66" width="54" height="54" rx="3" fill="#c4c7ce"/>
+    <rect x="66" y="66" width="54" height="54" rx="3" fill="#ffb224"/>
+</svg>

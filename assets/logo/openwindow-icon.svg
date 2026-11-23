@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="OpenWindow">
+  <title>OpenWindow</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a1c21"/><stop offset="1" stop-color="#0a0b0d"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1024" height="1024" rx="228" fill="url(#bg)"/>
+  <rect x="3" y="3" width="1018" height="1018" rx="225" fill="none" stroke="#353941" stroke-width="6"/>
+  <rect x="212" y="212" width="270" height="270" rx="22" fill="#4a4f59"/>
+    <rect x="554" y="212" width="270" height="270" rx="22" fill="#4a4f59"/>
+    <rect x="212" y="554" width="270" height="270" rx="22" fill="#4a4f59"/>
+    <rect x="554" y="554" width="270" height="270" rx="22" fill="#ffb224"/>
+</svg>
