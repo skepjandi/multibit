@@ -8,6 +8,12 @@ All notable fixes and feature changes to OpenWindow are documented here.
 
 ## 2026-11-23
 
+### feat(brand): logo, app icons and v0.0.1 release packaging
+
+**What:** Added the OpenWindow mark (2x2 tiles, one lit amber) and wordmark under `assets/logo/` (SVG, PNG set, `.icns`, `.ico`, tray glyph, social preview) and used it in the README, wiki index, window/tray/dock icon, macOS bundle, Windows exe resource and Linux desktop entry. Added packaging scripts for macOS (`.app` in a DMG), Windows (MinGW cross-build zip) and Linux (podman, bundled Qt tarball). The app now starts a sibling `openwindowd` if none is running. Workspace version is now `0.0.1` (was `0.1.0`).
+
+**Verified:** see `docs/wiki/packaging.md` (macOS bundle run for real; Windows daemon and CLI run under Wine; Linux in containers). **Not verified:** real Windows and Linux desktops; signing/notarisation not set up.
+
 ### feat(ui): redesign the QML app as a dark "instrument panel"
 
 **What:** New design system (`ui/qml/style/`: `Theme` tokens plus a custom Quick Controls style `OWStyle`), bundled IBM Plex Mono/Sans (SIL OFL 1.1), shared components (`Card`, `Readout`, `PageHeader`, `Badge`) and a rail-nav shell with page transitions. Every page was redone: dashboard with big readouts and tick meters, sortable process/port tables, a tiling control surface with a workspace strip, download rows with progress, wallpaper tiles and an alert-rule editor. Fixed along the way: the dashboard battery card never populated, disk meters filled the whole bar regardless of usage, and text-field placeholders were invisible. See `ui/DESIGN.md`.
