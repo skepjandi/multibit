@@ -5,6 +5,11 @@
 #include <QApplication>
 #include <QFont>
 #include <QFontDatabase>
+#include <QIcon>
+#include <QProcess>
+#include <QTimer>
+#include <QCoreApplication>
+#include <QFileInfo>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
@@ -20,6 +25,7 @@ int main(int argc, char *argv[])
         QFontDatabase::addApplicationFont(
             QStringLiteral(":/qt/qml/OWStyle/qml/style/fonts/IBMPlex%1.ttf").arg(QLatin1String(face)));
     }
+    app.setWindowIcon(QIcon(QStringLiteral(":/qt/qml/OpenWindow/qml/icons/openwindow-512.png")));
     QFont base(QStringLiteral("IBM Plex Sans"));
     base.setPixelSize(13);
     app.setFont(base);
@@ -40,5 +46,23 @@ int main(int argc, char *argv[])
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule("OpenWindow", "Main");
+
+    // A packaged install ships `openwindowd` next to this executable. If the daemon is not
+    // answering shortly after launch, start it so a double-clicked app works out of the box.
+    // Development builds have no sibling daemon, so this does nothing there.
+    if (qEnvironmentVariableIsEmpty("OPENWINDOW_NO_AUTOSTART")) {
+#ifdef Q_OS_WIN
+        const QString daemonName = QStringLiteral("openwindowd.exe");
+#else
+        const QString daemonName = QStringLiteral("openwindowd");
+#endif
+        const QString daemonPath = QCoreApplication::applicationDirPath() + QLatin1Char('/') + daemonName;
+        if (QFileInfo::exists(daemonPath)) {
+            QTimer::singleShot(1500, &app, [&client, daemonPath] {
+                if (!client.connected())
+                    QProcess::startDetached(daemonPath, {});
+            });
+        }
+    }
     return app.exec();
 }
