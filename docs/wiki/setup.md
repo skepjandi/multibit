@@ -27,7 +27,7 @@ cp live/build/openwindow-live target/debug/    # the daemon looks next to its ow
 
 ```bash
 ./target/debug/openwindowd           # daemon; Ctrl-C or SIGTERM to stop
-./target/debug/openwindow ping       # CLI: {"version": "0.1.0"}
+./target/debug/openwindow ping       # CLI: {"version": "0.0.1"}
 ./build-ui/openwindow-ui             # QML UI; reconnects every 3 s if the daemon is down
 ```
 

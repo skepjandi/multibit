@@ -2038,7 +2038,7 @@ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
 name = "openwindow-cli"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "clap",
  "interprocess",
@@ -2048,7 +2048,7 @@ dependencies = [
 
 [[package]]
 name = "openwindow-config"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "openwindow-layout",
  "serde",
@@ -2059,7 +2059,7 @@ dependencies = [
 
 [[package]]
 name = "openwindow-core"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "openwindow-config",
  "openwindow-downloads",
@@ -2076,7 +2076,7 @@ dependencies = [
 
 [[package]]
 name = "openwindow-daemon"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "interprocess",
  "openwindow-config",
@@ -2088,7 +2088,7 @@ dependencies = [
 
 [[package]]
 name = "openwindow-downloads"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "futures-util",
  "librqbit",
@@ -2107,14 +2107,14 @@ dependencies = [
 
 [[package]]
 name = "openwindow-layout"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "openwindow-platform"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "accessibility-sys",
  "core-foundation",
@@ -2129,7 +2129,7 @@ dependencies = [
 
 [[package]]
 name = "openwindow-ports"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "libc",
  "listeners",
@@ -2141,7 +2141,7 @@ dependencies = [
 
 [[package]]
 name = "openwindow-stats"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "nvml-wrapper",
  "serde",
@@ -2154,7 +2154,7 @@ dependencies = [
 
 [[package]]
 name = "openwindow-tiling"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "openwindow-layout",
  "serde",
@@ -2163,7 +2163,7 @@ dependencies = [
 
 [[package]]
 name = "openwindow-wallpaper"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "fastrand",
  "libc",

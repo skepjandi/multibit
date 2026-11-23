@@ -1,3 +1,5 @@
+<p align="center"><img alt="OpenWindow" src="https://raw.githubusercontent.com/skepjandi/openwindow/main/assets/logo/openwindow-logo-light.svg" height="72"></p>
+
 # OpenWindow Wiki
 
 > Project knowledge base for contributors and AI agents. All pages are automatically synced to the [GitHub Wiki](https://github.com/skepjandi/openwindow/wiki) on every merge to `main`.
@@ -20,6 +22,7 @@
 | [UI](./ui.md) | Qt 6 / QML client structure and daemon connection |
 | [Platform Support](./platform-support.md) | What works on macOS, Windows, Linux; permissions; store/sandbox constraints |
 | [Development Guide](./development-guide.md) | Dev commands, troubleshooting, contributing |
+| [Packaging](./packaging.md) | Release artifacts, how they are built and what was verified |
 | [Roadmap](./roadmap.md) | What is not built yet |
 
 ## Quick Start

@@ -60,3 +60,17 @@ The brief lives in `ui/DESIGN.md`; the short version:
 - **Shortcuts:** Cmd/Ctrl+1..7 switch pages (Qt's `Ctrl` is Cmd on macOS).
 
 Verified: both Qt tests pass, zero QML warnings offscreen against a live daemon, and every page was inspected in a real window on macOS. Not verified: Windows and Linux rendering, and the populated states of the wallpaper tiles and live downloads.
+
+## Brand assets
+
+The mark is a 2x2 grid of tiles with the bottom-right tile lit amber: a tiled desktop with one focused window. Sources and rasters live in `assets/logo/`:
+
+| File | Use |
+|---|---|
+| `openwindow-mark.svg`, `openwindow-mark-light.svg` | mark only, for dark / light backgrounds |
+| `openwindow-logo-dark.svg`, `openwindow-logo-light.svg` | mark + OPENWINDOW wordmark (IBM Plex Mono SemiBold, text outlined to paths, no font needed) |
+| `openwindow-icon.svg`, `png/`, `openwindow.icns`, `openwindow.ico` | application icon (macOS bundle, Windows exe via `packaging/windows/openwindow.rc`, Linux `.desktop`) |
+| `openwindow-glyph.svg` | small glyph for the tray (`ui/qml/icons/tray.png`, `tray@2x.png`) |
+| `social-preview.png` | 1280x640 GitHub social preview (upload under Settings > General) |
+
+Colors: tiles `#4a4f59` on dark (`#c4c7ce` on light), accent `#ffb224`, background `#0a0b0d`. Regenerate with the script described in `assets/logo/README.md`.
