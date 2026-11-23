@@ -22,16 +22,16 @@ A Rust daemon (`openwindowd`) owns all OS access; a CLI (`openwindow`) and a Qt 
 
 ## Download
 
-[v0.0.1](https://github.com/skepjandi/openwindow/releases/tag/v0.0.1) is the first release. It is early software: the macOS build is the one that has been run and tested end to end.
+[v0.0.1](https://github.com/skepjandi/openwindow/releases/tag/v0.0.1) is the first release. It is early software: only the macOS build has been run on its real OS. Windows and Linux ship the daemon and command line only (no GUI yet).
 
-| Platform | File | Contains | Verified |
+| Platform | File | Contains | What was verified |
 |---|---|---|---|
-| macOS (Apple silicon, macOS 26+) | `OpenWindow-0.0.1-macos-arm64.dmg` | app, daemon, CLI, live-wallpaper renderer | run and tested on macOS |
-| macOS (Apple silicon) | `openwindow-0.0.1-macos-arm64-cli.tar.gz` | daemon and CLI only | run and tested on macOS |
-| Windows (x64) | `openwindow-0.0.1-windows-x86_64.zip` | daemon and CLI only (no GUI yet) | cross-compiled; see release notes |
-| Linux (x64) | `openwindow-0.0.1-linux-x86_64.tar.gz` | app, daemon, CLI, live-wallpaper renderer, bundled Qt | run in a container only |
+| macOS (Apple silicon, macOS 26+) | `OpenWindow-0.0.1-macos-arm64.dmg` | app, daemon, CLI, live-wallpaper renderer | Installed from the DMG and run on macOS |
+| macOS (Apple silicon) | `openwindow-0.0.1-macos-arm64-cli.tar.gz` | daemon and CLI | Run on macOS |
+| Windows (x64) | `openwindow-0.0.1-windows-x86_64.zip` | daemon and CLI | Cross-compiled; run under Wine only, not on real Windows |
+| Linux (x86_64, glibc 2.35+) | `openwindow-0.0.1-linux-x86_64-cli.tar.gz` | daemon and CLI | Cross-compiled; the same code was run as an aarch64 build in a container. The x86_64 files were not executed |
 
-The builds are unsigned (macOS: ad hoc). Each release lists SHA-256 checksums. First launch on macOS: right-click the app, then Open, or `xattr -dr com.apple.quarantine /Applications/OpenWindow.app`. The app starts its own daemon when it opens.
+All builds are unsigned (the macOS app is signed ad hoc). SHA-256 checksums are in the release notes. First launch on macOS: right-click the app, then Open, or `xattr -dr com.apple.quarantine /Applications/OpenWindow.app`. The app starts its own daemon when it opens. Details and limits: [docs/wiki/packaging.md](docs/wiki/packaging.md).
 
 ## Status
 
