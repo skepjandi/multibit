@@ -8,6 +8,12 @@ All notable fixes and feature changes to MultiBit are documented here.
 
 ## 2026-11-24
 
+### feat(brand): new logo
+
+**What:** Replaced the placeholder 2x2-tiles mark with an indigo rounded tile holding a tiled window layout (white, mint, amber). Regenerated every asset under `assets/logo/` (SVG mark, light/dark lockups, app icon, PNG set, `.icns`, `.ico`, social preview, which also said OPENWINDOW), and the window and tray icons in `ui/qml/icons/`. Removed `multibit-glyph.svg` and `multibit-mark-light.svg`: the tile carries its own background, so one mark serves both themes. Updated `make-logo.py` and the wiki brand section.
+
+**Verified:** SVGs rendered with `rsvg-convert`; social preview and light/dark lockups inspected. **Not verified:** the app built and run with the new icons, the `.ico` on Windows, and the 16 px tray rendering on a real menu bar.
+
 ### fix(core,cleaner): tiling disable with no display, disk on a symlinked root
 
 **What:** `tiling.enable false` no longer fails (and leaves tiling stuck on) when the OS reports no displays, e.g. while the display sleeps; it restores recorded frames and always leaves the enabled state. A failed `tiling.enable true` now rolls back instead of staying enabled with an error. `disk.analyze` accepts a root that is a symlink to a directory (`/tmp` on macOS) and its 3 000 000-entry cap now stops the whole walk. `multibit awake trigger enable|disable|remove` help says the argument is the numeric id. Switching to an empty workspace on macOS no longer flips back after ~1 s: macOS clamps a parked window about 50 px above the bottom edge, which the parked-window check did not accept, so the daemon took the still-focused hidden window as a focus change. The Wallpapers page's Online card no longer logs two QML TypeErrors on load (combo box index is -1 until its model settles).

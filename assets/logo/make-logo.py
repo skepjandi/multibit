@@ -3,7 +3,7 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 
 FONT = "ui/qml/style/fonts/IBMPlexMono-SemiBold.ttf"  # run from the repo root
-AMBER = "#ffb224"
+INDIGO, MINT, AMBER, WHITE = "#2b2a6f", "#7cf0c8", "#ffb547", "#ffffff"
 
 def text_path(text, size, tracking):
     f = TTFont(FONT); gs = f.getGlyphSet(); cmap = f.getBestCmap(); upm = f["head"].unitsPerEm
@@ -17,59 +17,40 @@ def text_path(text, size, tracking):
         x += gs[g].width * s + tracking
     return " ".join(parts), x - tracking
 
-def tiles(x0, y0, size, gap, radius, neutral):
-    out = []
-    for i in range(4):
-        cx = x0 + (i % 2) * (size + gap); cy = y0 + (i // 2) * (size + gap)
-        fill = AMBER if i == 3 else neutral
-        out.append(f'<rect x="{cx}" y="{cy}" width="{size}" height="{size}" rx="{radius}" fill="{fill}"/>')
-    return "\n    ".join(out)
+# The mark: an indigo rounded tile holding a tiled window layout (one tall pane, a mint pane,
+# an amber and a white bar). Coordinates are on a 256 grid; the tile spans 16..240.
+TILE = f"""<rect x="16" y="16" width="224" height="224" rx="56" fill="{INDIGO}"/>
+  <rect x="48" y="48" width="64" height="160" rx="20" fill="{WHITE}"/>
+  <rect x="128" y="48" width="80" height="72" rx="20" fill="{MINT}"/>
+  <rect x="128" y="136" width="32" height="72" rx="16" fill="{AMBER}"/>
+  <rect x="176" y="136" width="32" height="72" rx="16" fill="{WHITE}"/>"""
 
-# ---- mark only (transparent): 2x2 tiles ----
-def mark(neutral):
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="MultiBit">
+def svg(box, w, h, body):
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="{box}" width="{w}" height="{h}" role="img" aria-label="MultiBit">
   <title>MultiBit</title>
-  {tiles(0,0,54,12,3,neutral)}
+  {body}
 </svg>
 '''
-# ---- horizontal lockup: mark + MULTIBIT ----
-def lockup(neutral, ink, sub):
+
+# ---- mark / app icon / tray: the tile alone (same artwork, rasterised at different sizes) ----
+def mark(size):
+    return svg("16 16 224 224", size, size, TILE)
+
+# ---- horizontal lockup: tile + MULTIBIT ----
+def lockup(ink, sub):
     d, w = text_path("MULTIBIT", 56, 9)
     ds, ws = text_path("desktop control", 21, 2)
     W = 120 + 40 + max(w, ws) + 8
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.0f} 120" width="{W:.0f}" height="120" role="img" aria-label="MultiBit">
-  <title>MultiBit</title>
-  {tiles(0,0,54,12,3,neutral)}
+    body = f'''<g transform="scale(0.5357) translate(-16 -16)">
+  {TILE}
+  </g>
   <path transform="translate(160 66)" fill="{ink}" d="{d}"/>
-  <path transform="translate(161 102)" fill="{sub}" d="{ds}"/>
-</svg>
-'''
-# ---- app icon: dark rounded square, mark centered ----
-def icon():
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="MultiBit">
-  <title>MultiBit</title>
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1a1c21"/><stop offset="1" stop-color="#0a0b0d"/>
-    </linearGradient>
-  </defs>
-  <rect x="0" y="0" width="1024" height="1024" rx="228" fill="url(#bg)"/>
-  <rect x="3" y="3" width="1018" height="1018" rx="225" fill="none" stroke="#353941" stroke-width="6"/>
-  {tiles(212,212,270,72,22,"#4a4f59")}
-</svg>
-'''
-# ---- tray / small glyph: no background, bolder gap ----
-def glyph():
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="MultiBit">
-  <title>MultiBit</title>
-  {tiles(4,4,26,4,2,"#9a9da5")}
-</svg>
-'''
+  <path transform="translate(161 102)" fill="{sub}" d="{ds}"/>'''
+    return svg(f"0 0 {W:.0f} 120", f"{W:.0f}", 120, body)
+
 w = lambda p, s: open(p, "w").write(s)
-w("assets/logo/multibit-mark.svg", mark("#4a4f59"))
-w("assets/logo/multibit-mark-light.svg", mark("#c4c7ce"))
-w("assets/logo/multibit-logo-dark.svg", lockup("#4a4f59", "#ece9e2", "#9a9da5"))
-w("assets/logo/multibit-logo-light.svg", lockup("#c4c7ce", "#0a0b0d", "#62666e"))
-w("assets/logo/multibit-icon.svg", icon())
-w("assets/logo/multibit-glyph.svg", glyph())
+w("assets/logo/multibit-mark.svg", mark(120))
+w("assets/logo/multibit-icon.svg", mark(1024))
+w("assets/logo/multibit-logo-dark.svg", lockup("#ece9e2", "#9a9da5"))
+w("assets/logo/multibit-logo-light.svg", lockup("#0a0b0d", "#62666e"))
 print("ok")

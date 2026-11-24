@@ -68,14 +68,13 @@ Verified: both Qt tests pass, zero QML warnings offscreen against a live daemon,
 
 ## Brand assets
 
-The mark is a 2x2 grid of tiles with the bottom-right tile lit amber: a tiled desktop with one focused window. Sources and rasters live in `assets/logo/`:
+The mark is an indigo rounded tile holding a tiled window layout (a tall white pane, a mint pane, an amber and a white bar): a tiled desktop. Sources and rasters live in `assets/logo/`:
 
 | File | Use |
 |---|---|
-| `multibit-mark.svg`, `multibit-mark-light.svg` | mark only, for dark / light backgrounds |
+| `multibit-mark.svg` | mark only (the tile carries its own background, so it works on light and dark) |
 | `multibit-logo-dark.svg`, `multibit-logo-light.svg` | mark + MULTIBIT wordmark (IBM Plex Mono SemiBold, text outlined to paths, no font needed) |
-| `multibit-icon.svg`, `png/`, `multibit.icns`, `multibit.ico` | application icon (macOS bundle, Windows exe via `packaging/windows/multibit.rc`, Linux `.desktop`) |
-| `multibit-glyph.svg` | small glyph for the tray (`ui/qml/icons/tray.png`, `tray@2x.png`) |
+| `multibit-icon.svg`, `png/`, `multibit.icns`, `multibit.ico` | application icon (macOS bundle, Windows exe via `packaging/windows/multibit.rc`, Linux `.desktop`); the tray icon (`ui/qml/icons/tray.png`, `tray@2x.png`) is the same artwork at 64 and 128 px |
 | `social-preview.png` | 1280x640 GitHub social preview (upload under Settings > General) |
 
-Colors: tiles `#4a4f59` on dark (`#c4c7ce` on light), accent `#ffb224`, background `#0a0b0d`. Regenerate with the script described in `assets/logo/README.md`.
+Colors: indigo `#2b2a6f`, mint `#7cf0c8`, amber `#ffb547`, white; wordmark ink `#0a0b0d` on light, `#ece9e2` on dark. Regenerate with the script described in `assets/logo/README.md`.
