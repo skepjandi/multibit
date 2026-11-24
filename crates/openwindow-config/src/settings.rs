@@ -656,4 +656,26 @@ mod tests {
         assert_eq!(v["hotkeys"]["alt+h"]["method"], "tiling.focus");
         assert_eq!(v["tiling"]["layout"], "dwindle");
     }
+
+    #[test]
+    fn accepts_menubar_methods_as_hotkey_actions() {
+        let c = Config::parse(
+            r#"
+            [hotkeys]
+            "alt+shift+m" = { method = "menubar.toggle", params = { section = "hidden" } }
+            "alt+shift+s" = { method = "menubar.search.show" }
+            "#,
+        )
+        .unwrap();
+        let find = |chord: &str| c.hotkeys.0.iter().find(|e| e.chord == chord).unwrap();
+        assert_eq!(find("alt+shift+m").action.method, "menubar.toggle");
+        assert_eq!(
+            find("alt+shift+m").action.params,
+            serde_json::json!({ "section": "hidden" })
+        );
+        assert_eq!(find("alt+shift+s").action.method, "menubar.search.show");
+        assert!(default_hotkeys()
+            .iter()
+            .all(|e| !e.action.method.starts_with("menubar.")));
+    }
 }
