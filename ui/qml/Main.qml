@@ -36,7 +36,7 @@ ApplicationWindow {
     readonly property var pages: [
         qsTr("Dashboard"), qsTr("Processes"), qsTr("Ports"), qsTr("Windows & Tiling"),
         qsTr("Downloads"), qsTr("Clipboard"), qsTr("Keyboard"), qsTr("Wallpapers"), qsTr("Cleaner"), qsTr("Settings"), qsTr("Menu Bar"),
-        qsTr("Awake"), qsTr("Mouse")
+        qsTr("Awake"), qsTr("Mouse"), qsTr("Equalizer")
     ]
     property string toast: ""
     readonly property bool tilingOn: !!(tilingState.result && tilingState.result.enabled)
@@ -272,6 +272,7 @@ ApplicationWindow {
                 MenuBarPage {}
                 Awake {}
                 MousePage {}
+                Equalizer {}
 
                 // One short fade-and-rise per page change.
                 ParallelAnimation {

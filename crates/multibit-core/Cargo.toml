@@ -22,6 +22,7 @@ multibit-keyboard.workspace = true
 multibit-wallpaper.workspace = true
 multibit-cleaner.workspace = true
 multibit-awake.workspace = true
+multibit-eq.workspace = true
 multibit-mouse.workspace = true
 
 [target.'cfg(unix)'.dependencies]

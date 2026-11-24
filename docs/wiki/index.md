@@ -23,6 +23,7 @@
 | [Mouse](./mouse.md) | Mouse customization: smooth scrolling, button remaps, drag gestures, per-app profiles, pointer tuning |
 | [Wallpaper](./wallpaper.md) | Static and live wallpapers, library, rotation, `multibit-live` |
 | [Awake](./awake.md) | Keep-awake sessions and triggers (Amphetamine feature set): display/closed-display/screen saver/drive-alive options |
+| [Equalizer](./equalizer.md) | System-wide equalizer reading the Equalizer APO configuration language: filters, graphic EQ, convolution, VST, loudness, relay between devices |
 | [Cleaner](./cleaner.md) | Disk cleanup, project-artifact purge, installer sweep, disk usage analysis |
 | [Ports & Stats](./ports-and-stats.md) | Port manager and performance snapshot modules (overview) |
 | [UI](./ui.md) | Qt 6 / QML client structure and daemon connection |
