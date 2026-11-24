@@ -35,7 +35,8 @@ ApplicationWindow {
 
     readonly property var pages: [
         qsTr("Dashboard"), qsTr("Processes"), qsTr("Ports"), qsTr("Windows & Tiling"),
-        qsTr("Downloads"), qsTr("Clipboard"), qsTr("Wallpapers"), qsTr("Cleaner"), qsTr("Settings"), qsTr("Menu Bar")
+        qsTr("Downloads"), qsTr("Clipboard"), qsTr("Wallpapers"), qsTr("Cleaner"), qsTr("Settings"), qsTr("Menu Bar"),
+        qsTr("Awake")
     ]
     property string toast: ""
     readonly property bool tilingOn: !!(tilingState.result && tilingState.result.enabled)
@@ -60,7 +61,8 @@ ApplicationWindow {
         model: root.pages.length
         delegate: Item {
             Shortcut {
-                sequence: "Ctrl+" + (index + 1)
+                // Ctrl+1..9, Ctrl+0 for the tenth page, Ctrl+Shift+1.. beyond that.
+                sequence: index < 9 ? "Ctrl+" + (index + 1) : index === 9 ? "Ctrl+0" : "Ctrl+Shift+" + (index - 9)
                 onActivated: nav.currentIndex = index
             }
         }
@@ -267,6 +269,7 @@ ApplicationWindow {
                 Cleaner {}
                 Settings {}
                 MenuBarPage {}
+                Awake {}
 
                 // One short fade-and-rise per page change.
                 ParallelAnimation {
