@@ -389,6 +389,140 @@ ScrollView {
             }
 
             Card {
+                title: qsTr("Online")
+                meta: qsTr("free sources")
+                Layout.fillWidth: true
+                property var sources: []
+                property var results: []
+                property string status: ""
+                property bool busy: false
+                id: online
+                Component.onCompleted: Api.call("wallpaper.online.sources", {}, function (r, e) { if (e === "") online.sources = r })
+                function search() {
+                    busy = true; status = ""
+                    Api.call("wallpaper.online.search", { source: sources[sourceBox.currentIndex].id, query: onlineQuery.text.trim() }, function (r, e) {
+                        online.busy = false
+                        if (e === "") { online.results = r; online.status = r.length === 0 ? qsTr("No results.") : "" }
+                        else online.status = e
+                    })
+                }
+                function fetch(url, thenSet) {
+                    busy = true; status = ""
+                    Api.call("wallpaper.online.download", { url: url }, function (r, e) {
+                        online.busy = false
+                        if (e !== "") { online.status = e; return }
+                        libraryPoll.refresh()
+                        if (thenSet) page.run("wallpaper.set", page.target({ path: r.path }))
+                    })
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    ComboBox {
+                        id: sourceBox
+                        Accessible.name: qsTr("Wallpaper source")
+                        model: online.sources.map(s => s.name)
+                    }
+                    TextField {
+                        id: onlineQuery
+                        Layout.fillWidth: true
+                        placeholderText: qsTr("Search (Wallhaven); empty shows the top list")
+                        enabled: online.sources.length > 0 && online.sources[sourceBox.currentIndex].id === "wallhaven"
+                        Accessible.name: qsTr("Search wallpapers")
+                        onAccepted: searchButton.clicked()
+                    }
+                    Button {
+                        id: searchButton
+                        text: qsTr("Search")
+                        highlighted: true
+                        enabled: !online.busy && online.sources.length > 0
+                        onClicked: online.search()
+                    }
+                }
+                DataText {
+                    visible: online.sources.length > 0
+                    text: online.sources.length > 0 ? online.sources[sourceBox.currentIndex].license : ""
+                    wrapMode: Text.WordWrap
+                    elide: Text.ElideNone
+                    Layout.fillWidth: true
+                }
+                ErrorNote { message: online.status; Layout.fillWidth: true }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 12
+                    Repeater {
+                        model: online.results
+                        delegate: Rectangle {
+                            id: otile
+                            width: 204
+                            height: ocol.implicitHeight + 16
+                            radius: Theme.radius
+                            color: Theme.bg1
+                            border.width: 1
+                            border.color: Theme.line
+                            ColumnLayout {
+                                id: ocol
+                                x: 8; y: 8
+                                width: parent.width - 16
+                                spacing: 6
+                                Rectangle {
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 104
+                                    color: Theme.bg0
+                                    clip: true
+                                    Image {
+                                        anchors.fill: parent
+                                        source: modelData.thumb
+                                        fillMode: Image.PreserveAspectCrop
+                                        asynchronous: true
+                                    }
+                                }
+                                Text {
+                                    text: modelData.title
+                                    font.family: Theme.mono
+                                    font.pixelSize: 12
+                                    color: Theme.text
+                                    elide: Text.ElideRight
+                                    Layout.fillWidth: true
+                                }
+                                Text {
+                                    text: modelData.width + "\u00d7" + modelData.height
+                                    font.family: Theme.mono
+                                    font.pixelSize: 11
+                                    color: Theme.faint
+                                    Layout.fillWidth: true
+                                }
+                                RowLayout {
+                                    spacing: 4
+                                    Layout.fillWidth: true
+                                    Button {
+                                        text: qsTr("Set")
+                                        enabled: !online.busy
+                                        Accessible.name: qsTr("Download and set %1").arg(modelData.title)
+                                        onClicked: online.fetch(modelData.url, true)
+                                    }
+                                    Button {
+                                        text: qsTr("Add")
+                                        enabled: !online.busy
+                                        Accessible.name: qsTr("Add %1 to library").arg(modelData.title)
+                                        onClicked: online.fetch(modelData.url, false)
+                                    }
+                                    Item { Layout.fillWidth: true }
+                                    Button {
+                                        flat: true
+                                        text: qsTr("Page")
+                                        visible: modelData.page_url !== ""
+                                        Accessible.name: qsTr("Open %1 in the browser").arg(modelData.title)
+                                        onClicked: Qt.openUrlExternally(modelData.page_url)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Card {
                 title: qsTr("Rotation")
                 Layout.fillWidth: true
                 RowLayout {

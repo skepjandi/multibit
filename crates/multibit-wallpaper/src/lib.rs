@@ -7,6 +7,7 @@ pub mod library;
 pub mod live;
 pub mod media;
 mod mode;
+pub mod online;
 pub mod rotation;
 mod service;
 

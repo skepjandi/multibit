@@ -8,6 +8,12 @@ All notable fixes and feature changes to MultiBit are documented here.
 
 ## 2026-11-24
 
+### feat(wallpaper): free online wallpaper sources
+
+**What:** `wallpaper.online.sources|search|download`: browse Wallhaven (SFW) and the Bing daily image and download into the library (HTTPS, fixed hosts, no redirects, 100 MiB cap). Online card on the Wallpapers page.
+
+**Verified / Not verified:** unit tests for parsing, URL validation and the size cap; live search and download of both sources on macOS through the daemon. The QML card was not run.
+
 ### feat(mouse): mouse customization (smooth scrolling, button remaps, gestures, per-app profiles) on macOS
 
 **What:** New crate `multibit-mouse` and `mouse.*` methods: smooth scrolling (off/regular/high, speed, trackpad simulation with momentum, reverse direction, modifier scroll modes), remapping of any button by click, double or triple click, hold or drag with optional keyboard modifiers to system actions, shortcuts, other buttons or scroll modes, drag gestures (scroll and navigate, Spaces and Mission Control, Desktop and Launchpad), per-app profiles, pointer acceleration and speed, and capture of a button press. Settings persist owner-only to `<data dir>/mouse/settings.json`. Adds `multibit mouse ...` and a Mouse page in the UI. The macOS backend is a `CGEventTap`; other OSes report unsupported. Clean-room: inspired by the public feature set of Mac Mouse Fix, no code read or copied (its license forbids derivatives without its payment system). See `docs/wiki/mouse.md`.
