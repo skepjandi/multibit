@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Builds dist/OpenWindow-<version>-macos-<arch>.dmg: OpenWindow.app with the UI, the daemon, the
-# CLI and the live-wallpaper renderer inside (Contents/MacOS), Qt deployed by macdeployqt, ad-hoc
+# CLI, the live-wallpaper renderer and the menu bar helper inside (Contents/MacOS), Qt deployed by macdeployqt, ad-hoc
 # signed. Run from the repo root after building the Rust workspace and both Qt projects:
 #   cargo build --release --workspace
 #   cmake -S ui   -B build-ui      -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=$(brew --prefix)
 #   cmake -S live -B live/build    -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=$(brew --prefix)
-#   cmake --build build-ui && cmake --build live/build && scripts/package-macos.sh
+#   cmake -S menubar -B menubar/build -G Ninja -DCMAKE_BUILD_TYPE=Release   # menu bar helper, system frameworks only
+#   cmake --build build-ui && cmake --build live/build && cmake --build menubar/build && scripts/package-macos.sh
 set -euo pipefail
 
 VERSION="${VERSION:-0.0.1}"
@@ -14,12 +15,13 @@ ARCH="${ARCH:-$(uname -m)}"
 RUST_BIN="${RUST_BIN:-${CARGO_TARGET_DIR:-target}/release}"
 UI_BIN="${UI_BIN:-build-ui/openwindow-ui}"
 LIVE_BIN="${LIVE_BIN:-live/build/openwindow-live}"
+MENUBAR_BIN="${MENUBAR_BIN:-menubar/build/openwindow-menubar}"
 QT_BINS="${QT_BINS:-$(qmake6 -query QT_INSTALL_BINS)}"
 DIST=dist
 APP="$DIST/stage/OpenWindow.app"
 NAME="OpenWindow-$VERSION-macos-$ARCH"
 
-for f in "$RUST_BIN/openwindowd" "$RUST_BIN/openwindow" "$UI_BIN" "$LIVE_BIN"; do
+for f in "$RUST_BIN/openwindowd" "$RUST_BIN/openwindow" "$UI_BIN" "$LIVE_BIN" "$MENUBAR_BIN"; do
   [ -x "$f" ] || { echo "missing build output: $f" >&2; exit 1; }
 done
 
@@ -27,6 +29,9 @@ rm -rf "$DIST/stage" "$DIST/$NAME.dmg"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$UI_BIN" "$APP/Contents/MacOS/openwindow-ui"
 cp "$LIVE_BIN" "$APP/Contents/MacOS/openwindow-live"
+# Links only system frameworks (AppKit, ScreenCaptureKit, ...): nothing to deploy. The daemon finds it
+# next to itself and supervises it; it is covered by the ad-hoc signature below.
+cp "$MENUBAR_BIN" "$APP/Contents/MacOS/openwindow-menubar"
 cp "$RUST_BIN/openwindowd" "$RUST_BIN/openwindow" "$APP/Contents/MacOS/"
 cp assets/logo/openwindow.icns "$APP/Contents/Resources/openwindow.icns"
 sed "s/@VERSION@/$VERSION/g" packaging/macos/Info.plist.in > "$APP/Contents/Info.plist"
@@ -86,6 +91,11 @@ OpenWindow $VERSION for macOS $MINOS or later ($ARCH)
        xattr -dr com.apple.quarantine /Applications/OpenWindow.app
 3. Grant Accessibility (System Settings > Privacy & Security > Accessibility) for window tiling
    and global hotkeys. The app starts its own daemon (openwindowd) when it opens.
+4. Menu bar manager (hide/show menu bar items): the daemon starts the bundled helper
+   openwindow-menubar on demand. Window titles in its item list and item images need Screen
+   Recording (System Settings > Privacy & Security > Screen & System Audio Recording); moving
+   and clicking items needs Accessibility. Quitting OpenWindow (daemon) stops the helper, which
+   returns every hidden item to the menu bar.
 
 Command line tools live inside the app:
    /Applications/OpenWindow.app/Contents/MacOS/openwindow ping
@@ -97,7 +107,7 @@ hdiutil create -quiet -volname "OpenWindow $VERSION" -srcfolder "$DIST/stage/dmg
 # Standalone CLI + daemon for people who do not want the app.
 CLI="openwindow-$VERSION-macos-$ARCH-cli"
 mkdir -p "$DIST/stage/$CLI"
-cp "$RUST_BIN/openwindowd" "$RUST_BIN/openwindow" LICENSE "$DIST/stage/$CLI/"
+cp "$RUST_BIN/openwindowd" "$RUST_BIN/openwindow" "$MENUBAR_BIN" LICENSE "$DIST/stage/$CLI/"
 tar -C "$DIST/stage" -czf "$DIST/$CLI.tar.gz" "$CLI"
 
 ( cd "$DIST" && shasum -a 256 "$NAME.dmg" "$CLI.tar.gz" > "$NAME.sha256" )
