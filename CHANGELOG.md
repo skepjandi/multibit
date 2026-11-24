@@ -16,6 +16,12 @@ All notable fixes and feature changes to OpenWindow are documented here.
 
 **Verified:** helper, sections, settings, item enumeration and images, tint overlay, bar and search panels, daemon proxy and supervision end to end on macOS 26; 331 Rust tests and native unit/smoke tests pass. **Not verified:** Cmd-drag move and synthesized clicks (the menu bar on the test Mac was full, so macOS hid test items under the notch), hover/click/scroll triggers, multiple displays, real spacing apply and login item. See `docs/wiki/menu-bar.md`.
 
+### feat(cleaner): disk cleaner, project purge, installer sweep and disk analyzer
+
+**What:** New `openwindow-cleaner` crate and `clean.scan` / `clean.run` / `disk.analyze` daemon methods, `openwindow clean|disk` CLI commands and a Cleaner page in the UI. Covers the user-level part of Mole (macOS) with equivalents for Windows and Linux (BleachBit/Stacer style): caches, logs, trash, browser and developer caches, `node_modules`/`target`-style build output, downloaded installers. Deletion only by id from a fresh scan, dry run by default, symlinks never followed. Uninstaller and `optimize` are not built; see `docs/wiki/cleaner.md` and the roadmap.
+
+**Verified:** crate and module tests; live daemon against a throwaway `$HOME` (scan, apply, project and installer removal, unknown ids refused, log written); read-only scan of a real home. **Not verified:** Windows and Linux paths on real machines; UI page not driven by hand.
+
 ## 2026-11-23
 
 ### feat(brand): logo, app icons and v0.0.1 release packaging

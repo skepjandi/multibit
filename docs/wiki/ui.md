@@ -17,7 +17,7 @@
 | `ui/qml/Theme.qml` (singleton), `Card`, `ErrorNote`, `LineChart`, `DirectionPad`, `TrayIcon` | Shared components; `TrayIcon` wires `tray` signals to the daemon |
 | `ui/qml/Format.js` | Byte / percent / duration formatting (tested by `tst_format`) |
 
-Pages: Dashboard (`stats.snapshot`, `stats.history`, `stats.sensors`, alerts), Processes (`processes.list|kill|set_priority`), Ports (`ports.list|find|kill|kill_port`), Windows & Tiling (`tiling.*`, `windows.list|focus`, direction pad for focus/swap/move/resize/display), Downloads (`downloads.*`), Wallpapers (`wallpaper.*` incl. live, scenes, rotation), Settings (`config.get|reload`, `hotkeys.list|status`), Menu Bar (`menubar.*`, page 8; see [menu-bar.md](menu-bar.md): overview and permissions, drag-and-drop layout editor, behavior, appearance with live preview, spacing, search and hotkey samples).
+Pages: Dashboard (`stats.snapshot`, `stats.history`, `stats.sensors`, alerts), Processes (`processes.list|kill|set_priority`), Ports (`ports.list|find|kill|kill_port`), Windows & Tiling (`tiling.*`, `windows.list|focus`, direction pad for focus/swap/move/resize/display), Downloads (`downloads.*`), Wallpapers (`wallpaper.*` incl. live, scenes, rotation), Cleaner (`clean.scan|run`, `disk.analyze`), Settings (`config.get|reload`, `hotkeys.list|status`), Menu Bar (`menubar.*`, page 8; see [menu-bar.md](menu-bar.md): overview and permissions, drag-and-drop layout editor, behavior, appearance with live preview, spacing, search and hotkey samples).
 
 ## DaemonClient
 

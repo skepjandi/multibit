@@ -69,6 +69,7 @@ qt_add_qml_module(openwindow-ui
         qml/Windows.qml
         qml/Downloads.qml
         qml/Wallpapers.qml
+        qml/Cleaner.qml
         qml/Settings.qml
         qml/MenuBarPage.qml
         qml/menubar/MbAppearance.qml

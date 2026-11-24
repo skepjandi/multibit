@@ -17,6 +17,7 @@ openwindow-platform = { path = "crates/openwindow-platform" }
 openwindow-config = { path = "crates/openwindow-config" }
 openwindow-downloads = { path = "crates/openwindow-downloads" }
 openwindow-wallpaper = { path = "crates/openwindow-wallpaper" }
+openwindow-cleaner = { path = "crates/openwindow-cleaner" }
 openwindow-layout = { path = "crates/openwindow-layout" }
 openwindow-tiling = { path = "crates/openwindow-tiling" }
 serde = { version = "1", features = ["derive"] }

@@ -9,4 +9,5 @@
 4. **Torrent seeding across daemon restarts**, DHT/tracker discovery verified against a real swarm; browser extension for download capture (native messaging).
 5. **Stats extras:** history in SQLite beyond one hour, GPU temperature on macOS, per-process network.
 6. **Input sharing (maybe):** beamer (Python, GPL-3.0) shares one keyboard/mouse across machines; out of scope, noted as a possible module.
-7. **Packaging:** notarised DMG, Homebrew cask, winget, Flathub; Mac App Store feasibility study (see Platform Support).
+7. **Cleaner extras** (from Mole): app uninstaller with leftover discovery per OS, `optimize` maintenance tasks, Windows Recycle Bin emptying, opt-in privileged cleanup (system logs, `apt`/`dnf` caches), Trash instead of permanent delete for installers/projects, a whitelist of protected items.
+8. **Packaging:** notarised DMG, Homebrew cask, winget, Flathub; Mac App Store feasibility study (see Platform Support).
