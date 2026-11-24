@@ -396,11 +396,13 @@ ScrollView {
                 property var results: []
                 property string status: ""
                 property bool busy: false
+                // currentIndex is -1 for a moment after the model is assigned
+                readonly property var current: sources.length > 0 ? sources[Math.max(0, sourceBox.currentIndex)] : null
                 id: online
                 Component.onCompleted: Api.call("wallpaper.online.sources", {}, function (r, e) { if (e === "") online.sources = r })
                 function search() {
                     busy = true; status = ""
-                    Api.call("wallpaper.online.search", { source: sources[sourceBox.currentIndex].id, query: onlineQuery.text.trim() }, function (r, e) {
+                    Api.call("wallpaper.online.search", { source: current.id, query: onlineQuery.text.trim() }, function (r, e) {
                         online.busy = false
                         if (e === "") { online.results = r; online.status = r.length === 0 ? qsTr("No results.") : "" }
                         else online.status = e
@@ -427,7 +429,7 @@ ScrollView {
                         id: onlineQuery
                         Layout.fillWidth: true
                         placeholderText: qsTr("Search (Wallhaven); empty shows the top list")
-                        enabled: online.sources.length > 0 && online.sources[sourceBox.currentIndex].id === "wallhaven"
+                        enabled: online.current !== null && online.current.id === "wallhaven"
                         Accessible.name: qsTr("Search wallpapers")
                         onAccepted: searchButton.clicked()
                     }
@@ -441,7 +443,7 @@ ScrollView {
                 }
                 DataText {
                     visible: online.sources.length > 0
-                    text: online.sources.length > 0 ? online.sources[sourceBox.currentIndex].license : ""
+                    text: online.current !== null ? online.current.license : ""
                     wrapMode: Text.WordWrap
                     elide: Text.ElideNone
                     Layout.fillWidth: true
