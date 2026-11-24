@@ -69,9 +69,11 @@ Semantics:
 
 ## Torrent engine (`torrent.rs`)
 
-Uses `librqbit` 8 (pure Rust, rustls, builds on stable). One lazily created session per daemon
-(listen ports 42000–42099, DHT table persisted to `dht.json`, UPnP off). Magnets are resolved via
+Uses `librqbit` 9 (pure Rust, rustls, builds on stable; 8.1.1 dropped every connection to aria2 and
+Transmission on an extended message it could not parse). One lazily created session per daemon
+(first free listen port in 42000–42099, DHT table persisted to `dht.json`, UPnP off). Magnets are resolved via
 DHT/trackers/`peers`; with none of these the download fails with "no known way to resolve peers".
+With DHT off and no tracker in the link, `peers` must answer within 10 s or the download fails.
 Metadata is cached as `<state>/torrents/<id>.torrent`. Multi-file torrents go into
 `<dir>/<torrent name>/…`; `files` lists `{path,size}`. Existing data is verified, not re-downloaded,
 so an interrupted torrent resumes after restart and an already-complete one goes straight to
@@ -103,4 +105,6 @@ Not verified on this machine:
   `seek_write` loop on Windows).
 - The `https → http` downgrade refusal is covered by a unit test of the decision function
   (`redirect_verdict`), not by a live TLS server.
-- Torrent transfers between real peers (no network swarm in tests); DHT/tracker discovery.
+- Public-swarm DHT discovery. Torrent transfers were run against aria2 as seeder and as leecher over
+  loopback with a local tracker and `peers` (single-file, multi-file, magnet metadata fetch, pause,
+  resume, rate limit, checksums matched).

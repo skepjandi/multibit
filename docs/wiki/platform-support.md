@@ -9,7 +9,7 @@
 | Stats, history, sensors, alerts | Verified | Compiles (`sysinfo`, WinAPI battery) | Compiles (`sysinfo`, sysfs, NVML) |
 | Processes (list, kill, priority) | Verified | Compiles | Compiles |
 | Ports (list, find, kill) | Verified | Compiles (`listeners`) | Compiles |
-| Window list / move / resize / focus | Verified live | Compiles ([Windows backend](./windows-backend.md)) | Compiles: X11, Hyprland, Sway ([Linux backend](./linux-backend.md)); GNOME/KDE Wayland unsupported by design |
+| Window list / move / resize / focus | Verified live | Compiles ([Windows backend](./windows-backend.md)) | X11 and Sway run in containers (windows, tiling, restore); Hyprland compiles and is fake-socket tested only ([Linux backend](./linux-backend.md)); GNOME/KDE Wayland unsupported by design |
 | Tiling, 10 workspaces, float rules, multi-display | Verified live on one display; multi-display via fake-desktop tests only | Compiles | Compiles |
 | Global hotkeys | Verified live (real keystrokes) | Compiles (`RegisterHotKey`) | X11 compiles (`XGrabKey`); Hyprland/Sway: configure binds in the compositor |
 | Event-driven retiling | Verified live (AXObserver) | Polling | Polling |

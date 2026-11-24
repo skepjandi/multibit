@@ -134,16 +134,18 @@ pub(super) fn app_name(wm_class: &[u8]) -> String {
 // --- client messages -------------------------------------------------------------------
 
 const SOURCE_PAGER: u32 = 2;
-const STATIC_GRAVITY: u32 = 10;
+const NORTH_WEST_GRAVITY: u32 = 1;
 
-/// `_NET_MOVERESIZE_WINDOW` data. With StaticGravity, x/y are the client area's top-left and
-/// w/h the client size, independent of the window's own gravity hint.
-pub(super) fn moveresize_data(client: Rect) -> [u32; 5] {
-    let flags = STATIC_GRAVITY | (0xF << 8) | (SOURCE_PAGER << 12);
+/// `_NET_MOVERESIZE_WINDOW` data. With NorthWest gravity x/y are the top-left of the window
+/// *frame* (decorations included) and w/h the client size, independent of the window's own
+/// gravity hint. StaticGravity (x/y = client top-left) left openbox one pixel off per request;
+/// NorthWest is exact on openbox, icewm, fluxbox, metacity and jwm.
+pub(super) fn moveresize_data(outer: Rect, client: Rect) -> [u32; 5] {
+    let flags = NORTH_WEST_GRAVITY | (0xF << 8) | (SOURCE_PAGER << 12);
     [
         flags,
-        (client.x.round() as i32) as u32,
-        (client.y.round() as i32) as u32,
+        (outer.x.round() as i32) as u32,
+        (outer.y.round() as i32) as u32,
         client.width.round().max(1.0) as u32,
         client.height.round().max(1.0) as u32,
     ]
@@ -338,8 +340,11 @@ mod tests {
 
     #[test]
     fn moveresize_message() {
-        let d = moveresize_data(Rect::new(-10.0, 20.0, 640.0, 480.0));
-        assert_eq!(d[0], 10 | 0xF00 | (2 << 12));
+        let d = moveresize_data(
+            Rect::new(-10.0, 20.0, 642.0, 503.0),
+            Rect::new(-9.0, 42.0, 640.0, 480.0),
+        );
+        assert_eq!(d[0], 1 | 0xF00 | (2 << 12));
         assert_eq!(d[1] as i32, -10);
         assert_eq!(&d[2..], &[20, 640, 480]);
         assert_eq!(wm_state_data(STATE_REMOVE, 23, 24), [0, 23, 24, 2, 0]);

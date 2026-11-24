@@ -24,7 +24,7 @@ XWayland clients.
 * **X11** (`x11.rs`, `ewmh.rs`): lists `_NET_CLIENT_LIST_STACKING` windows of type
   normal/dialog; `on_screen` = not `_NET_WM_STATE_HIDDEN` and on the current desktop (or
   sticky); managed = on screen and not fullscreen. Frames are set with a
-  `_NET_MOVERESIZE_WINDOW` client message (StaticGravity, flags for x/y/w/h, source = pager; direct ConfigureWindow when the WM does not advertise it) after
+  `_NET_MOVERESIZE_WINDOW` client message (NorthWest gravity: x/y are the frame's top-left, w/h the client size; flags for x/y/w/h, source = pager; direct ConfigureWindow when the WM does not advertise it) after
   removing maximized state; client geometry is converted to/from outer geometry through
   `_NET_FRAME_EXTENTS`. Focus uses `_NET_ACTIVE_WINDOW`. Displays come from RandR (active
   CRTCs, primary from RandR) and the usable area is the monitor minus
@@ -33,13 +33,13 @@ XWayland clients.
 * **Hyprland** (`hyprland.rs`): `j/monitors`, `j/clients`, `j/activewindow` and
   `dispatch ...` over a fresh socket connection per request. Window id = client address.
   Hyprland already tiles, so a window the engine places is first switched with
-  `setfloating`, then `resizewindowpixel` / `movewindowpixel` are applied. On backend drop
-  (daemon shutdown) the windows it floated get `settiled` again. Monitor scale, reserved
+  `setfloating`, then `resizewindowpixel` / `movewindowpixel` are applied. When tiling is disabled and on backend drop
+  (daemon shutdown) the windows it floated get `settiled` again (`WindowBackend::release`). Monitor scale, reserved
   areas (bars) and rotation are folded into logical-pixel areas; special-workspace windows
   count as visible only while that workspace is shown.
 * **Sway** (`sway.rs`, `i3ipc.rs`): `GET_TREE` and `RUN_COMMAND`. Window id = container id.
   Tiled windows get `floating enable` before being sized; decoration (border/title) chrome
-  is subtracted so the frame matches the requested rectangle. On drop,
+  is subtracted so the frame matches the requested rectangle. When tiling is disabled and on drop,
   `floating disable` is sent for the windows it floated. Outputs give the displays, with the
   workspace/bar-reserved rectangle.
 
@@ -86,11 +86,29 @@ Verified on macOS (the cfg(test) build compiles the pure logic and the IPC clien
   `--target x86_64-unknown-linux-gnu` (this compiles the X11/x11rb code); `cargo check
   --target x86_64-pc-windows-msvc` passes.
 
-**Not verified** (no Linux session was available): behavior against a real X server and window
-manager, a real Hyprland, a real Sway, XWayland, and X11 key grabs. Fixture JSON mirrors
-documented formats but real compositors may differ across versions (notably Hyprland
-`fullscreen` as bool or int and the pre/post 0.40 socket directory, both handled). Window
-manager quirks with `_NET_MOVERESIZE_WINDOW` are possible.
+Verified in Linux containers (aarch64 Fedora 43 / Debian sid under podman):
+
+* `cargo test --workspace` passes on Linux.
+* **X11** (Xvfb + openbox): window list, tiling, all layouts, resize/balance, workspaces
+  (an empty workspace stays selected), float, `xdotool` key presses trigger the `XGrabKey`
+  hotkeys, disable and SIGTERM/SIGINT restore every frame exactly. Also run (tiling, exact
+  restore) with icewm, fluxbox, metacity and jwm; xfwm4 did not start in the container.
+* **Sway 1.x** (headless wlroots, foot windows): window list, tiling, layouts, empty workspace,
+  disable re-tiles the windows in Sway's own layout.
+
+Found and fixed this way: StaticGravity left openbox one pixel off per request (restore drifted
+by 1 px per enable/disable cycle), the last request was lost when the daemon exited right after
+restoring (now a round trip follows each batch), an empty workspace flipped straight back because
+window managers pull a parked window partly onto the screen, and Sway/Hyprland windows stayed
+floating after `tiling disable`.
+
+**Not verified:** a real Hyprland (0.57.2 aborts in `CBackend::create()` inside the container, with
+or without a nested Wayland session and software GL; only the fake-socket tests cover it),
+XWayland, real GPUs, and window managers that keep windows fully on screen (icewm and metacity
+refuse to park a window off-screen, so hiding a workspace does not work there; the empty-workspace
+flip-back follows). Fixture JSON mirrors documented formats but real compositors may differ
+across versions (notably Hyprland `fullscreen` as bool or int and the pre/post 0.40 socket
+directory, both handled).
 
 Limitations: re-tiling on shutdown cannot run if the daemon is killed with SIGKILL; GNOME and
 KDE Wayland are unsupported by design (reported as `Unavailable`).

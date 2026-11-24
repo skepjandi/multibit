@@ -299,20 +299,31 @@ impl WindowBackend for SwayBackend {
         primary_area(&self.tree()?.displays)
     }
 
+    fn release(&self) -> Result<(), PlatformError> {
+        self.retile_floated()
+    }
+
     fn displays(&self) -> Result<Vec<DisplayInfo>, PlatformError> {
         Ok(self.tree()?.displays)
+    }
+}
+
+impl SwayBackend {
+    /// Re-tile every window we floated.
+    fn retile_floated(&self) -> Result<(), PlatformError> {
+        let ids: Vec<u64> = self.floated_set().drain().collect();
+        let commands: Vec<String> = ids
+            .iter()
+            .map(|id| format!("[con_id={id}] floating disable"))
+            .collect();
+        self.run(&commands)
     }
 }
 
 impl Drop for SwayBackend {
     /// Best effort: re-tile what we floated. A daemon killed with SIGKILL cannot do this.
     fn drop(&mut self) {
-        let ids: Vec<u64> = self.floated_set().drain().collect();
-        let commands: Vec<String> = ids
-            .iter()
-            .map(|id| format!("[con_id={id}] floating disable"))
-            .collect();
-        let _ = self.run(&commands);
+        let _ = self.retile_floated();
     }
 }
 
@@ -522,8 +533,9 @@ mod tests {
              [con_id=12] move absolute position 960 28"
         );
         assert_eq!(backend.floated_set().len(), 1);
-        // Dropping would re-tile window 10; keep the assertion on the recorded command.
-        drop(backend);
+        // Stopping tiling hands the window back to Sway's own layout right away.
+        backend.release().unwrap();
+        assert!(backend.floated_set().is_empty());
         let sent = commands.lock().unwrap().clone();
         assert_eq!(sent.last().unwrap(), "[con_id=10] floating disable");
     }
