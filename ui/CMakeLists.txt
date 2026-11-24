@@ -101,6 +101,18 @@ qt_add_qml_module(openwindow-ui
         qml/menubar/MbSwitch.qml
         qml/menubar/MbTile.qml
         qml/menubar/MenuBarLogic.js
+        qml/MousePage.qml
+        qml/mouse/MouseLogic.js
+        qml/mouse/MsAppCard.qml
+        qml/mouse/MsApps.qml
+        qml/mouse/MsAppScroll.qml
+        qml/mouse/MsButtons.qml
+        qml/mouse/MsCapture.qml
+        qml/mouse/MsLabels.qml
+        qml/mouse/MsPointer.qml
+        qml/mouse/MsRemapEditor.qml
+        qml/mouse/MsRemapList.qml
+        qml/mouse/MsScroll.qml
         qml/Api.qml
         qml/DaemonPoll.qml
         qml/Card.qml

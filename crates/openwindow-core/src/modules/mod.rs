@@ -8,6 +8,7 @@ pub mod clipboard;
 pub mod downloads;
 pub mod keyboard;
 pub mod menubar;
+pub mod mouse;
 pub mod system;
 pub mod wallpaper;
 
@@ -29,5 +30,6 @@ pub fn all() -> Vec<Box<dyn Module>> {
         Box::new(system::System::new()),
         Box::new(menubar::Menubar::new()),
         Box::new(cleaner::Cleaner::new()),
+        Box::new(mouse::Mouse::new()),
     ]
 }

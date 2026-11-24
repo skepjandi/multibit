@@ -20,12 +20,14 @@
 | Keyboard remapping (Karabiner-style, [Keyboard](./keyboard.md)) | Implemented, not verified live (`CGEventTap`; needs Accessibility + Input Monitoring) | `Unsupported` | `Unsupported` |
 | Clipboard history (text, [Clipboard](./clipboard.md)) | Verified live (`NSPasteboard` via `arboard`) | Compiles (`arboard`, Win32 clipboard) | Compiles (`arboard`: X11, Wayland data-control) |
 | Keep awake: sessions, triggers, drive alive ([Awake](./awake.md)) | Verified live (IOKit assertions seen in `pmset -g assertions`, triggers, probes); closed-display mode needs a root daemon, not run; screen saver launch not run | Compiles (`SetThreadExecutionState`); probes `netsh`/`rasdial` never run; USB, Bluetooth, audio probes unsupported | Compiles (`systemd-inhibit`, sysfs, `nmcli`, `pactl`, `bluetoothctl`); never run |
+| Mouse customization (smooth scroll, button remaps, gestures, per-app, pointer; [Mouse](./mouse.md)) | Implemented; see [Mouse](./mouse.md) for what was verified | Not implemented (reports unsupported) | Not implemented (reports unsupported) |
 | Static wallpaper | Not run live (command layer tested) | Compiles (`IDesktopWallpaper`) | Compiles (GNOME, KDE, Xfce, Cinnamon, MATE, sway, Hyprland, feh) |
 | Live wallpaper (`openwindow-live`) | Verified live (desktop layer, restart on crash) | Not built (WorkerW code written) | Not built (X11 / layer-shell code written) |
 
 ## Permissions
 
 - **macOS:** `windows.managed`, moving, focusing, tiling and global hotkeys need Accessibility for the process that launched `openwindowd` (e.g. your terminal). Window titles in `windows.list` need Screen Recording. If permission is missing the daemon keeps running; `hotkeys.status` reports it and registration is retried every 5 s.
+- **macOS, mouse module:** needs Accessibility (event tap and posting events) for the process that launched `openwindowd`; `mouse.status.permission` reports it.
 - **Windows:** controlling elevated windows requires an elevated daemon.
 - **Linux Wayland:** managing other clients' windows is compositor-specific; only Hyprland and Sway are supported. Global shortcuts are not available outside X11.
 

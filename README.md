@@ -8,7 +8,7 @@
 
 <p align="center">
   Open-source desktop toolkit for macOS, Windows and Linux: tiling window manager, port and process manager,
-  performance and stat watcher, download manager, and static and live wallpaper manager.
+  performance and stat watcher, download manager, mouse customization (smooth scrolling, button remaps, gestures), and static and live wallpaper manager.
 </p>
 
 <p align="center">
@@ -41,6 +41,7 @@ All builds are unsigned (the macOS app is signed ad hoc). SHA-256 checksums are 
 | Port and process manager, stats history, sensors, alerts | working, verified live | written, never run | written, never run |
 | Download manager (HTTP segmented + torrents) | working | written, never run | written, never run |
 | Menu bar manager (hide/show items, hidden sections, bar for notch Macs, search, tint and shape, spacing) | working; move and hover triggers not verified | n/a | n/a |
+| Mouse customization (smooth scrolling, button remaps, drag gestures, per-app profiles, pointer tuning) | implemented; see [docs/wiki/mouse.md](docs/wiki/mouse.md) for what was verified | not implemented (reports unsupported) | not implemented (reports unsupported) |
 | Static and live wallpapers | working (live verified) | written, never run | written, never run |
 | Qt/QML app | working | never built | never built |
 

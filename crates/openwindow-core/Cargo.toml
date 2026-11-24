@@ -22,6 +22,7 @@ openwindow-keyboard.workspace = true
 openwindow-wallpaper.workspace = true
 openwindow-cleaner.workspace = true
 openwindow-awake.workspace = true
+openwindow-mouse.workspace = true
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

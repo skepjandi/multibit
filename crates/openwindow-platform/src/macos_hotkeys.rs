@@ -34,7 +34,7 @@ pub struct MacHotkeys;
 
 /// ANSI virtual key code of a normalized key name (see [`Chord`]); `None` for keys macOS
 /// does not have (`f21`..`f24`).
-pub(crate) fn key_code(key: &str) -> Option<u16> {
+pub fn key_code(key: &str) -> Option<u16> {
     let code = match key {
         "a" => 0x00,
         "s" => 0x01,
