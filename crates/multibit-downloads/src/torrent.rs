@@ -9,12 +9,13 @@ use crate::error::{Error, Result};
 use crate::filename;
 use crate::manager::{Inner, Live, Outcome, Stop};
 use crate::model::{FileEntry, Kind, Record, State};
+use librqbit::dht::DhtPersistenceConfig;
 use librqbit::{
-    AddTorrent, AddTorrentOptions, AddTorrentResponse, ByteBuf, ManagedTorrent, Session,
-    SessionOptions, TorrentStatsState,
+    AddTorrent, AddTorrentOptions, AddTorrentResponse, DhtSessionConfig, ListenerOptions,
+    ManagedTorrent, Session, SessionOptions, TorrentStatsState,
 };
 use std::collections::HashMap;
-use std::net::SocketAddr;
+use std::net::{Ipv6Addr, SocketAddr};
 use std::num::NonZeroU32;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -24,6 +25,8 @@ use tokio_util::sync::CancellationToken;
 /// A `.torrent` file larger than this is not a torrent.
 const MAX_METAINFO_BYTES: u64 = 32 * 1024 * 1024;
 const POLL: Duration = Duration::from_millis(500);
+/// How long a magnet may wait for its explicit peers when nothing else can find any.
+const PEERS_ONLY_RESOLVE_TIMEOUT: Duration = Duration::from_secs(10);
 
 /// What a `.torrent` says about itself, in record terms.
 pub(crate) struct Info {
@@ -36,10 +39,10 @@ pub(crate) struct Info {
 }
 
 pub(crate) fn parse(bytes: &[u8]) -> Result<Info> {
-    let meta = librqbit::torrent_from_bytes::<ByteBuf>(bytes).map_err(invalid)?;
-    let multi_file = meta.info.length.is_none();
-    let raw_name = meta
-        .info
+    let meta = librqbit::torrent_from_bytes(bytes).map_err(invalid)?;
+    let info = &meta.info.data;
+    let multi_file = info.length.is_none();
+    let raw_name = info
         .name
         .as_ref()
         .map(|n| String::from_utf8_lossy(n.as_ref()).into_owned())
@@ -53,8 +56,9 @@ pub(crate) fn parse(bytes: &[u8]) -> Result<Info> {
     };
     let mut files = Vec::new();
     let mut total = 0u64;
-    for details in meta.info.iter_file_details().map_err(invalid)? {
-        let path = details.filename.to_vec().map_err(invalid)?.join("/");
+    let validated = info.clone().validate().map_err(invalid)?;
+    for details in validated.iter_file_details() {
+        let path = details.filename.to_vec().join("/");
         total = total.saturating_add(details.len);
         files.push(FileEntry {
             path,
@@ -146,25 +150,37 @@ impl Engine {
             .session
             .get_or_try_init(|| async {
                 std::fs::create_dir_all(&inner.cfg.default_dir)?;
-                let dht = inner.cfg.torrent.enable_dht;
-                let options = SessionOptions {
-                    disable_dht: !dht,
-                    disable_dht_persistence: !dht,
-                    dht_config: Some(librqbit::dht::PersistentDhtConfig {
-                        config_filename: Some(inner.dht_file()),
+                let mut last = None;
+                // librqbit 9 takes one listen address, not a range: take the first free port.
+                for port in inner.cfg.torrent.listen_ports.clone() {
+                    let options = SessionOptions {
+                        dht: inner.cfg.torrent.enable_dht.then(|| DhtSessionConfig {
+                            persistence: Some(DhtPersistenceConfig {
+                                config_filename: Some(inner.dht_file()),
+                                ..Default::default()
+                            }),
+                            ..Default::default()
+                        }),
+                        listen: Some(ListenerOptions {
+                            listen_addr: (Ipv6Addr::UNSPECIFIED, port).into(),
+                            enable_upnp_port_forwarding: false,
+                            ..Default::default()
+                        }),
+                        ratelimits: librqbit::limits::LimitsConfig {
+                            download_bps: bps(inner.limiter.rate()),
+                            upload_bps: None,
+                        },
                         ..Default::default()
-                    }),
-                    listen_port_range: Some(inner.cfg.torrent.listen_ports.clone()),
-                    enable_upnp_port_forwarding: false,
-                    ratelimits: librqbit::limits::LimitsConfig {
-                        download_bps: bps(inner.limiter.rate()),
-                        upload_bps: None,
-                    },
-                    ..Default::default()
-                };
-                Session::new_with_opts(inner.cfg.default_dir.clone(), options)
-                    .await
-                    .map_err(|e| Error::Torrent(format!("cannot start the torrent session: {e:#}")))
+                    };
+                    match Session::new_with_opts(inner.cfg.default_dir.clone(), options).await {
+                        Ok(session) => return Ok(session),
+                        Err(e) => last = Some(e),
+                    }
+                }
+                Err(Error::Torrent(match last {
+                    Some(e) => format!("cannot start the torrent session: {e:#}"),
+                    None => "cannot start the torrent session: no listen ports configured".into(),
+                }))
             })
             .await?;
         Ok(session.clone())
@@ -305,10 +321,8 @@ async fn run_inner(
             .live
             .as_ref()
             .map_or(0, |l| l.snapshot.peer_stats.live);
-        live.connections.store(
-            u32::try_from(peers).unwrap_or(u32::MAX),
-            std::sync::atomic::Ordering::Relaxed,
-        );
+        live.connections
+            .store(peers, std::sync::atomic::Ordering::Relaxed);
         if matches!(stats.state, TorrentStatsState::Error) {
             return Err(Error::Torrent(
                 stats.error.unwrap_or_else(|| "the torrent failed".into()),
@@ -371,6 +385,15 @@ async fn add(
         Some(path) => read_torrent_file(&PathBuf::from(path))?,
         None => {
             let bytes = if record.url.to_ascii_lowercase().starts_with("magnet:") {
+                // With DHT off and no tracker in the link only `peers` can answer. librqbit 9
+                // waits for peers forever, so say so up front and bound the wait.
+                let peers_only = !inner.cfg.torrent.enable_dht
+                    && !record.url.to_ascii_lowercase().contains("tr=");
+                if peers_only && peers.is_empty() {
+                    return Err(Error::Torrent(
+                        "no known way to resolve peers: DHT is off, the link has no tracker and no peers were given".into(),
+                    ));
+                }
                 let resolve = session.add_torrent(
                     AddTorrent::from_url(record.url.clone()),
                     Some(AddTorrentOptions {
@@ -379,9 +402,19 @@ async fn add(
                         ..Default::default()
                     }),
                 );
+                let limit = if peers_only {
+                    PEERS_ONLY_RESOLVE_TIMEOUT
+                } else {
+                    Duration::MAX
+                };
                 let response = tokio::select! {
                     () = cancel.cancelled() => return Ok(None),
-                    r = resolve => r.map_err(|e| Error::Torrent(format!("cannot resolve the magnet link: {e:#}")))?,
+                    r = tokio::time::timeout(limit, resolve) => match r {
+                        Ok(r) => r.map_err(|e| Error::Torrent(format!("cannot resolve the magnet link: {e:#}")))?,
+                        Err(_) => return Err(Error::Torrent(
+                            "cannot resolve the magnet link: none of the given peers answered".into(),
+                        )),
+                    },
                 };
                 match response {
                     AddTorrentResponse::ListOnly(listed) => listed.torrent_bytes.to_vec(),
