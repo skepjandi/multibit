@@ -80,6 +80,12 @@ enum Command {
         #[command(subcommand)]
         action: MenubarAction,
     },
+    /// Keyboard remapping (Karabiner-Elements style): simple modifications, complex rules,
+    /// profiles. Remapping is off until `keyboard enable`.
+    Keyboard {
+        #[command(subcommand)]
+        action: Option<KeyboardAction>,
+    },
     /// Clipboard history
     Clipboard {
         #[command(subcommand)]
@@ -175,6 +181,139 @@ enum TriggerAction {
     Remove {
         id: String,
     },
+}
+
+#[derive(Subcommand)]
+enum KeyboardAction {
+    /// Running state, permission, warnings and the emergency-stop reminder (default)
+    Status,
+    /// Start intercepting keys (needs Accessibility / Input Monitoring)
+    Enable,
+    /// Stop intercepting keys and release everything held
+    Disable,
+    /// Re-read keyboard.json
+    Reload,
+    /// Print the whole configuration (Karabiner-compatible JSON)
+    Config,
+    /// Map one key to another: `keyboard map caps_lock left_control`
+    Map {
+        from: String,
+        to: String,
+        /// Key field of both keys: key_code, consumer_key_code, pointing_button, ...
+        #[arg(long, default_value = "key_code")]
+        field: String,
+        /// Edit the Fn-function-keys list instead of simple modifications
+        #[arg(long)]
+        fn_keys: bool,
+    },
+    /// Remove a simple modification by its `from` key
+    Unmap {
+        from: String,
+        #[arg(long, default_value = "key_code")]
+        field: String,
+        #[arg(long)]
+        fn_keys: bool,
+    },
+    /// Simple modifications and Fn function keys of the selected profile
+    Simple,
+    /// Complex-modification rules
+    Rules {
+        #[command(subcommand)]
+        action: Option<RulesAction>,
+    },
+    /// Profiles
+    Profiles {
+        #[command(subcommand)]
+        action: Option<ProfilesAction>,
+    },
+    /// Key names for one field (key_code, consumer_key_code, ...)
+    Keys {
+        #[arg(default_value = "key_code")]
+        field: String,
+    },
+    /// Variables set by rules
+    Variables,
+    /// Event viewer: record what is pressed and what it became
+    Viewer {
+        #[command(subcommand)]
+        action: ViewerAction,
+    },
+    /// Dry-run the rules against scripted events without touching the keyboard.
+    /// EVENTS is a JSON array: [{"key_code":"caps_lock","down":true,"at":0}, ...]
+    Simulate {
+        events: String,
+        /// Keep ticking timers until this many milliseconds
+        #[arg(long)]
+        until_ms: Option<u64>,
+        /// Pretend this bundle id is the frontmost application
+        #[arg(long)]
+        app: Option<String>,
+    },
+}
+
+#[derive(Subcommand)]
+enum RulesAction {
+    List,
+    /// Print one rule's JSON
+    Get {
+        index: usize,
+    },
+    /// Add a rule from a JSON object (`{"description":..,"manipulators":[..]}`)
+    Add {
+        json: String,
+    },
+    Remove {
+        index: usize,
+    },
+    Enable {
+        index: usize,
+    },
+    Disable {
+        index: usize,
+    },
+    /// Move a rule (rules earlier in the list win)
+    Move {
+        from: usize,
+        to: usize,
+    },
+    /// Import a Karabiner rule set from a file or an https URL
+    Import {
+        source: String,
+    },
+}
+
+#[derive(Subcommand)]
+enum ProfilesAction {
+    List,
+    Select {
+        name: String,
+    },
+    Add {
+        name: String,
+        /// Copy this profile's rules
+        #[arg(long)]
+        copy_from: Option<String>,
+    },
+    Rename {
+        name: String,
+        new_name: String,
+    },
+    Remove {
+        name: String,
+    },
+}
+
+#[derive(Subcommand)]
+enum ViewerAction {
+    /// Start recording (typed text is recorded while on)
+    On,
+    Off,
+    /// Recorded events newer than SEQ
+    Events {
+        #[arg(long, default_value_t = 0)]
+        since: u64,
+    },
+    Clear,
 }
 
 #[derive(Subcommand)]
@@ -848,6 +987,114 @@ fn call(method: &str, params: Value) -> Result<Value, String> {
     }
 }
 
+fn key_object(field: &str, name: &str) -> Value {
+    json!({ field: name })
+}
+
+fn keyboard_request(action: Option<KeyboardAction>) -> Result<(&'static str, Value), String> {
+    use KeyboardAction as K;
+    Ok(match action.unwrap_or(K::Status) {
+        K::Status => ("keyboard.status", Value::Null),
+        K::Enable => ("keyboard.enable", json!({ "enabled": true })),
+        K::Disable => ("keyboard.enable", json!({ "enabled": false })),
+        K::Reload => ("keyboard.reload", Value::Null),
+        K::Config => ("keyboard.config.get", Value::Null),
+        K::Map {
+            from,
+            to,
+            field,
+            fn_keys,
+        } => (
+            "keyboard.simple.set",
+            json!({
+                "list": if fn_keys { "fn_function_keys" } else { "simple_modifications" },
+                "from": key_object(&field, &from),
+                "to": [key_object(&field, &to)],
+            }),
+        ),
+        K::Unmap {
+            from,
+            field,
+            fn_keys,
+        } => (
+            "keyboard.simple.remove",
+            json!({
+                "list": if fn_keys { "fn_function_keys" } else { "simple_modifications" },
+                "from": key_object(&field, &from),
+            }),
+        ),
+        K::Simple => ("keyboard.simple.list", Value::Null),
+        K::Rules { action } => match action.unwrap_or(RulesAction::List) {
+            RulesAction::List => ("keyboard.rules.list", Value::Null),
+            RulesAction::Get { index } => ("keyboard.rules.get", json!({ "index": index })),
+            RulesAction::Add { json } => (
+                "keyboard.rules.add",
+                json!({ "rule": serde_json::from_str::<Value>(&json)
+                    .map_err(|e| format!("the rule is not valid JSON: {e}"))? }),
+            ),
+            RulesAction::Remove { index } => ("keyboard.rules.remove", json!({ "index": index })),
+            RulesAction::Enable { index } => (
+                "keyboard.rules.set_enabled",
+                json!({ "index": index, "enabled": true }),
+            ),
+            RulesAction::Disable { index } => (
+                "keyboard.rules.set_enabled",
+                json!({ "index": index, "enabled": false }),
+            ),
+            RulesAction::Move { from, to } => {
+                ("keyboard.rules.move", json!({ "from": from, "to": to }))
+            }
+            RulesAction::Import { source } if source.starts_with("https://") => {
+                ("keyboard.rules.import", json!({ "url": source }))
+            }
+            RulesAction::Import { source } => {
+                // The daemon reads the file; it needs an absolute path.
+                let path = std::fs::canonicalize(&source)
+                    .map_err(|e| format!("cannot open {source}: {e}"))?;
+                ("keyboard.rules.import", json!({ "path": path }))
+            }
+        },
+        K::Profiles { action } => match action.unwrap_or(ProfilesAction::List) {
+            ProfilesAction::List => ("keyboard.profiles.list", Value::Null),
+            ProfilesAction::Select { name } => {
+                ("keyboard.profiles.select", json!({ "name": name }))
+            }
+            ProfilesAction::Add { name, copy_from } => (
+                "keyboard.profiles.add",
+                json!({ "name": name, "copy_from": copy_from }),
+            ),
+            ProfilesAction::Rename { name, new_name } => (
+                "keyboard.profiles.rename",
+                json!({ "name": name, "new_name": new_name }),
+            ),
+            ProfilesAction::Remove { name } => {
+                ("keyboard.profiles.remove", json!({ "name": name }))
+            }
+        },
+        K::Keys { field } => ("keyboard.keys.list", json!({ "field": field })),
+        K::Variables => ("keyboard.variables.get", Value::Null),
+        K::Viewer { action } => match action {
+            ViewerAction::On => ("keyboard.viewer.enable", json!({ "enabled": true })),
+            ViewerAction::Off => ("keyboard.viewer.enable", json!({ "enabled": false })),
+            ViewerAction::Events { since } => ("keyboard.viewer.events", json!({ "since": since })),
+            ViewerAction::Clear => ("keyboard.viewer.clear", Value::Null),
+        },
+        K::Simulate {
+            events,
+            until_ms,
+            app,
+        } => (
+            "keyboard.simulate",
+            json!({
+                "events": serde_json::from_str::<Value>(&events)
+                    .map_err(|e| format!("EVENTS is not valid JSON: {e}"))?,
+                "until_ms": until_ms,
+                "frontmost_application": app,
+            }),
+        ),
+    })
+}
+
 fn main() -> ExitCode {
     let (method, params) = match Cli::parse().command {
         Command::Ping => ("ping", Value::Null),
@@ -927,6 +1174,13 @@ fn main() -> ExitCode {
         Command::Config {
             action: Some(ConfigAction::Reload),
         } => ("config.reload", Value::Null),
+        Command::Keyboard { action } => match keyboard_request(action) {
+            Ok(request) => request,
+            Err(message) => {
+                eprintln!("error: {message}");
+                return ExitCode::FAILURE;
+            }
+        },
         Command::Clipboard { action } => match action.unwrap_or(ClipboardAction::List {
             query: None,
             limit: None,

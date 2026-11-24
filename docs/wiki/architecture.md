@@ -33,6 +33,7 @@ crates/
   openwindow-downloads/ HTTP segmented downloader + librqbit torrents
   openwindow-cleaner/   junk scan/clean rule tables, project-artifact purge, disk analysis
   openwindow-clipboard/ clipboard history: watcher thread, history list, JSON store
+  openwindow-keyboard/  key remapping: Karabiner-compatible rule compiler, engine, keyboard.json
   openwindow-wallpaper/ static wallpaper setters, library, rotation, live-process supervision
   openwindow-awake/     keep-awake sessions and triggers: engine, condition probes, per-OS power assertions
 ui/                     Qt/QML client (DaemonClient.cpp + qml/)

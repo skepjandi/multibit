@@ -2198,6 +2198,7 @@ dependencies = [
  "openwindow-clipboard",
  "openwindow-config",
  "openwindow-downloads",
+ "openwindow-keyboard",
  "openwindow-layout",
  "openwindow-platform",
  "openwindow-ports",
@@ -2242,6 +2243,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "openwindow-keyboard"
+version = "0.0.1"
+dependencies = [
+ "openwindow-config",
+ "openwindow-platform",
+ "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "openwindow-layout"
 version = "0.0.1"
 dependencies = [
@@ -2255,6 +2269,8 @@ dependencies = [
  "accessibility-sys",
  "core-foundation",
  "core-graphics",
+ "foreign-types",
+ "objc2",
  "openwindow-layout",
  "serde",
  "serde_json",
