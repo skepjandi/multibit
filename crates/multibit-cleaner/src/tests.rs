@@ -210,6 +210,20 @@ fn analyze_ranks_children_and_largest_files() {
     assert_eq!(limited.total_bytes, result.total_bytes);
 }
 
+#[cfg(unix)]
+#[test]
+fn analyze_accepts_a_symlink_to_a_directory() {
+    let dir = tempfile::tempdir().unwrap();
+    let real = dir.path().join("real");
+    std::fs::create_dir(&real).unwrap();
+    write(&real.join("a.bin"), 4096);
+    let link = dir.path().join("link");
+    std::os::unix::fs::symlink(&real, &link).unwrap();
+    let result = analyze(&link, 5).unwrap();
+    assert_eq!(result.files, 1);
+    assert_eq!(result.entries[0].name, "a.bin");
+}
+
 #[test]
 fn analyze_rejects_files() {
     let dir = tempfile::tempdir().unwrap();

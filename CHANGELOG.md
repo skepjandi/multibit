@@ -8,6 +8,12 @@ All notable fixes and feature changes to MultiBit are documented here.
 
 ## 2026-11-24
 
+### fix(core,cleaner): tiling disable with no display, disk on a symlinked root
+
+**What:** `tiling.enable false` no longer fails (and leaves tiling stuck on) when the OS reports no displays, e.g. while the display sleeps; it restores recorded frames and always leaves the enabled state. A failed `tiling.enable true` now rolls back instead of staying enabled with an error. `disk.analyze` accepts a root that is a symlink to a directory (`/tmp` on macOS) and its 3 000 000-entry cap now stops the whole walk. `multibit awake trigger enable|disable|remove` help says the argument is the numeric id. Switching to an empty workspace on macOS no longer flips back after ~1 s: macOS clamps a parked window about 50 px above the bottom edge, which the parked-window check did not accept, so the daemon took the still-focused hidden window as a focus change. The Wallpapers page's Online card no longer logs two QML TypeErrors on load (combo box index is -1 until its model settles).
+
+**Verified:** engine and cleaner unit tests; live daemon run on macOS.
+
 ### feat(wallpaper): free online wallpaper sources
 
 **What:** `wallpaper.online.sources|search|download`: browse Wallhaven (SFW) and the Bing daily image and download into the library (HTTPS, fixed hosts, no redirects, 100 MiB cap). Online card on the Wallpapers page.

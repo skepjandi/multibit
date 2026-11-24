@@ -12,6 +12,8 @@ use std::collections::HashMap;
 
 /// A window within this many points of its target is left alone.
 const MOVE_TOLERANCE: f64 = 2.0;
+/// How far above the display's bottom edge the OS may clamp a parked window.
+const PARK_CLAMP: f64 = 120.0;
 
 #[derive(Debug, thiserror::Error)]
 pub enum EngineError {
@@ -85,8 +87,11 @@ fn park_rect(current: &Rect, home: &Rect, all: &[Rect]) -> Rect {
 }
 
 /// A window sitting in either parking spot of `area`.
+///
+/// macOS keeps the title bar of a window reachable, so a window sent to the bottom corner is
+/// clamped upward by roughly 50 px; `PARK_CLAMP` leaves room for that.
 fn is_parked_on(frame: &Rect, area: &Rect) -> bool {
-    let below = frame.y >= area.bottom() - MOVE_TOLERANCE;
+    let below = frame.y >= area.bottom() - PARK_CLAMP;
     below && (frame.x >= area.right() - MOVE_TOLERANCE || frame.right() <= area.x + MOVE_TOLERANCE)
 }
 
@@ -214,13 +219,27 @@ impl TilingEngine {
             backend.managed_windows()?;
             self.enabled = true;
             self.last_error = None;
-            self.refresh(backend, true)
-        } else {
-            self.release_all(backend)?;
-            self.enabled = false;
-            self.tiler = Tiler::new(self.tiler_config);
+            if let Err(e) = self.refresh(backend, true) {
+                // Never report an error while staying enabled (e.g. every display asleep).
+                let _ = self.release_all(backend);
+                self.reset();
+                return Err(e);
+            }
             Ok(())
+        } else {
+            // Leave the enabled state first: if the desktop cannot be read (no display, lost
+            // permission) disabling must still work, and the error only says restore failed.
+            let released = self.release_all(backend);
+            self.reset();
+            released
         }
+    }
+
+    fn reset(&mut self) {
+        self.enabled = false;
+        self.originals.clear();
+        self.last_error = None;
+        self.tiler = Tiler::new(self.tiler_config);
     }
 
     /// Reconcile with the desktop (event-driven and as a slow safety net). Errors are
@@ -327,7 +346,8 @@ impl TilingEngine {
     /// Put every window back where it was before tiling started. Windows that were already
     /// parked when first seen have no original; they are centered on their display instead.
     fn release_all(&mut self, backend: &dyn WindowBackend) -> Result<(), EngineError> {
-        let displays = backend.displays()?;
+        // No displays (all asleep) still lets recorded originals be restored.
+        let displays = backend.displays().unwrap_or_default();
         let mut frames: Vec<(WindowId, Rect)> = Vec::new();
         for window in backend.managed_windows()? {
             match self.originals.get(&window.id) {
@@ -602,7 +622,11 @@ mod tests {
             Ok(AREA)
         }
         fn displays(&self) -> Result<Vec<DisplayInfo>, PlatformError> {
-            Ok(self.displays.lock().unwrap().clone())
+            let displays = self.displays.lock().unwrap().clone();
+            if displays.is_empty() {
+                return Err(PlatformError::Backend("the OS reported no displays".into()));
+            }
+            Ok(displays)
         }
     }
 
@@ -671,6 +695,32 @@ mod tests {
         engine.set_enabled(&desktop, false).unwrap();
         assert_eq!(desktop.frame(1), original);
         assert_eq!(desktop.frame(2), original);
+    }
+
+    #[test]
+    fn disabling_works_and_restores_frames_while_no_display_is_available() {
+        let desktop = FakeDesktop::with(&[1, 2]);
+        let mut engine = enabled_engine(&desktop);
+        desktop.displays.lock().unwrap().clear();
+        engine.set_enabled(&desktop, false).unwrap();
+        assert!(!engine.enabled());
+        assert_eq!(desktop.frame(1), Rect::new(100.0, 100.0, 300.0, 300.0));
+    }
+
+    #[test]
+    fn a_failed_enable_leaves_tiling_disabled() {
+        let desktop = FakeDesktop::with(&[1]);
+        desktop.displays.lock().unwrap().clear();
+        let mut engine = TilingEngine::new(&Settings::default());
+        assert!(engine.set_enabled(&desktop, true).is_err());
+        assert!(!engine.enabled());
+        desktop
+            .displays
+            .lock()
+            .unwrap()
+            .push(display(0, true, AREA));
+        engine.set_enabled(&desktop, true).unwrap();
+        assert!(engine.enabled());
     }
 
     #[test]
@@ -854,6 +904,15 @@ mod tests {
         let far_right = Rect::new(5000.0, 100.0, 200.0, 200.0);
         assert_eq!(locate(&far_right, &displays), Some((1, false)));
         assert_eq!(locate(&far_right, &[]), None);
+    }
+
+    #[test]
+    fn a_parked_window_the_os_clamped_upward_is_still_parked() {
+        let displays = [display(0, true, AREA)];
+        let clamped = Rect::new(AREA.right() - 1.0, AREA.bottom() - 52.0, 744.0, 933.0);
+        assert_eq!(locate(&clamped, &displays), Some((0, true)));
+        let on_screen = Rect::new(AREA.right() - 400.0, AREA.bottom() - 52.0, 744.0, 933.0);
+        assert_eq!(locate(&on_screen, &displays), Some((0, false)));
     }
 
     #[test]

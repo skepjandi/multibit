@@ -9,7 +9,7 @@ Everything runs as the current user. Nothing needing elevation is touched (syste
 - `clean.scan` builds `Item`s from a fixed rule table. Clients never supply paths to delete.
 - `clean.run` takes item **ids**, re-scans, and deletes only ids present in that fresh scan; anything else is returned in `unknown` and ignored.
 - `dry_run` defaults to **true**; only an explicit `false` deletes.
-- Symlinks are never followed (sizing or deleting); a cache root that is itself a symlink is skipped.
+- Symlinks are never followed (sizing or deleting), except that the `disk.analyze` root itself may be a symlink to a directory; a cache root that is itself a symlink is skipped.
 - Project output (`node_modules`, `target`, ...) is only matched next to a marker file (`package.json`, `Cargo.toml`, ...) and only if untouched for `min_age_days` (default 7).
 - Deletion is permanent (not Trash/Recycle Bin), continues past entries that are in use, and counts them in `failures`.
 - Each cleaned item appends `unix_seconds<TAB>id<TAB>bytes<TAB>failures` to `<data_dir>/cleaner.log`. No file names or command lines are logged.

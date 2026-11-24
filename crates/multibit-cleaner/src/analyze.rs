@@ -37,10 +37,11 @@ pub struct Analysis {
     pub largest_files: Vec<LargeFile>,
 }
 
-/// Sizes the direct children of `path` (symlinks are not followed). Unreadable subtrees count
+/// Sizes the direct children of `path`. `path` itself may be a symlink to a directory (`/tmp`
+/// on macOS); symlinks below it are not followed. Unreadable subtrees count
 /// as zero rather than failing the whole analysis.
 pub fn analyze(path: &Path, limit: usize) -> Result<Analysis, CleanError> {
-    let meta = std::fs::symlink_metadata(path).map_err(|source| CleanError::Io {
+    let meta = std::fs::metadata(path).map_err(|source| CleanError::Io {
         path: path.to_path_buf(),
         source,
     })?;
@@ -57,6 +58,9 @@ pub fn analyze(path: &Path, limit: usize) -> Result<Analysis, CleanError> {
     let mut entries = Vec::new();
     let mut heap: BinaryHeap<Reverse<(u64, PathBuf)>> = BinaryHeap::new();
     for child in children.flatten() {
+        if visited > MAX_VISITED {
+            break;
+        }
         let child_path = child.path();
         let Ok(child_meta) = std::fs::symlink_metadata(&child_path) else {
             continue;
