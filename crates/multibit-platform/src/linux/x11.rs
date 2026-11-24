@@ -245,6 +245,14 @@ impl Session {
         Ok(windows)
     }
 
+    /// Flush and wait until the X server has handled everything sent so far. Without the round
+    /// trip, a daemon that exits right after restoring windows can lose its last request.
+    fn flush_and_wait(&self) -> XResult<()> {
+        self.conn.flush()?;
+        self.conn.get_input_focus()?.reply()?;
+        Ok(())
+    }
+
     fn send_to_root(&self, window: Window, message_type: u32, data: [u32; 5]) -> XResult<()> {
         let event = ClientMessageEvent::new(32, window, message_type, data);
         self.conn.send_event(
@@ -288,7 +296,7 @@ impl Session {
                 self.send_to_root(
                     window,
                     self.atoms._NET_MOVERESIZE_WINDOW,
-                    ewmh::moveresize_data(client),
+                    ewmh::moveresize_data(*outer, client),
                 )?;
             } else {
                 // No EWMH move/resize: only correct without a reparenting window manager.
@@ -302,7 +310,7 @@ impl Session {
                 )?;
             }
         }
-        self.conn.flush()?;
+        self.flush_and_wait()?;
         Ok(())
     }
 
@@ -330,7 +338,7 @@ impl Session {
             self.atoms._NET_ACTIVE_WINDOW,
             ewmh::active_window_data(),
         )?;
-        self.conn.flush()?;
+        self.flush_and_wait()?;
         Ok(())
     }
 

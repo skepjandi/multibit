@@ -8,6 +8,12 @@ All notable fixes and feature changes to MultiBit are documented here.
 
 ## 2026-11-24
 
+### fix(core,platform): parked windows on Linux, X11 restore, Sway/Hyprland re-tile on disable
+
+**What:** Found by running the Linux backends in containers. (1) A window manager that pulls a parked window partly back (openbox, fluxbox, jwm; macOS already did vertically) made the parked check fail, so switching to an empty workspace flipped straight back; the check now allows `PARK_CLAMP` (120 px) in both axes. (2) X11 frames were sent with StaticGravity, which put openbox 1 px off per request (windows drifted +1,+1 on every enable/disable); NorthWest gravity is exact on openbox, icewm, fluxbox, metacity and jwm. (3) The last `_NET_MOVERESIZE_WINDOW` was lost when the daemon exited right after restoring windows (SIGTERM left one window tiled); a round trip now follows each batch. (4) `tiling disable` left Sway/Hyprland windows floating until the daemon exited; new `WindowBackend::release` re-tiles them immediately.
+
+**Verified:** Xvfb with openbox, icewm, fluxbox, metacity, jwm; headless Sway; `cargo test --workspace` on Linux. **Not verified:** a real Hyprland (cannot start in the container), icewm/metacity cannot park windows off-screen. See `docs/wiki/linux-backend.md`.
+
 ### fix(downloads): torrents could not download from real clients (librqbit 8 -> 9)
 
 **What:** librqbit 8.1.1 closed the connection to aria2 and Transmission with "incorrect len prefix for message id 20", so no torrent ever downloaded from a real peer (only librqbit-to-librqbit in tests). Upgraded to librqbit 9.1.0 (single listen address: first free port of the configured range is used; metadata parsing adapted). librqbit 9 waits for peers forever, so a magnet with DHT off, no tracker and no `peers` fails immediately, and one with only `peers` fails after 10 s, as documented before.

@@ -93,6 +93,9 @@ impl WindowBackend for LinuxBackend {
     fn displays(&self) -> Result<Vec<DisplayInfo>, PlatformError> {
         self.backend()?.displays()
     }
+    fn release(&self) -> Result<(), PlatformError> {
+        self.backend()?.release()
+    }
 }
 
 /// Global hotkeys: grabbed through X11 where an X server is available. Wayland compositors
