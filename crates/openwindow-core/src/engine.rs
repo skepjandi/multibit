@@ -12,6 +12,12 @@ use std::collections::HashMap;
 
 /// A window within this many points of its target is left alone.
 const MOVE_TOLERANCE: f64 = 2.0;
+/// macOS refuses to put a window's top edge lower than about 32 pt above the bottom of the screen
+/// (it keeps the title bar reachable), so a window "parked" at the very bottom ends up higher.
+/// Park there on purpose, and recognize anything at least `PARKED_BELOW` pt down as parked,
+/// otherwise hidden windows look visible and focus-following drags the workspace back to them.
+const PARK_MARGIN: f64 = 34.0;
+const PARKED_BELOW: f64 = 48.0;
 
 #[derive(Debug, thiserror::Error)]
 pub enum EngineError {
@@ -75,8 +81,18 @@ fn tiler_config(settings: &TilingSettings) -> TilerConfig {
 /// Bottom-right is preferred; bottom-left is used when a neighbor sits to the right.
 fn park_rect(current: &Rect, home: &Rect, all: &[Rect]) -> Rect {
     let size = (current.width, current.height);
-    let bottom_right = Rect::new(home.right() - 1.0, home.bottom() - 1.0, size.0, size.1);
-    let bottom_left = Rect::new(home.x - size.0 + 1.0, home.bottom() - 1.0, size.0, size.1);
+    let bottom_right = Rect::new(
+        home.right() - 1.0,
+        home.bottom() - PARK_MARGIN,
+        size.0,
+        size.1,
+    );
+    let bottom_left = Rect::new(
+        home.x - size.0 + 1.0,
+        home.bottom() - PARK_MARGIN,
+        size.0,
+        size.1,
+    );
     let clear = |r: &Rect| all.iter().filter(|a| *a != home).all(|a| !a.intersects(r));
     [bottom_right, bottom_left]
         .into_iter()
@@ -86,7 +102,7 @@ fn park_rect(current: &Rect, home: &Rect, all: &[Rect]) -> Rect {
 
 /// A window sitting in either parking spot of `area`.
 fn is_parked_on(frame: &Rect, area: &Rect) -> bool {
-    let below = frame.y >= area.bottom() - MOVE_TOLERANCE;
+    let below = frame.y >= area.bottom() - PARKED_BELOW;
     below && (frame.x >= area.right() - MOVE_TOLERANCE || frame.right() <= area.x + MOVE_TOLERANCE)
 }
 
@@ -587,6 +603,16 @@ mod tests {
                     .find(|w| w.id == *id)
                 {
                     w.frame = *rect;
+                    // Like macOS: a window can sit off the side of the screen, but its top edge
+                    // is kept at least 32 pt above the bottom.
+                    let bottom = self
+                        .displays
+                        .lock()
+                        .unwrap()
+                        .iter()
+                        .map(|d| d.area.bottom())
+                        .fold(0.0, f64::max);
+                    w.frame.y = w.frame.y.min(bottom - 32.0);
                 }
             }
             Ok(())
@@ -651,6 +677,46 @@ mod tests {
                 "window {id} should be visible"
             );
         }
+    }
+
+    #[test]
+    fn a_workspace_switch_sticks_while_the_os_keeps_focus_on_a_hidden_window() {
+        // Option+1 used to bounce back to workspace 2: the window left behind keeps OS focus,
+        // and macOS parks it higher than the corner the engine asked for, so it must still be
+        // recognized as parked.
+        let desktop = FakeDesktop::with(&[1, 2, 3]);
+        let mut engine = enabled_engine(&desktop);
+        *desktop.focused.lock().unwrap() = Some(3);
+        engine.move_to_workspace(&desktop, 2).unwrap();
+        engine.switch_workspace(&desktop, 2).unwrap();
+        *desktop.focused.lock().unwrap() = Some(3);
+        engine.switch_workspace(&desktop, 1).unwrap();
+        *desktop.focused.lock().unwrap() = Some(3); // the app did not take focus away
+        for _ in 0..3 {
+            engine.tick(&desktop);
+        }
+        assert_eq!(engine.status().tiling.displays[0].active_workspace, 1);
+        assert!(
+            is_parked(&desktop.frame(3), &[AREA]),
+            "window 3 stays hidden"
+        );
+    }
+
+    #[test]
+    fn a_window_clamped_by_the_os_still_counts_as_parked() {
+        let area = Rect::new(0.0, 32.0, 1512.0, 950.0);
+        // The spots macOS actually left windows at in a live run (screen bottom is 982).
+        for y in [950.0, 954.0, 948.0] {
+            assert!(
+                is_parked_on(&Rect::new(1511.0, y, 744.0, 933.0), &area),
+                "y={y}"
+            );
+        }
+        assert!(!is_parked_on(&Rect::new(8.0, 40.0, 744.0, 933.0), &area));
+        assert!(!is_parked_on(
+            &Rect::new(1511.0, 400.0, 744.0, 500.0),
+            &area
+        ));
     }
 
     #[test]

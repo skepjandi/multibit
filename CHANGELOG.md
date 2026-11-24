@@ -14,6 +14,8 @@ All notable fixes and feature changes to OpenWindow are documented here.
 
 **Fixed during first real use:** the dividers were created at the far left of the status area, so collapsing hid nothing and the helper's own items landed under the notch; first-run positions are now seeded next to the system items (see `docs/wiki/menu-bar.md`). The daemon no longer needs a restart after Accessibility is granted. Packaging signs with a stable identity (`SIGN_IDENTITY`) so permission grants survive updates.
 
+**Tiling fix:** hidden windows were parked at the screen's bottom-right corner but macOS clamps their top edge about 32 pt higher, so the engine never recognized them as parked; focus-following then pulled the active workspace back to the window the OS still had focused (Option+1 snapped to workspace 2) and disabling tiling could leave a window off-screen. Parking now targets a spot macOS accepts and detection tolerates the clamp; regression tests emulate it.
+
 **Safety:** `openwindow menubar spacing apply|reset` restarts apps that own menu bar items, so the CLI only previews unless `--yes`; `menubar.spacing.*` accept `dry_run`.
 
 **Verified:** helper, sections, settings, item enumeration and images, tint overlay, bar and search panels, daemon proxy and supervision end to end on macOS 26; 331 Rust tests and native unit/smoke tests pass. **Not verified:** Cmd-drag move and synthesized clicks (the menu bar on the test Mac was full, so macOS hid test items under the notch), hover/click/scroll triggers, multiple displays, real spacing apply and login item. See `docs/wiki/menu-bar.md`.
