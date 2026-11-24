@@ -12,7 +12,8 @@ use std::collections::HashMap;
 
 /// A window within this many points of its target is left alone.
 const MOVE_TOLERANCE: f64 = 2.0;
-/// How far above the display's bottom edge the OS may clamp a parked window.
+/// How far a window manager may pull a parked window back onto the display (macOS keeps ~50 px
+/// of the title bar reachable, openbox ~60 px in each direction).
 const PARK_CLAMP: f64 = 120.0;
 
 #[derive(Debug, thiserror::Error)]
@@ -88,11 +89,11 @@ fn park_rect(current: &Rect, home: &Rect, all: &[Rect]) -> Rect {
 
 /// A window sitting in either parking spot of `area`.
 ///
-/// macOS keeps the title bar of a window reachable, so a window sent to the bottom corner is
-/// clamped upward by roughly 50 px; `PARK_CLAMP` leaves room for that.
+/// Window managers pull a window sent off-screen partly back, so a window within `PARK_CLAMP`
+/// of the parking corner counts as parked.
 fn is_parked_on(frame: &Rect, area: &Rect) -> bool {
     let below = frame.y >= area.bottom() - PARK_CLAMP;
-    below && (frame.x >= area.right() - MOVE_TOLERANCE || frame.right() <= area.x + MOVE_TOLERANCE)
+    below && (frame.x >= area.right() - PARK_CLAMP || frame.right() <= area.x + PARK_CLAMP)
 }
 
 /// The display a window is parked on, if it is parked at all. A window whose origin lies on
@@ -222,6 +223,7 @@ impl TilingEngine {
             if let Err(e) = self.refresh(backend, true) {
                 // Never report an error while staying enabled (e.g. every display asleep).
                 let _ = self.release_all(backend);
+                let _ = backend.release();
                 self.reset();
                 return Err(e);
             }
@@ -230,8 +232,9 @@ impl TilingEngine {
             // Leave the enabled state first: if the desktop cannot be read (no display, lost
             // permission) disabling must still work, and the error only says restore failed.
             let released = self.release_all(backend);
+            let handed_back = backend.release().map_err(EngineError::from);
             self.reset();
-            released
+            released.and(handed_back)
         }
     }
 
@@ -369,6 +372,7 @@ impl TilingEngine {
     pub fn shutdown(&mut self, backend: &dyn WindowBackend) {
         if self.enabled {
             let _ = self.release_all(backend);
+            let _ = backend.release();
             self.enabled = false;
         }
     }
@@ -911,6 +915,11 @@ mod tests {
         let displays = [display(0, true, AREA)];
         let clamped = Rect::new(AREA.right() - 1.0, AREA.bottom() - 52.0, 744.0, 933.0);
         assert_eq!(locate(&clamped, &displays), Some((0, true)));
+        let pulled_in_both_axes =
+            Rect::new(AREA.right() - 62.0, AREA.bottom() - 77.0, 627.0, 382.0);
+        assert_eq!(locate(&pulled_in_both_axes, &displays), Some((0, true)));
+        let left_corner = Rect::new(AREA.x - 600.0, AREA.bottom() - 77.0, 627.0, 382.0);
+        assert_eq!(locate(&left_corner, &displays), Some((0, true)));
         let on_screen = Rect::new(AREA.right() - 400.0, AREA.bottom() - 52.0, 744.0, 933.0);
         assert_eq!(locate(&on_screen, &displays), Some((0, false)));
     }

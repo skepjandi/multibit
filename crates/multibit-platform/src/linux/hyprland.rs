@@ -345,18 +345,33 @@ impl WindowBackend for HyprlandBackend {
         primary_area(&displays)
     }
 
+    fn release(&self) -> Result<(), PlatformError> {
+        self.retile_floated()
+    }
+
     fn displays(&self) -> Result<Vec<DisplayInfo>, PlatformError> {
         Ok(self.monitors()?.into_iter().map(|m| m.display).collect())
+    }
+}
+
+impl HyprlandBackend {
+    /// Re-tile every window we floated.
+    fn retile_floated(&self) -> Result<(), PlatformError> {
+        let ids: Vec<u64> = self.floated_set().drain().collect();
+        let mut result = Ok(());
+        for id in ids {
+            if let Err(e) = self.dispatch(&format!("dispatch settiled {}", address_arg(id))) {
+                result = Err(e);
+            }
+        }
+        result
     }
 }
 
 impl Drop for HyprlandBackend {
     /// Best effort: re-tile what we floated. A daemon killed with SIGKILL cannot do this.
     fn drop(&mut self) {
-        let ids: Vec<u64> = self.floated_set().drain().collect();
-        for id in ids {
-            let _ = self.dispatch(&format!("dispatch settiled {}", address_arg(id)));
-        }
+        let _ = self.retile_floated();
     }
 }
 

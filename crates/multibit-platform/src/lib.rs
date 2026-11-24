@@ -98,6 +98,12 @@ pub trait WindowBackend: Send + Sync {
         }])
     }
 
+    /// Tiling stopped: hand windows back to the host. Backends that had to float windows of a
+    /// tiling compositor (Hyprland, Sway) tile them again; everything else has nothing to do.
+    fn release(&self) -> Result<(), PlatformError> {
+        Ok(())
+    }
+
     /// Subscribe to OS notifications about window, focus and display changes so callers can
     /// react immediately instead of polling. Coalescing is the caller's job. Backends without
     /// notifications return `Unsupported` and callers keep polling.
