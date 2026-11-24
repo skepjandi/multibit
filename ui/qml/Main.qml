@@ -35,7 +35,7 @@ ApplicationWindow {
 
     readonly property var pages: [
         qsTr("Dashboard"), qsTr("Processes"), qsTr("Ports"), qsTr("Windows & Tiling"),
-        qsTr("Downloads"), qsTr("Wallpapers"), qsTr("Cleaner"), qsTr("Settings"), qsTr("Menu Bar")
+        qsTr("Downloads"), qsTr("Clipboard"), qsTr("Wallpapers"), qsTr("Cleaner"), qsTr("Settings"), qsTr("Menu Bar")
     ]
     property string toast: ""
     readonly property bool tilingOn: !!(tilingState.result && tilingState.result.enabled)
@@ -262,6 +262,7 @@ ApplicationWindow {
                 Ports {}
                 Windows {}
                 Downloads {}
+                Clipboard {}
                 Wallpapers {}
                 Cleaner {}
                 Settings {}

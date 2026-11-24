@@ -68,6 +68,7 @@ qt_add_qml_module(openwindow-ui
         qml/Ports.qml
         qml/Windows.qml
         qml/Downloads.qml
+        qml/Clipboard.qml
         qml/Wallpapers.qml
         qml/Cleaner.qml
         qml/Settings.qml
