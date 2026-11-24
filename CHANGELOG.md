@@ -8,6 +8,12 @@ All notable fixes and feature changes to MultiBit are documented here.
 
 ## 2026-11-24
 
+### feat(menubar): hover popup for hidden items
+
+**What:** With `show_on_hover` and `use_bar` on, hovering the toggle icon (not only an empty spot of the menu bar) opens the popup bar under the menu bar listing the hidden items. A popup opened by hover closes about 0.6 s after the pointer leaves both the menu bar's item area and the popup; clicks inside still activate items. See `docs/wiki/menu-bar.md`.
+
+**Not verified:** needs real pointer input; compiled only.
+
 ### feat(mouse): mouse customization (smooth scrolling, button remaps, gestures, per-app profiles) on macOS
 
 **What:** New crate `multibit-mouse` and `mouse.*` methods: smooth scrolling (off/regular/high, speed, trackpad simulation with momentum, reverse direction, modifier scroll modes), remapping of any button by click, double or triple click, hold or drag with optional keyboard modifiers to system actions, shortcuts, other buttons or scroll modes, drag gestures (scroll and navigate, Spaces and Mission Control, Desktop and Launchpad), per-app profiles, pointer acceleration and speed, and capture of a button press. Settings persist owner-only to `<data dir>/mouse/settings.json`. Adds `multibit mouse ...` and a Mouse page in the UI. The macOS backend is a `CGEventTap`; other OSes report unsupported. Clean-room: inspired by the public feature set of Mac Mouse Fix, no code read or copied (its license forbids derivatives without its payment system). See `docs/wiki/mouse.md`.

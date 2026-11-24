@@ -65,6 +65,10 @@ All params and results are JSON objects. Section names: `"visible"`, `"hidden"`,
   launch_at_login: false }
 ```
 
+## Hover popup (Bartender-style)
+
+Set `show_on_hover: true` and `use_bar: true`. Hovering the toggle icon or an empty spot of the menu bar for `hover_delay_ms` opens the bar (a popup under the menu bar showing the hidden items). It stays open while the pointer is over the bar or the item area of the menu bar, and closes about 0.6 s after the pointer leaves both. Click-opened bars keep the existing auto-rehide behavior. Items that macOS itself does not draw (`hidden_by_system`, notch overflow) are not listed and cannot be clicked, see Limits.
+
 ## Hotkeys
 
 Every method above can be bound in `config.toml` (`[hotkeys]`), e.g. `"alt+shift+m" = { method = "menubar.toggle", params = { section = "hidden" } }`. No `menubar.*` hotkeys are bound by default.
