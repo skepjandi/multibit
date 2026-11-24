@@ -113,6 +113,26 @@ qt_add_qml_module(multibit-ui
         qml/mouse/MsRemapEditor.qml
         qml/mouse/MsRemapList.qml
         qml/mouse/MsScroll.qml
+        qml/Equalizer.qml
+        qml/equalizer/EqAddMenu.qml
+        qml/equalizer/EqAnalysis.qml
+        qml/equalizer/EqBandSlider.qml
+        qml/equalizer/EqDevices.qml
+        qml/equalizer/EqDiagnostics.qml
+        qml/equalizer/EqDocument.qml
+        qml/equalizer/EqEditor.qml
+        qml/equalizer/EqFilterFields.qml
+        qml/equalizer/EqGraphicFields.qml
+        qml/equalizer/EqItemList.qml
+        qml/equalizer/EqItemRow.qml
+        qml/equalizer/EqLabels.qml
+        qml/equalizer/EqNumField.qml
+        qml/equalizer/EqRawEditor.qml
+        qml/equalizer/EqResponseChart.qml
+        qml/equalizer/EqStatus.qml
+        qml/equalizer/EqTextField.qml
+        qml/equalizer/EqVstFields.qml
+        qml/equalizer/EqualizerLogic.js
         qml/Api.qml
         qml/DaemonPoll.qml
         qml/Card.qml

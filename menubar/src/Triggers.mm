@@ -137,6 +137,16 @@ static BOOL IsEmptySpot(NSPoint p, NSScreen *s) {
     return p.x > left && p.x < right;
 }
 
+// Hovering the toggle icon opens the popup too, like Bartender's icon; the rest of the bar needs an empty spot.
+static BOOL OverToggle(NSPoint p, NSScreen *s) {
+    CGRect f = OWToggleItemFrame();   // global coords, origin top-left
+    if (CGRectIsEmpty(f) || !InBand(p, s)) return NO;
+    CGFloat primaryH = NSScreen.screens.firstObject.frame.size.height;
+    return CGRectContainsPoint(CGRectInset(f, -2, -2), CGPointMake(p.x, primaryH - p.y));
+}
+
+static BOOL IsHoverSpot(NSPoint p, NSScreen *s) { return IsEmptySpot(p, s) || OverToggle(p, s); }
+
 static BOOL AnyMenuOpen(void) {
     CGWindowLevel menuLevel = CGWindowLevelForKey(kCGPopUpMenuWindowLevelKey);
     CFArrayRef list = CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly, kCGNullWindowID);
@@ -260,9 +270,29 @@ static void UpdateAppMenus(void) {
 
 // ---- events -----------------------------------------------------------------------------
 
+// Hover popup: while the bar was opened by hover, close it once the pointer has left both the
+// menu bar's item area and the popup itself (the 4 pt gap between them is crossed well inside the grace period).
+static NSTimer *gWatchTimer;
+
+static void WatchHoverPopup(void) {
+    Cancel(&gWatchTimer);
+    if (!gRevealedByHover || !OWSettingBool(@"use_bar") || !OWBarIsVisible()) return;
+    __block int misses = 0;
+    gWatchTimer = [NSTimer timerWithTimeInterval:0.2 repeats:YES block:^(NSTimer *t) {
+        if (!gRevealedByHover || !OWBarIsVisible()) { [t invalidate]; gWatchTimer = nil; return; }
+        BOOL inside = (NSEvent.pressedMouseButtons & 1) != 0 || MouseOverExpandedRegion();
+        misses = inside ? 0 : misses + 1;
+        if (misses < 3) return;
+        [t invalidate]; gWatchTimer = nil;
+        CollapseAll(@"hover left popup");
+    }];
+    [NSRunLoop.mainRunLoop addTimer:gWatchTimer forMode:NSRunLoopCommonModes];
+}
+
 static void RevealHidden(BOOL byHover, NSString *reason) {
     gRevealedByHover = byHover;
     OWRevealSection(OWSectionHidden, YES, reason);
+    if (byHover) WatchHoverPopup();
 }
 
 static void OnMouseMoved(NSPoint m, NSScreen *s) {
@@ -282,13 +312,13 @@ static void OnMouseMoved(NSPoint m, NSScreen *s) {
     }
     gWasInBand = inBand;
     if (!OWSettingBool(@"show_on_hover") || !inBand || AnyRevealed()) { if (!inBand || AnyRevealed()) Cancel(&gHoverTimer); return; }
-    if (!IsEmptySpot(m, s)) { Cancel(&gHoverTimer); return; }
+    if (!IsHoverSpot(m, s)) { Cancel(&gHoverTimer); return; }
     if (gHoverTimer) return;
     gHoverTimer = After(OWSettingNumber(@"hover_delay_ms") / 1000.0, ^{
         gHoverTimer = nil;
         NSPoint now = NSEvent.mouseLocation;
         NSScreen *ns = ScreenAt(now);
-        if (OWSettingBool(@"show_on_hover") && !AnyRevealed() && IsEmptySpot(now, ns)) RevealHidden(YES, @"hover");
+        if (OWSettingBool(@"show_on_hover") && !AnyRevealed() && IsHoverSpot(now, ns)) RevealHidden(YES, @"hover");
     });
 }
 

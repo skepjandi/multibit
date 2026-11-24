@@ -14,6 +14,18 @@ All notable fixes and feature changes to MultiBit are documented here.
 
 **Verified / Not verified:** unit tests for parsing, URL validation and the size cap; live search and download of both sources on macOS through the daemon. The QML card was not run.
 
+### feat(menubar): hover popup for hidden items
+
+**What:** With `show_on_hover` and `use_bar` on, hovering the toggle icon (not only an empty spot of the menu bar) opens the popup bar under the menu bar listing the hidden items. A popup opened by hover closes about 0.6 s after the pointer leaves both the menu bar's item area and the popup; clicks inside still activate items. See `docs/wiki/menu-bar.md`.
+
+**Not verified:** needs real pointer input; compiled only.
+
+### feat(eq): system-wide equalizer with the Equalizer APO feature set
+
+**What:** New crate `multibit-eq` and `eq.*` methods. It reads the Equalizer APO configuration language (`Preamp`, `Filter` with PK/Modal/PEQ/LP/LPQ/HP/HPQ/BP/LS/HS/LSC/HSC/6dB/12dB/NO/AP/IIR, `Delay`, `Copy`, `GraphicEQ`, `Convolution`, `Include`, `Device`, `Channel`, `Stage`, the full expression language with `Eval`/`If`/inline expressions, Room EQ Wizard files) plus `VSTPlugin` (VST 2.4 hosting) and a `LoudnessCorrection` command (ISO 226:2003). Filters are biquads; `GraphicEQ`, `Convolution` and loudness run on a minimum-phase FIR through an FFT partitioned convolver. The daemon relays audio from a loopback input device through the chain to an output device (`cpal`), reloads on file save, and offers frequency-response analysis, validation, a benchmark and a structured editor model. Adds `multibit eq ...` and an Equalizer page in the UI. Windows' APO mechanism has no equivalent elsewhere, so system-wide use needs a loopback device (BlackHole, VB-Cable, a PulseAudio null sink). Clean-room from the public reference; Equalizer APO is GPL-2.0 and none of its source was used.
+
+**Verified / Not verified:** see the Verified / Not verified section of `docs/wiki/equalizer.md`. Linux builds now need `libasound2-dev` (CI installs it; the Linux CLI tarball script does not yet).
+
 ### feat(mouse): mouse customization (smooth scrolling, button remaps, gestures, per-app profiles) on macOS
 
 **What:** New crate `multibit-mouse` and `mouse.*` methods: smooth scrolling (off/regular/high, speed, trackpad simulation with momentum, reverse direction, modifier scroll modes), remapping of any button by click, double or triple click, hold or drag with optional keyboard modifiers to system actions, shortcuts, other buttons or scroll modes, drag gestures (scroll and navigate, Spaces and Mission Control, Desktop and Launchpad), per-app profiles, pointer acceleration and speed, and capture of a button press. Settings persist owner-only to `<data dir>/mouse/settings.json`. Adds `multibit mouse ...` and a Mouse page in the UI. The macOS backend is a `CGEventTap`; other OSes report unsupported. Clean-room: inspired by the public feature set of Mac Mouse Fix, no code read or copied (its license forbids derivatives without its payment system). See `docs/wiki/mouse.md`.

@@ -8,6 +8,7 @@ use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
 use std::process::ExitCode;
 
+mod eq;
 mod mouse;
 
 #[derive(Parser)]
@@ -97,6 +98,11 @@ enum Command {
     Mouse {
         #[command(subcommand)]
         action: Option<mouse::MouseAction>,
+    },
+    /// System-wide equalizer (Equalizer APO file format): filters, graphic EQ, convolution, VST, loudness
+    Eq {
+        #[command(subcommand)]
+        action: Option<eq::EqAction>,
     },
     /// Keep the machine awake: sessions, settings and automatic triggers
     Awake {
@@ -1221,6 +1227,17 @@ fn main() -> ExitCode {
         Command::Mouse { action } => {
             let action = action.unwrap_or(mouse::MouseAction::Status);
             return finish(mouse::run(action, &call));
+        }
+        Command::Eq { action } => {
+            let action = action.unwrap_or(eq::EqAction::Status);
+            return match eq::run(action, &call) {
+                Ok(eq::Output::Json(value)) => finish(Ok(value)),
+                Ok(eq::Output::Text(text)) => {
+                    print!("{text}");
+                    ExitCode::SUCCESS
+                }
+                Err(error) => finish(Err(error)),
+            };
         }
         Command::Hotkeys { action: None }
         | Command::Hotkeys {
