@@ -2061,6 +2061,7 @@ dependencies = [
 name = "openwindow-core"
 version = "0.0.1"
 dependencies = [
+ "libc",
  "openwindow-config",
  "openwindow-downloads",
  "openwindow-layout",
@@ -2071,6 +2072,7 @@ dependencies = [
  "openwindow-wallpaper",
  "serde",
  "serde_json",
+ "tempfile",
  "thiserror 2.0.21",
 ]
 
