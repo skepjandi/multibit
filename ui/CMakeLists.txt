@@ -73,6 +73,16 @@ qt_add_qml_module(openwindow-ui
         qml/Cleaner.qml
         qml/Settings.qml
         qml/MenuBarPage.qml
+        qml/Awake.qml
+        qml/awake/AwakeConditionRow.qml
+        qml/awake/AwakeDurations.qml
+        qml/awake/AwakeLogic.js
+        qml/awake/AwakeOptionalSpin.qml
+        qml/awake/AwakePicker.qml
+        qml/awake/AwakeSession.qml
+        qml/awake/AwakeSettings.qml
+        qml/awake/AwakeTriggerDialog.qml
+        qml/awake/AwakeTriggers.qml
         qml/menubar/MbAppearance.qml
         qml/menubar/MbBehavior.qml
         qml/menubar/MbColorField.qml

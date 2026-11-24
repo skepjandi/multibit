@@ -85,6 +85,96 @@ enum Command {
         #[command(subcommand)]
         action: Option<ClipboardAction>,
     },
+    /// Keep the machine awake: sessions, settings and automatic triggers
+    Awake {
+        #[command(subcommand)]
+        action: Option<AwakeAction>,
+    },
+}
+
+#[derive(clap::Args, Default)]
+struct SessionArgs {
+    /// Keep awake for this long: <n>s, <n>m, <n>h or <n>d (e.g. 90m, 2h)
+    #[arg(long = "for", value_name = "DURATION", conflicts_with_all = ["until", "while_app", "while_download"], value_parser = parse_duration_secs)]
+    duration: Option<u64>,
+    /// Keep awake until the next occurrence of this local time (HH:MM)
+    #[arg(long, value_name = "HH:MM", conflicts_with_all = ["while_app", "while_download"], value_parser = parse_clock)]
+    until: Option<String>,
+    /// Keep awake while this app is running
+    #[arg(long, value_name = "NAME", conflicts_with = "while_download")]
+    while_app: Option<String>,
+    /// Keep awake while a download is in progress (default directory: ~/Downloads)
+    #[arg(long, value_name = "DIR", num_args = 0..=1)]
+    while_download: Option<Option<String>>,
+    /// Let the display sleep
+    #[arg(long)]
+    allow_display_sleep: bool,
+    /// End the session when the battery is discharging at or below this percent
+    #[arg(long, value_name = "PCT", value_parser = clap::value_parser!(u8).range(1..=99))]
+    low_battery: Option<u8>,
+}
+
+#[derive(Subcommand)]
+enum AwakeAction {
+    /// Current state (default)
+    Status,
+    /// Start a session; no flags keeps the machine awake indefinitely
+    Start(SessionArgs),
+    /// End the manual session
+    End,
+    /// End the manual session if one runs, else start one (the default session without flags)
+    Toggle(SessionArgs),
+    /// Print the settings
+    Settings,
+    /// Change one setting: allow_display_sleep, screensaver_after_mins, end_on_low_battery_pct,
+    /// start_on_launch, closed_display, show_remaining, clock_24h, icon_idle, icon_active
+    Set {
+        key: String,
+        /// on/off for switches; a number, or off/none, for the nullable ones
+        value: String,
+    },
+    /// List the triggers
+    Triggers,
+    /// Add, enable, disable or remove a trigger
+    Trigger {
+        #[command(subcommand)]
+        action: TriggerAction,
+    },
+    /// What the machine looks like now (apps, volumes, Wi-Fi, devices, battery)
+    Environment,
+}
+
+#[derive(Subcommand)]
+enum TriggerAction {
+    /// Keep awake while the conditions hold
+    Add {
+        name: String,
+        /// Condition (repeatable), `!` negates: external_display, usb[:NAME], bluetooth[:NAME],
+        /// app:NAME, frontmost:NAME, charging, battery>NN, battery<NN, ac, ip:ADDR, wifi:SSID,
+        /// vpn[:NAME], headphones, audio:NAME, volume:NAME, cpu>NN[/SECS], downloading[:DIR]
+        #[arg(
+            long = "when",
+            required = true,
+            value_name = "CONDITION",
+            allow_hyphen_values = true
+        )]
+        when: Vec<String>,
+        /// Match when any condition holds instead of all
+        #[arg(long)]
+        any: bool,
+        /// Let the display sleep while this trigger holds
+        #[arg(long)]
+        allow_display_sleep: bool,
+    },
+    Enable {
+        id: String,
+    },
+    Disable {
+        id: String,
+    },
+    Remove {
+        id: String,
+    },
 }
 
 #[derive(Subcommand)]
@@ -487,6 +577,248 @@ fn menubar_request(action: MenubarAction) -> Result<(&'static str, Value), Strin
     })
 }
 
+/// `90m`, `2h`, `3600s`, `1d` to seconds. A bare number is ambiguous, so it is rejected.
+fn parse_duration_secs(text: &str) -> Result<u64, String> {
+    let bad = || format!("`{text}` is not a duration; use <n>s, <n>m, <n>h or <n>d, e.g. 90m");
+    let unit = text.chars().last().ok_or_else(bad)?;
+    let factor: u64 = match unit {
+        's' => 1,
+        'm' => 60,
+        'h' => 3600,
+        'd' => 86400,
+        _ => return Err(bad()),
+    };
+    let count: u64 = text[..text.len() - 1].parse().map_err(|_| bad())?;
+    match count.checked_mul(factor) {
+        Some(secs) if secs > 0 => Ok(secs),
+        _ => Err(bad()),
+    }
+}
+
+/// `H:MM` or `HH:MM` to a zero-padded `HH:MM`.
+fn parse_clock(text: &str) -> Result<String, String> {
+    let bad = || format!("`{text}` is not a time; use HH:MM, e.g. 17:30");
+    let (h, m) = text.split_once(':').ok_or_else(bad)?;
+    let all_digits = |part: &str, max_len: usize| {
+        !part.is_empty() && part.len() <= max_len && part.bytes().all(|b| b.is_ascii_digit())
+    };
+    if !all_digits(h, 2) || !all_digits(m, 2) || m.len() != 2 {
+        return Err(bad());
+    }
+    let (h, m): (u8, u8) = (h.parse().map_err(|_| bad())?, m.parse().map_err(|_| bad())?);
+    if h > 23 || m > 59 {
+        return Err(bad());
+    }
+    Ok(format!("{h:02}:{m:02}"))
+}
+
+/// The `SessionSpec` for the flags, or `None` when none were given.
+fn session_spec(args: &SessionArgs) -> Option<Value> {
+    let mut spec = if let Some(seconds) = args.duration {
+        json!({ "mode": "duration", "seconds": seconds })
+    } else if let Some(time) = &args.until {
+        json!({ "mode": "until", "local_time": time })
+    } else if let Some(app) = &args.while_app {
+        json!({ "mode": "while_app", "app": app })
+    } else if let Some(dir) = &args.while_download {
+        match dir {
+            Some(dir) => json!({ "mode": "while_download", "dir": dir }),
+            None => json!({ "mode": "while_download" }),
+        }
+    } else if args.allow_display_sleep || args.low_battery.is_some() {
+        json!({ "mode": "indefinite" })
+    } else {
+        return None;
+    };
+    if args.allow_display_sleep {
+        spec["allow_display_sleep"] = Value::Bool(true);
+    }
+    if let Some(pct) = args.low_battery {
+        spec["end_on_low_battery_pct"] = json!(pct);
+    }
+    Some(spec)
+}
+
+fn parse_switch(value: &str) -> Result<Value, String> {
+    match value.to_ascii_lowercase().as_str() {
+        "on" | "true" | "yes" | "1" => Ok(Value::Bool(true)),
+        "off" | "false" | "no" | "0" => Ok(Value::Bool(false)),
+        _ => Err(format!("`{value}` is not on or off")),
+    }
+}
+
+fn parse_nullable_int(value: &str, min: u64, max: u64) -> Result<Value, String> {
+    if matches!(value.to_ascii_lowercase().as_str(), "off" | "none" | "null") {
+        return Ok(Value::Null);
+    }
+    match value.parse::<u64>() {
+        Ok(n) if (min..=max).contains(&n) => Ok(json!(n)),
+        _ => Err(format!("`{value}` must be {min}..={max}, or off")),
+    }
+}
+
+/// The partial `Settings` object for `awake.settings.set KEY VALUE`.
+fn settings_patch(key: &str, value: &str) -> Result<Value, String> {
+    let parsed = match key {
+        "allow_display_sleep"
+        | "start_on_launch"
+        | "closed_display"
+        | "show_remaining"
+        | "clock_24h" => parse_switch(value)?,
+        "screensaver_after_mins" => parse_nullable_int(value, 1, 240)?,
+        "end_on_low_battery_pct" => parse_nullable_int(value, 1, 99)?,
+        "icon_idle" | "icon_active" => match value {
+            "off" | "none" => Value::Null,
+            path => json!(path),
+        },
+        _ => return Err(format!("unknown setting `{key}`")),
+    };
+    Ok(json!({ key: parsed }))
+}
+
+fn parse_percent(text: &str, what: &str) -> Result<u64, String> {
+    match text.parse::<u64>() {
+        Ok(n) if n <= 100 => Ok(n),
+        _ => Err(format!("{what}: `{text}` must be 0..=100")),
+    }
+}
+
+fn required<'a>(arg: Option<&'a str>, kind: &str) -> Result<&'a str, String> {
+    match arg {
+        Some(value) if !value.is_empty() => Ok(value),
+        _ => Err(format!("{kind} needs a value, e.g. {kind}:NAME")),
+    }
+}
+
+/// One `--when` value as a `Condition`.
+fn parse_condition(text: &str) -> Result<Value, String> {
+    let (negate, body) = match text.strip_prefix('!') {
+        Some(rest) => (true, rest),
+        None => (false, text),
+    };
+    let split = body.find([':', '<', '>']).unwrap_or(body.len());
+    let (head, rest) = body.split_at(split);
+    let op = rest.chars().next();
+    let arg = rest.get(1..).filter(|_| op.is_some());
+    let named = |kind: &str, field: &str| -> Result<Value, String> {
+        Ok(json!({ "type": kind, field: required(arg, head)? }))
+    };
+    let optional = |kind: &str, field: &str| match arg {
+        Some(value) if !value.is_empty() => json!({ "type": kind, field: value }),
+        _ => json!({ "type": kind }),
+    };
+    let bare = |kind: &str| -> Result<Value, String> {
+        match op {
+            None => Ok(json!({ "type": kind })),
+            Some(_) => Err(format!("{head} takes no value")),
+        }
+    };
+    let mut condition = match (head, op) {
+        ("external_display", _) => bare("external_display")?,
+        ("usb", _) => optional("usb_device", "name"),
+        ("bluetooth", _) => optional("bluetooth_device", "name"),
+        ("app", Some(':')) => named("app_running", "app")?,
+        ("frontmost", Some(':')) => named("app_frontmost", "app")?,
+        ("charging", _) => bare("battery_charging")?,
+        ("ac", _) => bare("ac_power")?,
+        ("battery", Some('>')) => json!({
+            "type": "battery_level",
+            "above": parse_percent(arg.unwrap_or_default(), "battery")?
+        }),
+        ("battery", Some('<')) => json!({
+            "type": "battery_level",
+            "below": parse_percent(arg.unwrap_or_default(), "battery")?
+        }),
+        ("ip", Some(':')) => named("ip_address", "address")?,
+        ("wifi", Some(':')) => named("wifi", "ssid")?,
+        ("vpn", _) => optional("vpn", "name"),
+        ("headphones", _) => match op {
+            None => json!({ "type": "audio_output", "headphones": true }),
+            Some(_) => return Err("headphones takes no value".into()),
+        },
+        ("audio", Some(':')) => named("audio_output", "name")?,
+        ("volume", Some(':')) => named("volume_mounted", "volume")?,
+        ("cpu", Some('>')) => {
+            let (above, secs) = match arg.unwrap_or_default().split_once('/') {
+                Some((above, secs)) => (above, Some(secs)),
+                None => (arg.unwrap_or_default(), None),
+            };
+            let above = match above.parse::<u64>() {
+                Ok(n) if (1..=100).contains(&n) => n,
+                _ => return Err(format!("cpu: `{above}` must be 1..=100")),
+            };
+            let mut cpu = json!({ "type": "cpu_usage", "above": above });
+            if let Some(secs) = secs {
+                match secs.parse::<u64>() {
+                    Ok(n) if n <= 3600 => cpu["for_secs"] = json!(n),
+                    _ => return Err(format!("cpu: `{secs}` seconds must be 0..=3600")),
+                }
+            }
+            cpu
+        }
+        ("downloading", _) => optional("downloading", "dir"),
+        _ => return Err(format!("unknown condition `{text}`")),
+    };
+    if negate {
+        condition["negate"] = Value::Bool(true);
+    }
+    Ok(condition)
+}
+
+/// Trigger ids may be numbers or strings; send what the user typed in its natural JSON type.
+fn trigger_id(id: &str) -> Value {
+    id.parse::<u64>().map_or_else(|_| json!(id), |n| json!(n))
+}
+
+fn awake_request(action: AwakeAction) -> Result<(&'static str, Value), String> {
+    Ok(match action {
+        AwakeAction::Status => ("awake.status", Value::Null),
+        AwakeAction::Start(args) => (
+            "awake.start",
+            session_spec(&args).unwrap_or_else(|| json!({ "mode": "indefinite" })),
+        ),
+        AwakeAction::End => ("awake.end", Value::Null),
+        AwakeAction::Toggle(args) => ("awake.toggle", session_spec(&args).unwrap_or(Value::Null)),
+        AwakeAction::Settings => ("awake.settings.get", Value::Null),
+        AwakeAction::Set { key, value } => ("awake.settings.set", settings_patch(&key, &value)?),
+        AwakeAction::Triggers => ("awake.triggers.list", Value::Null),
+        AwakeAction::Environment => ("awake.environment", Value::Null),
+        AwakeAction::Trigger { action } => match action {
+            TriggerAction::Add {
+                name,
+                when,
+                any,
+                allow_display_sleep,
+            } => {
+                let conditions = when
+                    .iter()
+                    .map(|text| parse_condition(text))
+                    .collect::<Result<Vec<_>, _>>()?;
+                let mut params = json!({
+                    "name": name,
+                    "conditions": conditions,
+                    "match": if any { "any" } else { "all" },
+                });
+                if allow_display_sleep {
+                    params["allow_display_sleep"] = Value::Bool(true);
+                }
+                ("awake.triggers.add", params)
+            }
+            TriggerAction::Enable { id } => (
+                "awake.triggers.update",
+                json!({ "id": trigger_id(&id), "enabled": true }),
+            ),
+            TriggerAction::Disable { id } => (
+                "awake.triggers.update",
+                json!({ "id": trigger_id(&id), "enabled": false }),
+            ),
+            TriggerAction::Remove { id } => {
+                ("awake.triggers.remove", json!({ "id": trigger_id(&id) }))
+            }
+        },
+    })
+}
+
 fn call(method: &str, params: Value) -> Result<Value, String> {
     let name = match endpoint() {
         Endpoint::Path(path) => path.to_fs_name::<GenericFilePath>(),
@@ -617,6 +949,13 @@ fn main() -> ExitCode {
                 ("clipboard.set_limit", json!({ "max_items": max_items }))
             }
             ClipboardAction::Status => ("clipboard.status", Value::Null),
+        },
+        Command::Awake { action } => match awake_request(action.unwrap_or(AwakeAction::Status)) {
+            Ok(request) => request,
+            Err(error) => {
+                eprintln!("error: {error}");
+                return ExitCode::FAILURE;
+            }
         },
         Command::Hotkeys { action: None }
         | Command::Hotkeys {
@@ -817,5 +1156,305 @@ mod tests {
             };
             assert!(menubar_request(action).is_err(), "{bad}");
         }
+    }
+
+    fn awake(args: &[&str]) -> Result<(&'static str, Value), String> {
+        let mut argv = vec!["openwindow", "awake"];
+        argv.extend_from_slice(args);
+        match Cli::try_parse_from(argv)
+            .map_err(|e| e.to_string())?
+            .command
+        {
+            Command::Awake { action } => awake_request(action.unwrap_or(AwakeAction::Status)),
+            _ => panic!("not an awake command"),
+        }
+    }
+
+    #[test]
+    fn durations_need_a_unit_and_a_positive_count() {
+        assert_eq!(parse_duration_secs("3600s"), Ok(3600));
+        assert_eq!(parse_duration_secs("90m"), Ok(5400));
+        assert_eq!(parse_duration_secs("2h"), Ok(7200));
+        assert_eq!(parse_duration_secs("1d"), Ok(86400));
+        for bad in [
+            "",
+            "90",
+            "m",
+            "0m",
+            "-5m",
+            "1.5h",
+            "2w",
+            "99999999999999999999s",
+            "18446744073709551615d",
+        ] {
+            assert!(parse_duration_secs(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn clock_times_are_validated_and_padded() {
+        assert_eq!(parse_clock("17:30"), Ok("17:30".into()));
+        assert_eq!(parse_clock("7:05"), Ok("07:05".into()));
+        for bad in ["24:00", "12:60", "1730", "12:5", "a:bc", ":30", "12:"] {
+            assert!(parse_clock(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn awake_defaults_to_status_and_start_to_indefinite() {
+        assert_eq!(awake(&[]).unwrap(), ("awake.status", Value::Null));
+        assert_eq!(
+            awake(&["start"]).unwrap(),
+            ("awake.start", json!({ "mode": "indefinite" }))
+        );
+        assert_eq!(awake(&["end"]).unwrap().0, "awake.end");
+        assert_eq!(awake(&["environment"]).unwrap().0, "awake.environment");
+        assert_eq!(awake(&["triggers"]).unwrap().0, "awake.triggers.list");
+        assert_eq!(awake(&["settings"]).unwrap().0, "awake.settings.get");
+    }
+
+    #[test]
+    fn start_builds_each_session_mode() {
+        assert_eq!(
+            awake(&["start", "--for", "90m"]).unwrap().1,
+            json!({ "mode": "duration", "seconds": 5400 })
+        );
+        assert_eq!(
+            awake(&["start", "--until", "7:30"]).unwrap().1,
+            json!({ "mode": "until", "local_time": "07:30" })
+        );
+        assert_eq!(
+            awake(&["start", "--while-app", "Xcode"]).unwrap().1,
+            json!({ "mode": "while_app", "app": "Xcode" })
+        );
+        assert_eq!(
+            awake(&["start", "--while-download"]).unwrap().1,
+            json!({ "mode": "while_download" })
+        );
+        assert_eq!(
+            awake(&["start", "--while-download", "/tmp/dl"]).unwrap().1,
+            json!({ "mode": "while_download", "dir": "/tmp/dl" })
+        );
+    }
+
+    #[test]
+    fn start_modifiers_apply_to_any_mode() {
+        assert_eq!(
+            awake(&[
+                "start",
+                "--for",
+                "1h",
+                "--allow-display-sleep",
+                "--low-battery",
+                "20"
+            ])
+            .unwrap()
+            .1,
+            json!({
+                "mode": "duration",
+                "seconds": 3600,
+                "allow_display_sleep": true,
+                "end_on_low_battery_pct": 20
+            })
+        );
+        assert_eq!(
+            awake(&["start", "--allow-display-sleep"]).unwrap().1,
+            json!({ "mode": "indefinite", "allow_display_sleep": true })
+        );
+        assert!(awake(&["start", "--low-battery", "0"]).is_err());
+        assert!(awake(&["start", "--for", "1h", "--until", "17:30"]).is_err());
+    }
+
+    #[test]
+    fn toggle_without_flags_uses_the_default_session() {
+        assert_eq!(awake(&["toggle"]).unwrap(), ("awake.toggle", Value::Null));
+        assert_eq!(
+            awake(&["toggle", "--for", "2h"]).unwrap().1,
+            json!({ "mode": "duration", "seconds": 7200 })
+        );
+    }
+
+    #[test]
+    fn set_builds_partial_settings() {
+        assert_eq!(
+            awake(&["set", "allow_display_sleep", "on"]).unwrap(),
+            ("awake.settings.set", json!({ "allow_display_sleep": true }))
+        );
+        assert_eq!(
+            awake(&["set", "clock_24h", "off"]).unwrap().1,
+            json!({ "clock_24h": false })
+        );
+        assert_eq!(
+            awake(&["set", "screensaver_after_mins", "15"]).unwrap().1,
+            json!({ "screensaver_after_mins": 15 })
+        );
+        assert_eq!(
+            awake(&["set", "end_on_low_battery_pct", "none"]).unwrap().1,
+            json!({ "end_on_low_battery_pct": null })
+        );
+        assert_eq!(
+            awake(&["set", "icon_active", "/tmp/a.png"]).unwrap().1,
+            json!({ "icon_active": "/tmp/a.png" })
+        );
+        for (key, value) in [
+            ("screensaver_after_mins", "0"),
+            ("screensaver_after_mins", "241"),
+            ("end_on_low_battery_pct", "100"),
+            ("closed_display", "maybe"),
+            ("drive_alive", "on"),
+        ] {
+            assert!(awake(&["set", key, value]).is_err(), "{key} {value}");
+        }
+    }
+
+    #[test]
+    fn when_parses_every_condition_type() {
+        let cases = [
+            ("external_display", json!({ "type": "external_display" })),
+            ("usb", json!({ "type": "usb_device" })),
+            (
+                "usb:Keyboard",
+                json!({ "type": "usb_device", "name": "Keyboard" }),
+            ),
+            (
+                "bluetooth:AirPods",
+                json!({ "type": "bluetooth_device", "name": "AirPods" }),
+            ),
+            (
+                "app:Xcode",
+                json!({ "type": "app_running", "app": "Xcode" }),
+            ),
+            (
+                "frontmost:Zoom",
+                json!({ "type": "app_frontmost", "app": "Zoom" }),
+            ),
+            ("charging", json!({ "type": "battery_charging" })),
+            (
+                "battery>80",
+                json!({ "type": "battery_level", "above": 80 }),
+            ),
+            (
+                "battery<20",
+                json!({ "type": "battery_level", "below": 20 }),
+            ),
+            ("ac", json!({ "type": "ac_power" })),
+            (
+                "ip:fe80::1",
+                json!({ "type": "ip_address", "address": "fe80::1" }),
+            ),
+            (
+                "ip:10.0.0.*",
+                json!({ "type": "ip_address", "address": "10.0.0.*" }),
+            ),
+            (
+                "wifi:Home Net",
+                json!({ "type": "wifi", "ssid": "Home Net" }),
+            ),
+            ("vpn", json!({ "type": "vpn" })),
+            ("vpn:Work", json!({ "type": "vpn", "name": "Work" })),
+            (
+                "headphones",
+                json!({ "type": "audio_output", "headphones": true }),
+            ),
+            (
+                "audio:HDMI",
+                json!({ "type": "audio_output", "name": "HDMI" }),
+            ),
+            (
+                "volume:Backup",
+                json!({ "type": "volume_mounted", "volume": "Backup" }),
+            ),
+            ("cpu>70", json!({ "type": "cpu_usage", "above": 70 })),
+            (
+                "cpu>70/120",
+                json!({ "type": "cpu_usage", "above": 70, "for_secs": 120 }),
+            ),
+            ("downloading", json!({ "type": "downloading" })),
+            (
+                "downloading:C:\\dl",
+                json!({ "type": "downloading", "dir": "C:\\dl" }),
+            ),
+        ];
+        for (text, expected) in cases {
+            assert_eq!(parse_condition(text).unwrap(), expected, "{text}");
+        }
+    }
+
+    #[test]
+    fn when_negation_and_errors() {
+        assert_eq!(
+            parse_condition("!app:Zoom").unwrap(),
+            json!({ "type": "app_running", "app": "Zoom", "negate": true })
+        );
+        assert_eq!(
+            parse_condition("!ac").unwrap(),
+            json!({ "type": "ac_power", "negate": true })
+        );
+        for bad in [
+            "",
+            "app",
+            "app:",
+            "wifi",
+            "battery",
+            "battery>101",
+            "battery:5",
+            "cpu>0",
+            "cpu>5/9999",
+            "cpu<5",
+            "ac:1",
+            "headphones:x",
+            "nonsense",
+            "!",
+        ] {
+            assert!(parse_condition(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn trigger_add_and_edit_requests() {
+        assert_eq!(
+            awake(&[
+                "trigger",
+                "add",
+                "Dock",
+                "--when",
+                "external_display",
+                "--when",
+                "!battery<20",
+                "--any",
+                "--allow-display-sleep",
+            ])
+            .unwrap(),
+            (
+                "awake.triggers.add",
+                json!({
+                    "name": "Dock",
+                    "match": "any",
+                    "allow_display_sleep": true,
+                    "conditions": [
+                        { "type": "external_display" },
+                        { "type": "battery_level", "below": 20, "negate": true }
+                    ]
+                })
+            )
+        );
+        assert_eq!(
+            awake(&["trigger", "add", "X", "--when", "ac"]).unwrap().1,
+            json!({ "name": "X", "match": "all", "conditions": [{ "type": "ac_power" }] })
+        );
+        assert!(awake(&["trigger", "add", "X"]).is_err());
+        assert!(awake(&["trigger", "add", "X", "--when", "bogus"]).is_err());
+        assert_eq!(
+            awake(&["trigger", "enable", "3"]).unwrap(),
+            ("awake.triggers.update", json!({ "id": 3, "enabled": true }))
+        );
+        assert_eq!(
+            awake(&["trigger", "disable", "t-7"]).unwrap().1,
+            json!({ "id": "t-7", "enabled": false })
+        );
+        assert_eq!(
+            awake(&["trigger", "remove", "3"]).unwrap(),
+            ("awake.triggers.remove", json!({ "id": 3 }))
+        );
     }
 }

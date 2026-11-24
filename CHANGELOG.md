@@ -8,6 +8,12 @@ All notable fixes and feature changes to OpenWindow are documented here.
 
 ## 2026-11-24
 
+### feat(awake): keep-awake sessions and triggers (Amphetamine feature set)
+
+**What:** New crate `openwindow-awake` and `awake.*` daemon methods. Sessions: indefinite, duration, until a clock time, while an app runs, while a download is in progress. Triggers (stored rules, match all/any, optional negation) on external display, USB/Bluetooth device, running or frontmost app, battery charging/level, AC power, IP address, Wi-Fi, VPN, headphones/audio output, mounted volume, sustained CPU use and partial downloads. Options: allow display sleep, screen saver after idle time, end on low battery, start session at launch, closed-display mode, Drive Alive, quick durations, tray icons. Power requests: IOKit assertions (macOS), `SetThreadExecutionState` (Windows), `systemd-inhibit` (Linux). Adds `openwindow awake ...`, an Awake page and a tray "Keep awake" submenu in the UI; hotkeys work by binding any `awake.*` method. See `docs/wiki/awake.md`.
+
+**Verified:** unit tests (engine, evaluator, probe parsers, store, service with fake backends); live macOS daemon (assertions visible in `pmset -g assertions`, trigger hold/release, persistence); Rust cross type-check for Linux and Windows. **Not verified:** Windows/Linux at runtime, closed-display mode (needs a root daemon), screen saver launch, Drive Alive on a real drive, UI in a live window. **Not built:** AppleScript (use the CLI or socket), Wi-Fi name on macOS 14+ without Location Services (reported as unsupported).
+
 ### feat(clipboard): clipboard history (Maccy-style) on macOS, Windows and Linux
 
 **What:** New crate `openwindow-clipboard` and `clipboard.*` methods: the daemon watches the system clipboard (text, 500 ms poll, `arboard` for NSPasteboard / Win32 / X11 / Wayland), keeps a deduplicated, searchable, pinnable history (default 200 unpinned entries, persisted owner-only to `<data dir>/clipboard/history.json`) and can copy any entry back. Adds `openwindow clipboard ...` and a Clipboard page in the UI. See `docs/wiki/clipboard.md`.

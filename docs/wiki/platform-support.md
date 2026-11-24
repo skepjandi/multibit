@@ -18,6 +18,7 @@
 | Menu bar manager (hide/show items, bar, search, appearance, spacing) | Implemented; see [Menu Bar](./menu-bar.md) for what was and was not verified | Not applicable | Not applicable |
 | Cleaner (`clean.*`, `disk.analyze`; [Cleaner](./cleaner.md)) | Verified (tests + live daemon, throwaway home) | Compiles; paths never checked on Windows | Layout unit-tested; paths never checked on Linux |
 | Clipboard history (text, [Clipboard](./clipboard.md)) | Verified live (`NSPasteboard` via `arboard`) | Compiles (`arboard`, Win32 clipboard) | Compiles (`arboard`: X11, Wayland data-control) |
+| Keep awake: sessions, triggers, drive alive ([Awake](./awake.md)) | Verified live (IOKit assertions seen in `pmset -g assertions`, triggers, probes); closed-display mode needs a root daemon, not run; screen saver launch not run | Compiles (`SetThreadExecutionState`); probes `netsh`/`rasdial` never run; USB, Bluetooth, audio probes unsupported | Compiles (`systemd-inhibit`, sysfs, `nmcli`, `pactl`, `bluetoothctl`); never run |
 | Static wallpaper | Not run live (command layer tested) | Compiles (`IDesktopWallpaper`) | Compiles (GNOME, KDE, Xfce, Cinnamon, MATE, sway, Hyprland, feh) |
 | Live wallpaper (`openwindow-live`) | Verified live (desktop layer, restart on crash) | Not built (WorkerW code written) | Not built (X11 / layer-shell code written) |
 

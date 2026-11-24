@@ -10,14 +10,15 @@
 | `ui/src/main.cpp` | Creates `DaemonClient` (`daemon`), `Desktop` (`desktop`), `Tray` (`tray`) context properties; Fusion style; loads `OpenWindow/Main` |
 | `ui/src/DaemonClient.{h,cpp}` | Generic `QLocalSocket` client: `call(method, params, callback)` |
 | `ui/src/Desktop.h` | `openFolder(path)` via `QDesktopServices` |
-| `ui/src/Tray.h` | `QSystemTrayIcon` + menu (toggle tiling, open, quit), PNG icon from the qrc; absent when the platform has no tray |
-| `ui/qml/Main.qml` | Window, sidebar, Ctrl+1..8 shortcuts, connection state, error toast |
+| `ui/src/Tray.h` | `QSystemTrayIcon` + menu (toggle tiling, Keep awake submenu, open, quit), PNG icon from the qrc or the awake settings; absent when the platform has no tray |
+| `ui/qml/Main.qml` | Window, sidebar, Ctrl+1..9 / Ctrl+0 / Ctrl+Shift+1.. page shortcuts, connection state, error toast |
 | `ui/qml/Api.qml` (singleton) | `Api.call(method, params, done)` for user actions; failures emit `failed` (toast) |
 | `ui/qml/DaemonPoll.qml` | Polls one method on an interval while `active`; exposes `result`, `error`, `refresh()` |
 | `ui/qml/Theme.qml` (singleton), `Card`, `ErrorNote`, `LineChart`, `DirectionPad`, `TrayIcon` | Shared components; `TrayIcon` wires `tray` signals to the daemon |
+| `ui/qml/awake/` | Components of the Awake page (session card, settings card, trigger list, trigger dialog, condition rows, pickers) and `AwakeLogic.js` (formatting, condition catalog) |
 | `ui/qml/Format.js` | Byte / percent / duration formatting (tested by `tst_format`) |
 
-Pages: Dashboard (`stats.snapshot`, `stats.history`, `stats.sensors`, alerts), Processes (`processes.list|kill|set_priority`), Ports (`ports.list|find|kill|kill_port`), Windows & Tiling (`tiling.*`, `windows.list|focus`, direction pad for focus/swap/move/resize/display), Downloads (`downloads.*`), Clipboard (`clipboard.*`), Wallpapers (`wallpaper.*` incl. live, scenes, rotation), Cleaner (`clean.scan|run`, `disk.analyze`), Settings (`config.get|reload`, `hotkeys.list|status`), Menu Bar (`menubar.*`, page 8; see [menu-bar.md](menu-bar.md): overview and permissions, drag-and-drop layout editor, behavior, appearance with live preview, spacing, search and hotkey samples).
+Pages: Dashboard (`stats.snapshot`, `stats.history`, `stats.sensors`, alerts), Processes (`processes.list|kill|set_priority`), Ports (`ports.list|find|kill|kill_port`), Windows & Tiling (`tiling.*`, `windows.list|focus`, direction pad for focus/swap/move/resize/display), Downloads (`downloads.*`), Clipboard (`clipboard.*`), Wallpapers (`wallpaper.*` incl. live, scenes, rotation), Cleaner (`clean.scan|run`, `disk.analyze`), Settings (`config.get|reload`, `hotkeys.list|status`), Menu Bar (`menubar.*`, page 8; see [menu-bar.md](menu-bar.md): overview and permissions, drag-and-drop layout editor, behavior, appearance with live preview, spacing, search and hotkey samples), Awake (`awake.*`, page 11; see [awake.md](awake.md): session card with quick durations, custom duration, until-time, while-app and while-download starts; settings card with every `awake.settings` key; trigger list with a condition-builder dialog fed by `awake.environment`). Polls `awake.status` every 1 s and `awake.triggers.list` every 2 s while visible; `awake.environment` loads once and refreshes only while the trigger dialog, a picker or drive keep-alive needs it.
 
 ## DaemonClient
 
@@ -29,7 +30,7 @@ Pages: Dashboard (`stats.snapshot`, `stats.history`, `stats.sensors`, alerts), P
 
 ## Tray
 
-`QSystemTrayIcon` with `qml/icons/tray.png` (PNG, so no SVG image-format plugin is required). The QML `Qt.labs.platform` tray was dropped because it logged `QSystemTrayIcon::setVisible: No Icon set`.
+`QSystemTrayIcon` with `qml/icons/tray.png` (PNG, so no SVG image-format plugin is required). The menu has Enable/Disable tiling, a **Keep awake** submenu, Open and Quit. The submenu shows a status line (`Awake - 1:23:45 left`, `Awake indefinitely`, `Not keeping awake`), one entry per `quick_durations_secs`, `Indefinitely` and `End session`. `Tray` exposes `awakeActive`, `awakeText`, `quickDurations`, `iconPath` and the signals `startAwakeRequested(seconds)` (0 = indefinite) and `endAwakeRequested`; `TrayIcon.qml` polls `awake.status` and `awake.settings.get` every 2 s while connected, honors `show_remaining` and `clock_24h`, swaps the icon for `icon_active` / `icon_idle` when set (bundled icon otherwise) and changes the tooltip while awake. The QML `Qt.labs.platform` tray was dropped because it logged `QSystemTrayIcon::setVisible: No Icon set`.
 
 ## Build and test
 
@@ -57,7 +58,7 @@ The brief lives in `ui/DESIGN.md`; the short version:
   - `ui/qml/style/` is the QML module `OWStyle`: the `Theme` singleton (every color, font name, radius, duration) and a custom Qt Quick Controls style (`Button`, `TextField`, `ComboBox`, `CheckBox`, `Switch`, `SpinBox`, `ProgressBar` as a 40-tick meter, `ScrollBar`, `Dialog`, `Menu`, `ItemDelegate`, ...). `main.cpp` selects it with `QQuickStyle::setStyle("OWStyle")` and `Basic` as fallback.
   - Shared page components in `ui/qml/`: `Card`, `Readout`, `PageHeader`, `Badge`, `LineChart`, `DirectionPad`, `ErrorNote`.
 - **Rules for new UI:** take colors from `Theme` only, use the components above, make anything clickable a real control, keep `qsTr`, add `import OWStyle` to files that use `Theme`.
-- **Shortcuts:** Cmd/Ctrl+1..8 switch pages (Qt's `Ctrl` is Cmd on macOS).
+- **Shortcuts:** Cmd/Ctrl+1..9 switch to pages 1-9, Cmd/Ctrl+0 to page 10 (Menu Bar), Cmd/Ctrl+Shift+1 to page 11 (Awake) (Qt's `Ctrl` is Cmd on macOS).
 
 Verified: both Qt tests pass, zero QML warnings offscreen against a live daemon, and every page was inspected in a real window on macOS. Not verified: Windows and Linux rendering, and the populated states of the wallpaper tiles and live downloads.
 

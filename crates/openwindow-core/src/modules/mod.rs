@@ -2,6 +2,7 @@
 
 use serde_json::Value;
 
+pub mod awake;
 pub mod cleaner;
 pub mod clipboard;
 pub mod downloads;
@@ -19,6 +20,7 @@ pub trait Module: Send + Sync {
 
 pub fn all() -> Vec<Box<dyn Module>> {
     vec![
+        Box::new(awake::Awake::new()),
         Box::new(clipboard::Clipboard::new()),
         Box::new(downloads::Downloads::new()),
         Box::new(wallpaper::Wallpaper::new()),
