@@ -214,13 +214,27 @@ impl TilingEngine {
             backend.managed_windows()?;
             self.enabled = true;
             self.last_error = None;
-            self.refresh(backend, true)
-        } else {
-            self.release_all(backend)?;
-            self.enabled = false;
-            self.tiler = Tiler::new(self.tiler_config);
+            if let Err(e) = self.refresh(backend, true) {
+                // Never report an error while staying enabled (e.g. every display asleep).
+                let _ = self.release_all(backend);
+                self.reset();
+                return Err(e);
+            }
             Ok(())
+        } else {
+            // Leave the enabled state first: if the desktop cannot be read (no display, lost
+            // permission) disabling must still work, and the error only says restore failed.
+            let released = self.release_all(backend);
+            self.reset();
+            released
         }
+    }
+
+    fn reset(&mut self) {
+        self.enabled = false;
+        self.originals.clear();
+        self.last_error = None;
+        self.tiler = Tiler::new(self.tiler_config);
     }
 
     /// Reconcile with the desktop (event-driven and as a slow safety net). Errors are
@@ -327,7 +341,8 @@ impl TilingEngine {
     /// Put every window back where it was before tiling started. Windows that were already
     /// parked when first seen have no original; they are centered on their display instead.
     fn release_all(&mut self, backend: &dyn WindowBackend) -> Result<(), EngineError> {
-        let displays = backend.displays()?;
+        // No displays (all asleep) still lets recorded originals be restored.
+        let displays = backend.displays().unwrap_or_default();
         let mut frames: Vec<(WindowId, Rect)> = Vec::new();
         for window in backend.managed_windows()? {
             match self.originals.get(&window.id) {
@@ -602,7 +617,11 @@ mod tests {
             Ok(AREA)
         }
         fn displays(&self) -> Result<Vec<DisplayInfo>, PlatformError> {
-            Ok(self.displays.lock().unwrap().clone())
+            let displays = self.displays.lock().unwrap().clone();
+            if displays.is_empty() {
+                return Err(PlatformError::Backend("the OS reported no displays".into()));
+            }
+            Ok(displays)
         }
     }
 
@@ -671,6 +690,32 @@ mod tests {
         engine.set_enabled(&desktop, false).unwrap();
         assert_eq!(desktop.frame(1), original);
         assert_eq!(desktop.frame(2), original);
+    }
+
+    #[test]
+    fn disabling_works_and_restores_frames_while_no_display_is_available() {
+        let desktop = FakeDesktop::with(&[1, 2]);
+        let mut engine = enabled_engine(&desktop);
+        desktop.displays.lock().unwrap().clear();
+        engine.set_enabled(&desktop, false).unwrap();
+        assert!(!engine.enabled());
+        assert_eq!(desktop.frame(1), Rect::new(100.0, 100.0, 300.0, 300.0));
+    }
+
+    #[test]
+    fn a_failed_enable_leaves_tiling_disabled() {
+        let desktop = FakeDesktop::with(&[1]);
+        desktop.displays.lock().unwrap().clear();
+        let mut engine = TilingEngine::new(&Settings::default());
+        assert!(engine.set_enabled(&desktop, true).is_err());
+        assert!(!engine.enabled());
+        desktop
+            .displays
+            .lock()
+            .unwrap()
+            .push(display(0, true, AREA));
+        engine.set_enabled(&desktop, true).unwrap();
+        assert!(engine.enabled());
     }
 
     #[test]

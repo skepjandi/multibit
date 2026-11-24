@@ -18,7 +18,7 @@ flowchart TB
 - **`TilingEngine`** — reads the desktop through `WindowBackend`, feeds `Tiler`, and applies the result:
   - Moves a window only if it is more than 2 points from its target.
   - **Workspace switch = parking.** Windows of inactive workspaces are moved to the bottom-right corner of the display (`right-1, bottom-1`), keeping their size, as AeroSpace does; no native Spaces, no SIP changes. Switching back re-tiles them.
-  - Remembers each window's first-seen frame; `tiling.enable false` and daemon shutdown (SIGTERM/Ctrl-C) restore those frames. A window found already parked (daemon crashed earlier) is re-tiled on enable, or centered on disable.
+  - Remembers each window's first-seen frame; `tiling.enable false` and daemon shutdown (SIGTERM/Ctrl-C) restore those frames (disabling works even while the OS reports no displays; enabling then fails and leaves tiling off). A window found already parked (daemon crashed earlier) is re-tiled on enable, or centered on disable.
   - Commands re-read the desktop, mutate state, apply, then raise the target window. The 500 ms periodic tick follows OS focus, but ignores a focused window that is parked, so an empty workspace does not bounce you back.
   - Only windows whose center is on the primary display (or that are parked) are managed. Other displays are untouched.
 

@@ -185,13 +185,19 @@ enum TriggerAction {
         #[arg(long)]
         allow_display_sleep: bool,
     },
+    /// Enable a trigger
     Enable {
+        /// Trigger id (the `id` field of `awake triggers`, not its name)
         id: String,
     },
+    /// Disable a trigger (it stays listed)
     Disable {
+        /// Trigger id (the `id` field of `awake triggers`, not its name)
         id: String,
     },
+    /// Delete a trigger
     Remove {
+        /// Trigger id (the `id` field of `awake triggers`, not its name)
         id: String,
     },
 }
