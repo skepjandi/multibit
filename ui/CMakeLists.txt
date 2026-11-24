@@ -70,6 +70,24 @@ qt_add_qml_module(openwindow-ui
         qml/Downloads.qml
         qml/Wallpapers.qml
         qml/Settings.qml
+        qml/MenuBarPage.qml
+        qml/menubar/MbAppearance.qml
+        qml/menubar/MbBehavior.qml
+        qml/menubar/MbColorField.qml
+        qml/menubar/MbCombo.qml
+        qml/menubar/MbHotkeys.qml
+        qml/menubar/MbLane.qml
+        qml/menubar/MbLayoutEditor.qml
+        qml/menubar/MbNotice.qml
+        qml/menubar/MbOverview.qml
+        qml/menubar/MbPreview.qml
+        qml/menubar/MbRow.qml
+        qml/menubar/MbSlider.qml
+        qml/menubar/MbSpacing.qml
+        qml/menubar/MbSpin.qml
+        qml/menubar/MbSwitch.qml
+        qml/menubar/MbTile.qml
+        qml/menubar/MenuBarLogic.js
         qml/Api.qml
         qml/DaemonPoll.qml
         qml/Card.qml
