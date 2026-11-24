@@ -10,7 +10,7 @@
 #include <QVariantMap>
 #include <functional>
 
-// Generic client of openwindowd's newline-delimited JSON local socket. QML talks to every daemon
+// Generic client of multibitd's newline-delimited JSON local socket. QML talks to every daemon
 // method through call(); there is no per-method C++ API.
 class DaemonClient : public QObject {
     Q_OBJECT
@@ -36,7 +36,7 @@ public:
     // Same as call() for C++ callers.
     void send(const QString &method, const QJsonObject &params, Handler handler);
 
-    // Matches the daemon's endpoint logic (crates/openwindow-core/src/ipc.rs).
+    // Matches the daemon's endpoint logic (crates/multibit-core/src/ipc.rs).
     static QString socketName();
 
 signals:

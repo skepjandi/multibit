@@ -1,7 +1,7 @@
 # Keyboard remapping
 
-Owner crates: `openwindow-keyboard` (engine, rule compiler, `keyboard.json`, `keyboard.*` methods),
-`openwindow-platform` (`keyboard.rs` contract, `macos_keyboard.rs` backend), `openwindow-core`
+Owner crates: `multibit-keyboard` (engine, rule compiler, `keyboard.json`, `keyboard.*` methods),
+`multibit-platform` (`keyboard.rs` contract, `macos_keyboard.rs` backend), `multibit-core`
 (`modules/keyboard.rs` glue). The model is Karabiner-Elements: keys are HID usages, rules are
 Karabiner JSON, so rule sets written for Karabiner-Elements import unchanged. No Karabiner code was
 copied; only its public JSON schema and key-name tables (Unlicense) were used.
@@ -41,7 +41,7 @@ path (e.g. `rules[0].manipulators[1].from.key_code: unknown key `x``) and are ne
 
 `<config_dir>/keyboard.json`, owner-only, Karabiner `karabiner.json` layout (`global`, `profiles[]`
 with `simple_modifications`, `fn_function_keys`, `complex_modifications.{parameters,rules}`,
-`devices`) plus `openwindow.enabled`. Unknown fields round-trip. A file that parses but does not
+`devices`) plus `multibit.enabled`. Unknown fields round-trip. A file that parses but does not
 compile keeps its content and turns remapping off; one that does not parse is moved to
 `keyboard.json.corrupt`.
 
@@ -73,7 +73,7 @@ rejected edit leaves the previous configuration in place.
 
 An active `CGEventTap` (session, head insert) on its own thread for key down/up, flags changed,
 mouse buttons and motion, plus system-defined events (media / brightness keys). Needs Accessibility
-and Input Monitoring for the process that runs `openwindowd`; without them `keyboard.status` reports
+and Input Monitoring for the process that runs `multibitd`; without them `keyboard.status` reports
 `permission_ok:false` and the daemon retries every 5 s. Posted events are tagged and ignored by the tap
 (no feedback loop). Dropping the backend releases every key, modifier and button it still holds.
 

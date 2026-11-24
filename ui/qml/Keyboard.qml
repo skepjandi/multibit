@@ -67,7 +67,7 @@ ColumnLayout {
             Layout.fillWidth: true
             visible: !page.status.permission_ok
             wrapMode: Text.WordWrap
-            text: qsTr("Grant Accessibility and Input Monitoring to the process running openwindowd, then press Reload.")
+            text: qsTr("Grant Accessibility and Input Monitoring to the process running multibitd, then press Reload.")
             font.family: Theme.sans
             font.pixelSize: 13
             color: Theme.dim

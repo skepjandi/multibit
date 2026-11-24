@@ -114,10 +114,10 @@ static CGFloat OWBarHeight(NSScreen *s) {
 // Displays whose system menu bar window is currently on screen at the top edge, with the bar
 // height. Auto-hide and full screen take the window off screen; during the slide-in animation it
 // is not yet at y=0, so the overlay appears once the bar has settled.
-// OPENWINDOW_MENUBAR_APPEARANCE_FORCE=1 (tests) pretends the bar is always shown.
+// MULTIBIT_MENUBAR_APPEARANCE_FORCE=1 (tests) pretends the bar is always shown.
 static NSDictionary<NSNumber *, NSNumber *> *OWMenuBarHeights(void) {
     NSMutableDictionary *out = [NSMutableDictionary dictionary];
-    BOOL force = getenv("OPENWINDOW_MENUBAR_APPEARANCE_FORCE") != NULL;
+    BOOL force = getenv("MULTIBIT_MENUBAR_APPEARANCE_FORCE") != NULL;
     NSArray *info = force ? @[] : CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly, kCGNullWindowID));
     for (NSScreen *s in NSScreen.screens) {
         CGDirectDisplayID d = OWDisplayID(s);
@@ -280,7 +280,7 @@ static void OWOrderOverlay(OWOverlay *o) {
 }
 
 static void OWDebugLog(NSString *what) {
-    if (!getenv("OPENWINDOW_MENUBAR_DEBUG_APPEARANCE")) return;
+    if (!getenv("MULTIBIT_MENUBAR_DEBUG_APPEARANCE")) return;
     NSArray *info = CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly, kCGNullWindowID));
     for (NSNumber *d in gOverlays) {
         OWOverlay *o = gOverlays[d];

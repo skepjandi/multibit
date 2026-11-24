@@ -14,7 +14,7 @@ constexpr int kRetryMaxMs = 8000;
 QString DaemonClient::socketName()
 {
 #ifdef Q_OS_WIN
-    return QStringLiteral("openwindow");
+    return QStringLiteral("multibit");
 #else
     const auto env = QProcessEnvironment::systemEnvironment();
     QString base = env.value(QStringLiteral("XDG_RUNTIME_DIR"));
@@ -22,7 +22,7 @@ QString DaemonClient::socketName()
         base = env.value(QStringLiteral("TMPDIR"), QStringLiteral("/tmp"));
     while (base.endsWith(QLatin1Char('/')))
         base.chop(1);
-    return base + QStringLiteral("/openwindow/openwindow.sock");
+    return base + QStringLiteral("/multibit/multibit.sock");
 #endif
 }
 

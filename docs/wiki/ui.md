@@ -1,13 +1,13 @@
 # UI
 
-> Qt 6 / QML client in `ui/`. Talks to `openwindowd` only through the [daemon protocol](./daemon-protocol.md).
+> Qt 6 / QML client in `ui/`. Talks to `multibitd` only through the [daemon protocol](./daemon-protocol.md).
 
 ## Structure
 
 | File | Role |
 |------|------|
-| `ui/CMakeLists.txt` | Qt 6.5+ Quick, QuickControls2, Network, Widgets; QML module URI `OpenWindow`; static lib `openwindow-client`; tests |
-| `ui/src/main.cpp` | Creates `DaemonClient` (`daemon`), `Desktop` (`desktop`), `Tray` (`tray`) context properties; Fusion style; loads `OpenWindow/Main` |
+| `ui/CMakeLists.txt` | Qt 6.5+ Quick, QuickControls2, Network, Widgets; QML module URI `MultiBit`; static lib `multibit-client`; tests |
+| `ui/src/main.cpp` | Creates `DaemonClient` (`daemon`), `Desktop` (`desktop`), `Tray` (`tray`) context properties; Fusion style; loads `MultiBit/Main` |
 | `ui/src/DaemonClient.{h,cpp}` | Generic `QLocalSocket` client: `call(method, params, callback)` |
 | `ui/src/Desktop.h` | `openFolder(path)` via `QDesktopServices` |
 | `ui/src/Tray.h` | `QSystemTrayIcon` + menu (toggle tiling, Keep awake submenu, open, quit), PNG icon from the qrc or the awake settings; absent when the platform has no tray |
@@ -25,7 +25,7 @@ Pages: Dashboard (`stats.snapshot`, `stats.history`, `stats.sensors`, alerts), P
 `ui/qml/MousePage.qml` plus `ui/qml/mouse/`: master Enable switch (`mouse.enable`) and a status line (`mouse.status`; Accessibility hint when permission is missing), Scrolling (smoothness, speed, trackpad simulation, reverse, one modifier picker per scroll mode), Pointer (acceleration, debounced tracking speed), Buttons (remap list, `Press a mouse button` capture via `mouse.capture_button`, editor, `Restore defaults` via `mouse.reset` behind a confirmation) and App profiles (picker over `mouse.apps`, per-app disable, scroll overrides that inherit or set each field, extra remaps, global remaps switched off per app). Every edit is applied to the page at once and queued; the queue runs serially, each write reading the latest `mouse.get`, applying the change and sending the full object with `mouse.set`, so controls never race. The editor offers only valid trigger/action pairs (drag gestures only for click-and-drag, scroll modes only for hold) and takes system actions, gestures and button names from `mouse.catalog`. Shortcut syntax is validated by the daemon and a rejection shows as an error on the page.
 
 
-- Endpoint matches `crates/openwindow-core/src/ipc.rs` (`$XDG_RUNTIME_DIR` or `$TMPDIR` + `/openwindow/openwindow.sock`; pipe name `openwindow` on Windows).
+- Endpoint matches `crates/multibit-core/src/ipc.rs` (`$XDG_RUNTIME_DIR` or `$TMPDIR` + `/multibit/multibit.sock`; pipe name `multibit` on Windows).
 - Reconnects with back-off 1 s to 8 s. Requests are matched to callbacks by `id`, so out-of-order responses work.
 - Every callback runs exactly once with `(result, error)`: daemon error, offline (`daemon is not running`), disconnect, or client teardown.
 - Methods the daemon does not know yet come back as an error string and render through `ErrorNote`/toast; no page assumes success.
@@ -44,7 +44,7 @@ cmake --build build-ui && ctest --test-dir build-ui --output-on-failure
 
 `tst_client` (offline error, out-of-order responses, fail on disconnect) uses a local `QLocalServer`; `tst_format` is a QtQuickTest of `Format.js`.
 
-Verified on macOS: both tests pass; `QT_QPA_PLATFORM=offscreen build-ui/openwindow-ui` runs with no Qt/QML warnings when no daemon is running (all pages show the offline state). Not verified: Windows/Linux builds, live-daemon rendering unless noted in the change report.
+Verified on macOS: both tests pass; `QT_QPA_PLATFORM=offscreen build-ui/multibit-ui` runs with no Qt/QML warnings when no daemon is running (all pages show the offline state). Not verified: Windows/Linux builds, live-daemon rendering unless noted in the change report.
 
 ## Licensing
 
@@ -71,10 +71,10 @@ The mark is a 2x2 grid of tiles with the bottom-right tile lit amber: a tiled de
 
 | File | Use |
 |---|---|
-| `openwindow-mark.svg`, `openwindow-mark-light.svg` | mark only, for dark / light backgrounds |
-| `openwindow-logo-dark.svg`, `openwindow-logo-light.svg` | mark + OPENWINDOW wordmark (IBM Plex Mono SemiBold, text outlined to paths, no font needed) |
-| `openwindow-icon.svg`, `png/`, `openwindow.icns`, `openwindow.ico` | application icon (macOS bundle, Windows exe via `packaging/windows/openwindow.rc`, Linux `.desktop`) |
-| `openwindow-glyph.svg` | small glyph for the tray (`ui/qml/icons/tray.png`, `tray@2x.png`) |
+| `multibit-mark.svg`, `multibit-mark-light.svg` | mark only, for dark / light backgrounds |
+| `multibit-logo-dark.svg`, `multibit-logo-light.svg` | mark + MULTIBIT wordmark (IBM Plex Mono SemiBold, text outlined to paths, no font needed) |
+| `multibit-icon.svg`, `png/`, `multibit.icns`, `multibit.ico` | application icon (macOS bundle, Windows exe via `packaging/windows/multibit.rc`, Linux `.desktop`) |
+| `multibit-glyph.svg` | small glyph for the tray (`ui/qml/icons/tray.png`, `tray@2x.png`) |
 | `social-preview.png` | 1280x640 GitHub social preview (upload under Settings > General) |
 
 Colors: tiles `#4a4f59` on dark (`#c4c7ce` on light), accent `#ffb224`, background `#0a0b0d`. Regenerate with the script described in `assets/logo/README.md`.

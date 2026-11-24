@@ -1,6 +1,6 @@
 # System Monitor
 
-> Daemon methods for processes, ports, performance history, sensors and alerts. Crates: `openwindow-stats` (sampling, history, sensors, alerts, process listing), `openwindow-ports` (listeners, kill, priority). Protocol glue: `crates/openwindow-core/src/modules/system.rs`. Crate-level detail: [ports-and-stats.md](ports-and-stats.md).
+> Daemon methods for processes, ports, performance history, sensors and alerts. Crates: `multibit-stats` (sampling, history, sensors, alerts, process listing), `multibit-ports` (listeners, kill, priority). Protocol glue: `crates/multibit-core/src/modules/system.rs`. Crate-level detail: [ports-and-stats.md](ports-and-stats.md).
 
 `stats.snapshot`, `ports.list` and `ports.kill` are unchanged and still live in `service.rs`.
 

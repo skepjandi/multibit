@@ -11,7 +11,7 @@
 #include <cstring>
 #include <xcb/xcb.h>
 
-#ifdef OPENWINDOW_LIVE_LAYER_SHELL
+#ifdef MULTIBIT_LIVE_LAYER_SHELL
 #include <LayerShellQt/Window>
 #endif
 
@@ -47,12 +47,12 @@ void setAtomList(xcb_connection_t *c, xcb_window_t w, const char *prop,
 bool prepareSession(QString *error) {
     if (isX11()) return true;
     if (isWayland()) {
-#ifdef OPENWINDOW_LIVE_LAYER_SHELL
+#ifdef MULTIBIT_LIVE_LAYER_SHELL
         return true;
 #else
         if (error)
             *error = QStringLiteral(
-                "Wayland session without wlr-layer-shell support: openwindow-live was built "
+                "Wayland session without wlr-layer-shell support: multibit-live was built "
                 "without LayerShellQt. Rebuild with LayerShellQt installed or run under X11/XWayland "
                 "(QT_QPA_PLATFORM=xcb).");
         return false;
@@ -94,7 +94,7 @@ bool attach(QQuickView *view, QScreen *screen, QString *error) {
         xcb_flush(c);
         return true;
     }
-#ifdef OPENWINDOW_LIVE_LAYER_SHELL
+#ifdef MULTIBIT_LIVE_LAYER_SHELL
     if (isWayland()) {
         if (auto *ls = LayerShellQt::Window::get(view)) {
             ls->setLayer(LayerShellQt::Window::LayerBackground);
@@ -103,7 +103,7 @@ bool attach(QQuickView *view, QScreen *screen, QString *error) {
                 | LayerShellQt::Window::AnchorLeft | LayerShellQt::Window::AnchorRight));
             ls->setExclusiveZone(-1);
             ls->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityNone);
-            ls->setScope(QStringLiteral("openwindow-live"));
+            ls->setScope(QStringLiteral("multibit-live"));
             ls->setScreenConfiguration(LayerShellQt::Window::ScreenFromQWindow);
             return true;
         }

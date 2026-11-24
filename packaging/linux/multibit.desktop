@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=MultiBit
+Comment=Tiling windows, ports, downloads, wallpapers and system monitor
+Exec=multibit-ui
+Icon=multibit
+Terminal=false
+Categories=Utility;System;
+StartupWMClass=multibit-ui

@@ -1,8 +1,8 @@
 # Ports & Stats
 
-> Crate reference for `openwindow-ports` and `openwindow-stats`. Daemon methods and behaviour: [system-monitor.md](system-monitor.md).
+> Crate reference for `multibit-ports` and `multibit-stats`. Daemon methods and behaviour: [system-monitor.md](system-monitor.md).
 
-## Ports (`openwindow-ports`)
+## Ports (`multibit-ports`)
 
 `list()` returns every listening socket as:
 
@@ -21,7 +21,7 @@ Port 0 is excluded; sorted by port, pid, protocol. Visibility depends on OS perm
 
 `PortsError`: `Enumerate`, `Refused`, `NoSuchProcess`, `PermissionDenied`, `Failed { pid, reason }`, `NothingListening`.
 
-## Stats (`openwindow-stats`)
+## Stats (`multibit-stats`)
 
 - `Collector::snapshot()` (`stats.snapshot`): hostname, os, uptime, `cpu_percent`, `cpu_per_core`, `memory {total, used, swap_total, swap_used}`, `disks`, `networks` (totals and deltas), `top_processes` (10 by CPU). Deltas are relative to the previous snapshot, so the first value after daemon start is unreliable.
 - `Monitor` – 1 Hz sampler thread over a `DataSource` (`SysinfoSource`) with an injectable `Clock`; owns the 3600-sample `History` ring buffer and the `AlertEngine` (rules persisted as JSON).

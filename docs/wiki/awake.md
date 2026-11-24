@@ -1,6 +1,6 @@
 # Awake
 
-Keep-awake sessions and automatic triggers, covering the feature set of [Amphetamine](https://amphetamine.macupdate.com/) (macOS, closed source) on all three OSes. Nothing of Amphetamine is copied; this is built from the public feature list. Code: `crates/openwindow-awake` (logic), `crates/openwindow-core/src/modules/awake.rs` (`Module` glue), `ui/qml/Awake.qml` and the tray menu, `openwindow awake` in the CLI.
+Keep-awake sessions and automatic triggers, covering the feature set of [Amphetamine](https://amphetamine.macupdate.com/) (macOS, closed source) on all three OSes. Nothing of Amphetamine is copied; this is built from the public feature list. Code: `crates/multibit-awake` (logic), `crates/multibit-core/src/modules/awake.rs` (`Module` glue), `ui/qml/Awake.qml` and the tray menu, `multibit awake` in the CLI.
 
 ## Concepts
 
@@ -82,7 +82,7 @@ Any spec may add `allow_display_sleep?: bool` (default from settings) and `end_o
   icon_idle: null, icon_active: null }      // optional PNG paths for the tray icon
 ```
 
-`drive_alive` writes and removes a tiny hidden file (`.openwindow-drive-alive`) on each volume every `interval_secs` while awake so external drives do not spin down.
+`drive_alive` writes and removes a tiny hidden file (`.multibit-drive-alive`) on each volume every `interval_secs` while awake so external drives do not spin down.
 
 ### Trigger
 
@@ -117,13 +117,13 @@ Every condition accepts `negate?: bool`.
 
 ## Not covered
 
-- **AppleScript.** The daemon is not a scriptable Cocoa app. The same control is available from the CLI (`openwindow awake ...`, usable from shell and AppleScript's `do shell script`), the socket protocol above, and global hotkeys bound to any `awake.*` method in `config.toml`, for example `"alt+shift+a" = { method = "awake.toggle" }`. No hotkey is bound by default.
+- **AppleScript.** The daemon is not a scriptable Cocoa app. The same control is available from the CLI (`multibit awake ...`, usable from shell and AppleScript's `do shell script`), the socket protocol above, and global hotkeys bound to any `awake.*` method in `config.toml`, for example `"alt+shift+a" = { method = "awake.toggle" }`. No hotkey is bound by default.
 - **Launch at login** of the app is a packaging concern, not an `awake.*` setting. `start_on_launch` starts a session whenever the daemon starts.
 - Screen saver launch and closed-display mode are per-OS; see the table above and `awake.status` for what the current machine supports.
 
 ## Probes
 
-Trigger conditions read the machine through `crates/openwindow-awake/src/probe/`, only the parts an enabled trigger or the running session needs. Fast ones (apps, battery, CPU, addresses, volumes, partial downloads) are read every second; slow ones (displays, USB, Bluetooth, Wi-Fi, VPN, audio) are cached for 10 s. A probe the OS cannot answer is reported as `unsupported` with a reason (`awake.environment.unsupported`, `awake.triggers.list[].error`) and its condition counts as not met, even when negated.
+Trigger conditions read the machine through `crates/multibit-awake/src/probe/`, only the parts an enabled trigger or the running session needs. Fast ones (apps, battery, CPU, addresses, volumes, partial downloads) are read every second; slow ones (displays, USB, Bluetooth, Wi-Fi, VPN, audio) are cached for 10 s. A probe the OS cannot answer is reported as `unsupported` with a reason (`awake.environment.unsupported`, `awake.triggers.list[].error`) and its condition counts as not met, even when negated.
 
 | Field | macOS | Linux | Windows |
 |-------|-------|-------|---------|

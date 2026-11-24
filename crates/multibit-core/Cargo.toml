@@ -1,0 +1,31 @@
+[package]
+name = "multibit-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+multibit-stats.workspace = true
+multibit-ports.workspace = true
+multibit-platform.workspace = true
+multibit-layout.workspace = true
+multibit-tiling.workspace = true
+multibit-config.workspace = true
+multibit-downloads.workspace = true
+multibit-clipboard.workspace = true
+multibit-keyboard.workspace = true
+multibit-wallpaper.workspace = true
+multibit-cleaner.workspace = true
+multibit-awake.workspace = true
+multibit-mouse.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+tempfile = "3"

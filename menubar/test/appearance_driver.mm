@@ -81,7 +81,7 @@ int main(void) {
         }
         gSettings = App(@{});
         // OW_REVEAL=1: park the pointer at the top edge so an auto-hidden menu bar slides in
-        // (restored on exit). Otherwise set OPENWINDOW_MENUBAR_APPEARANCE_FORCE=1.
+        // (restored on exit). Otherwise set MULTIBIT_MENUBAR_APPEARANCE_FORCE=1.
         static CGPoint saved = CGEventGetLocation(CGEventCreate(NULL));
         if (getenv("OW_REVEAL")) {
             CGPoint top = CGPointMake(NSScreen.mainScreen.frame.size.width / 2, 0);

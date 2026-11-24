@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(openwindow-ui VERSION 0.0.1 LANGUAGES CXX)
+project(multibit-ui VERSION 0.0.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -14,14 +14,14 @@ qt_policy(SET QTP0004 NEW)
 set_source_files_properties(qml/style/Theme.qml qml/Api.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 # The client is a library so the unit tests link the same code as the app.
-qt_add_library(openwindow-client STATIC src/DaemonClient.cpp src/DaemonClient.h)
-target_include_directories(openwindow-client PUBLIC src)
-target_link_libraries(openwindow-client PUBLIC Qt6::Quick Qt6::Network)
+qt_add_library(multibit-client STATIC src/DaemonClient.cpp src/DaemonClient.h)
+target_include_directories(multibit-client PUBLIC src)
+target_link_libraries(multibit-client PUBLIC Qt6::Quick Qt6::Network)
 
-qt_add_executable(openwindow-ui src/main.cpp src/Desktop.h src/Tray.h)
+qt_add_executable(multibit-ui src/main.cpp src/Desktop.h src/Tray.h)
 
 # The custom Quick Controls style, design tokens and bundled fonts (IBM Plex, SIL OFL 1.1).
-qt_add_qml_module(openwindow-style
+qt_add_qml_module(multibit-style
     URI OWStyle
     VERSION 1.0
     STATIC
@@ -56,10 +56,10 @@ qt_add_qml_module(openwindow-style
         qml/style/fonts/IBMPlexSans-SemiBold.ttf
         qml/style/fonts/OFL-IBM-Plex.txt
 )
-target_link_libraries(openwindow-style PRIVATE Qt6::Quick Qt6::QuickControls2)
+target_link_libraries(multibit-style PRIVATE Qt6::Quick Qt6::QuickControls2)
 
-qt_add_qml_module(openwindow-ui
-    URI OpenWindow
+qt_add_qml_module(multibit-ui
+    URI MultiBit
     VERSION 1.0
     QML_FILES
         qml/Main.qml
@@ -127,22 +127,22 @@ qt_add_qml_module(openwindow-ui
     RESOURCES
         qml/icons/tray.png
         qml/icons/tray@2x.png
-        qml/icons/openwindow-256.png
-        qml/icons/openwindow-512.png
+        qml/icons/multibit-256.png
+        qml/icons/multibit-512.png
 )
 
 if(WIN32)
     # Embeds the application icon in the .exe (Explorer, taskbar, Alt-Tab).
-    target_sources(openwindow-ui PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../packaging/windows/openwindow.rc)
-    set_target_properties(openwindow-ui PROPERTIES WIN32_EXECUTABLE TRUE)
+    target_sources(multibit-ui PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../packaging/windows/multibit.rc)
+    set_target_properties(multibit-ui PROPERTIES WIN32_EXECUTABLE TRUE)
 endif()
 
-target_link_libraries(openwindow-ui PRIVATE openwindow-client openwindow-styleplugin Qt6::Quick Qt6::QuickControls2 Qt6::Widgets)
+target_link_libraries(multibit-ui PRIVATE multibit-client multibit-styleplugin Qt6::Quick Qt6::QuickControls2 Qt6::Widgets)
 
 if(Qt6Test_FOUND AND Qt6QuickTest_FOUND)
     enable_testing()
     qt_add_executable(tst_client tests/tst_client.cpp)
-    target_link_libraries(tst_client PRIVATE openwindow-client Qt6::Test)
+    target_link_libraries(tst_client PRIVATE multibit-client Qt6::Test)
     add_test(NAME tst_client COMMAND tst_client)
 
     qt_add_executable(tst_format tests/tst_format.cpp)

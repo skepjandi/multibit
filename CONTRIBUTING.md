@@ -1,4 +1,4 @@
-# Contributing to OpenWindow
+# Contributing to MultiBit
 
 Thank you for your interest in contributing!
 
@@ -7,8 +7,8 @@ Thank you for your interest in contributing!
 Prerequisites: Rust stable (1.80+), Qt 6.5+ (LGPL, Quick + Network), CMake 3.21+, Ninja, Git. Full steps are in [docs/wiki/setup.md](docs/wiki/setup.md).
 
 ```bash
-git clone https://github.com/skepjandi/openwindow.git
-cd openwindow
+git clone https://github.com/skepjandi/multibit.git
+cd multibit
 cargo build --workspace
 cmake -S ui -B build-ui -G Ninja -DCMAKE_PREFIX_PATH=<qt prefix> && cmake --build build-ui
 ```
@@ -28,6 +28,6 @@ cmake -S ui -B build-ui -G Ninja -DCMAKE_PREFIX_PATH=<qt prefix> && cmake --buil
 
 ## Licensing
 
-OpenWindow is MIT licensed. Do not copy code from GPL projects (several reference projects are GPL-3.0). Qt must stay dynamically linked and limited to LGPL modules.
+MultiBit is MIT licensed. Do not copy code from GPL projects (several reference projects are GPL-3.0). Qt must stay dynamically linked and limited to LGPL modules.
 
 Contributors using AI agents: see [AGENTS.md](AGENTS.md).

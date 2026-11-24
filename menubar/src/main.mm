@@ -10,19 +10,19 @@
 #import "Spacing.h"
 #import "Triggers.h"
 
-// OpenWindow menu bar helper: an accessory (no Dock icon) AppKit process that owns the status
+// MultiBit menu bar helper: an accessory (no Dock icon) AppKit process that owns the status
 // items, event monitors and overlay windows. The daemon proxies `menubar.*` requests to it.
-// Environment: OPENWINDOW_MENUBAR_SOCKET, OPENWINDOW_MENUBAR_DATA_DIR, OPENWINDOW_MENUBAR_DRY_RUN,
-// OPENWINDOW_MENUBAR_LOGIN_DIR (all optional; used by tests).
+// Environment: MULTIBIT_MENUBAR_SOCKET, MULTIBIT_MENUBAR_DATA_DIR, MULTIBIT_MENUBAR_DRY_RUN,
+// MULTIBIT_MENUBAR_LOGIN_DIR (all optional; used by tests).
 int main(int argc, const char *argv[]) {
     @autoreleasepool {
         for (int i = 1; i < argc; i++) {
             if (strcmp(argv[i], "--version") == 0) {
-                printf("openwindow-menubar %s\n", OW_MENUBAR_VERSION);
+                printf("multibit-menubar %s\n", OW_MENUBAR_VERSION);
                 return 0;
             }
             if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
-                printf("usage: openwindow-menubar [--version]\n"
+                printf("usage: multibit-menubar [--version]\n"
                        "Serves menubar.* JSON-lines requests on %s\n", OWServerSocketPath());
                 return 0;
             }

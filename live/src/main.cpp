@@ -1,4 +1,4 @@
-// openwindow-live <path-or-scene:id> [--display N] [--muted] [--mode m] [--parent-pid P]
+// multibit-live <path-or-scene:id> [--display N] [--muted] [--mode m] [--parent-pid P]
 //
 // Renders a video / gif / image / built-in shader scene as a desktop wallpaper, one
 // borderless window per target display, behind every other window.
@@ -46,8 +46,8 @@ extern "C" void onSignal(int) {
 
 void usage(const char *why) {
     QTextStream err(stderr);
-    if (why) err << "openwindow-live: " << why << "\n";
-    err << "usage: openwindow-live <path-or-scene:id> [--display N] [--muted] "
+    if (why) err << "multibit-live: " << why << "\n";
+    err << "usage: multibit-live <path-or-scene:id> [--display N] [--muted] "
            "[--mode fill|fit|stretch|center|tile] [--parent-pid PID]\n"
            "scenes: scene:aurora scene:matrix scene:waves\n";
 }
@@ -79,7 +79,7 @@ QString kindOf(const QString &source) {
 
 int main(int argc, char *argv[]) {
     QGuiApplication app(argc, argv);
-    QGuiApplication::setApplicationName(QStringLiteral("openwindow-live"));
+    QGuiApplication::setApplicationName(QStringLiteral("multibit-live"));
     QGuiApplication::setQuitOnLastWindowClosed(false);
 
     QString source;
@@ -157,7 +157,7 @@ int main(int argc, char *argv[]) {
 
     QString error;
     if (!placement::prepareSession(&error)) {
-        QTextStream(stderr) << "openwindow-live: " << error << "\n";
+        QTextStream(stderr) << "multibit-live: " << error << "\n";
         return kExitUnsupported;
     }
 
@@ -184,15 +184,15 @@ int main(int argc, char *argv[]) {
                                                                               : QVariant(url)},
                                     {"mode", mode},
                                     {"muted", muted}});
-        view->setSource(QUrl(QStringLiteral("qrc:/qt/qml/OpenWindowLive/qml/Wallpaper.qml")));
+        view->setSource(QUrl(QStringLiteral("qrc:/qt/qml/MultiBitLive/qml/Wallpaper.qml")));
         if (view->status() != QQuickView::Ready) {
-            QTextStream(stderr) << "openwindow-live: failed to load the wallpaper scene\n";
+            QTextStream(stderr) << "multibit-live: failed to load the wallpaper scene\n";
             return 1;
         }
         view->setGeometry(screen->geometry());
         view->create();
         if (!placement::attach(view.get(), screen, &error)) {
-            QTextStream(stderr) << "openwindow-live: " << error << "\n";
+            QTextStream(stderr) << "multibit-live: " << error << "\n";
             return kExitUnsupported;
         }
         view->show();

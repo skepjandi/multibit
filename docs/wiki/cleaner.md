@@ -1,6 +1,6 @@
 # Cleaner
 
-> `openwindow-cleaner` behind `clean.scan`, `clean.run` and `disk.analyze`. Glue: `crates/openwindow-core/src/modules/cleaner.rs`. Inspired by the feature set of [Mole](https://github.com/tw93/mole) (macOS), [BleachBit](https://github.com/bleachbit/bleachbit) and [Stacer](https://github.com/oguzhaninan/Stacer) (Windows/Linux). Mole is GPL-3.0: no code was copied; the rule tables are written independently.
+> `multibit-cleaner` behind `clean.scan`, `clean.run` and `disk.analyze`. Glue: `crates/multibit-core/src/modules/cleaner.rs`. Inspired by the feature set of [Mole](https://github.com/tw93/mole) (macOS), [BleachBit](https://github.com/bleachbit/bleachbit) and [Stacer](https://github.com/oguzhaninan/Stacer) (Windows/Linux). Mole is GPL-3.0: no code was copied; the rule tables are written independently.
 
 Everything runs as the current user. Nothing needing elevation is touched (system logs, Windows Update, `/var/cache`, package-manager caches).
 
@@ -39,11 +39,11 @@ Not built (Mole has them): app uninstaller with leftovers, `optimize` maintenanc
 ## Clients
 
 ```bash
-openwindow clean                          # list (system, browser, developer); deletes nothing
-openwindow clean --apply                  # delete what was listed
-openwindow clean -g project -g installer  # opt in to project output and installers
-openwindow clean -g project --root ~/work --min-age-days 30 --apply
-openwindow disk ~/Downloads --limit 20
+multibit clean                          # list (system, browser, developer); deletes nothing
+multibit clean --apply                  # delete what was listed
+multibit clean -g project -g installer  # opt in to project output and installers
+multibit clean -g project --root ~/work --min-age-days 30 --apply
+multibit disk ~/Downloads --limit 20
 ```
 
 The UI's **Cleaner** page scans, shows checkboxes (project output and installers start unchecked), confirms, then runs; below it a folder usage panel calls `disk.analyze`.

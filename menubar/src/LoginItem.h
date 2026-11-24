@@ -3,7 +3,7 @@
 NS_ASSUME_NONNULL_BEGIN
 // Owner: NativeCore. Launch at login via a LaunchAgent plist written to ~/Library/LaunchAgents
 // (the helper is a bare executable, so SMAppService main-app registration does not apply).
-// OPENWINDOW_MENUBAR_LOGIN_DIR overrides the directory; OPENWINDOW_MENUBAR_DRY_RUN=1 writes nothing.
+// MULTIBIT_MENUBAR_LOGIN_DIR overrides the directory; MULTIBIT_MENUBAR_DRY_RUN=1 writes nothing.
 extern NSString *const OWLoginItemLabel;
 BOOL OWLoginItemIsEnabled(void);
 BOOL OWLoginItemSetEnabled(BOOL enabled, NSString *_Nullable *_Nullable error);

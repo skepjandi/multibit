@@ -1,6 +1,6 @@
 # Linux backend
 
-Source: `crates/openwindow-platform/src/linux/`. It implements `WindowBackend` and
+Source: `crates/multibit-platform/src/linux/`. It implements `WindowBackend` and
 `HotkeyBackend` for Linux. Nothing is shared with the macOS/Windows code except the traits.
 
 ## Backend selection
@@ -60,29 +60,29 @@ No window id is ever invented; unknown ids in `set_frames` are skipped.
 
   ```
   # ~/.config/hypr/hyprland.conf
-  bind = SUPER, H, exec, openwindow tiling focus left
-  bind = SUPER, 1, exec, openwindow tiling workspace 1
-  bind = SUPER SHIFT, 1, exec, openwindow tiling move-to-workspace 1
-  bind = SUPER SHIFT, F, exec, openwindow call tiling.layout '{"layout":"tall"}'
+  bind = SUPER, H, exec, multibit tiling focus left
+  bind = SUPER, 1, exec, multibit tiling workspace 1
+  bind = SUPER SHIFT, 1, exec, multibit tiling move-to-workspace 1
+  bind = SUPER SHIFT, F, exec, multibit call tiling.layout '{"layout":"tall"}'
 
   # ~/.config/sway/config
-  bindsym Mod4+h exec openwindow tiling focus left
-  bindsym Mod4+1 exec openwindow tiling workspace 1
-  bindsym Mod4+Shift+f exec openwindow call tiling.layout '{"layout":"tall"}'
+  bindsym Mod4+h exec multibit tiling focus left
+  bindsym Mod4+1 exec multibit tiling workspace 1
+  bindsym Mod4+Shift+f exec multibit call tiling.layout '{"layout":"tall"}'
   ```
 
-  Any daemon method can be bound with `openwindow call <method> '<json>'`.
+  Any daemon method can be bound with `multibit call <method> '<json>'`.
 * No display server at all: `Unavailable` with the detection details.
 
 ## Verification status
 
 Verified on macOS (the cfg(test) build compiles the pure logic and the IPC clients):
 
-* `cargo test -p openwindow-platform`: 47 unit tests + 15 Windows-logic tests pass. They cover
+* `cargo test -p multibit-platform`: 47 unit tests + 15 Windows-logic tests pass. They cover
   backend selection, EWMH state/strut/work-area/frame-extent math, keysym/modifier tables,
   Hyprland and Sway JSON parsing against realistic fixtures, the i3-ipc framing, and full
   request/response exchanges against fake Hyprland and Sway sockets.
-* `cargo clippy -p openwindow-platform --all-targets -- -D warnings` clean on macOS, and for
+* `cargo clippy -p multibit-platform --all-targets -- -D warnings` clean on macOS, and for
   `--target x86_64-unknown-linux-gnu` (this compiles the X11/x11rb code); `cargo check
   --target x86_64-pc-windows-msvc` passes.
 

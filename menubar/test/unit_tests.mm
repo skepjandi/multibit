@@ -91,15 +91,15 @@ static void TestSpacing(void) {
 }
 
 static void TestLoginPlist(void) {
-    NSDictionary *p = OWLoginItemPlist(@"/opt/ow/openwindow-menubar");
-    CHECK([p[@"Label"] isEqual:@"io.github.skepjandi.openwindow.menubar"]);
-    CHECK([p[@"ProgramArguments"] isEqual:@[@"/opt/ow/openwindow-menubar"]]);
+    NSDictionary *p = OWLoginItemPlist(@"/opt/ow/multibit-menubar");
+    CHECK([p[@"Label"] isEqual:@"io.github.skepjandi.multibit.menubar"]);
+    CHECK([p[@"ProgramArguments"] isEqual:@[@"/opt/ow/multibit-menubar"]]);
     CHECK([p[@"RunAtLoad"] boolValue] && ![p[@"KeepAlive"] boolValue]);
     CHECK([p[@"ProcessType"] isEqual:@"Interactive"]);
 
     NSString *dir = [NSTemporaryDirectory() stringByAppendingPathComponent:[NSUUID UUID].UUIDString];
     NSString *err = nil;
-    NSString *path = OWLoginItemWritePlist(dir, @"/opt/ow/openwindow-menubar", &err);
+    NSString *path = OWLoginItemWritePlist(dir, @"/opt/ow/multibit-menubar", &err);
     CHECK(path && !err);
     if (path) {
         NSTask *t = [NSTask new];
@@ -117,7 +117,7 @@ static void TestLoginPlist(void) {
 
 static void TestLoadSave(void) {
     NSString *dir = [NSTemporaryDirectory() stringByAppendingPathComponent:[NSUUID UUID].UUIDString];
-    setenv("OPENWINDOW_MENUBAR_DATA_DIR", dir.UTF8String, 1);
+    setenv("MULTIBIT_MENUBAR_DATA_DIR", dir.UTF8String, 1);
     [NSFileManager.defaultManager createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
     [@"{ not json" writeToFile:[dir stringByAppendingPathComponent:@"menubar.json"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
     OWSettingsInstall();   // corrupt file: defaults + error, no crash

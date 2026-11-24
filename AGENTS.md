@@ -1,4 +1,4 @@
-# OpenWindow — Agent Rules
+# MultiBit — Agent Rules
 
 > Rules for AI coding agents working in this repository.
 
@@ -35,7 +35,7 @@ Always create the worktree under `.worktrees/` at the repo root (gitignored) —
 
 - **Never leave code in main.** The main working tree must always be clean — no uncommitted changes, no staged files.
 - **One worktree per branch.** Always branch from `main` (after `git fetch origin`, from `origin/main`), never from another worktree's branch.
-- **Coordinate before touching shared files.** Check `git worktree list` and `git status` in other worktrees before editing `crates/openwindow-core/src/protocol.rs` or `service.rs`; every client depends on them.
+- **Coordinate before touching shared files.** Check `git worktree list` and `git status` in other worktrees before editing `crates/multibit-core/src/protocol.rs` or `service.rs`; every client depends on them.
 - **Do not commit secrets or tokens** — review `git diff` before committing.
 - **Clean up** with `git worktree remove <path>` once the branch is merged, then verify `git status` in main is clean.
 
@@ -60,7 +60,7 @@ cmake -S ui -B build-ui -DCMAKE_PREFIX_PATH=<qt prefix> && cmake --build build-u
 
 - Clear names; comments only for non-obvious *why* (OS quirks, permission requirements, protocol invariants).
 - No `unwrap()`/`expect()` on fallible OS or IO calls in non-test code; return typed errors (`thiserror`).
-- Keep functions short and focused. Follow the existing crate layout: protocol in `openwindow-core`, OS access behind traits in `openwindow-platform`, one crate per module.
+- Keep functions short and focused. Follow the existing crate layout: protocol in `multibit-core`, OS access behind traits in `multibit-platform`, one crate per module.
 - **Never keep deprecated code.** Migrate to the replacement in the same change that touches it.
 - **Zero tolerance for warnings:** `cargo clippy -- -D warnings` must be clean. No `#[allow(...)]` without a comment saying why.
 - **No stubs that pretend to work.** An unimplemented OS backend must return `PlatformError::Unsupported`, never an empty success.

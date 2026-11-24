@@ -1,4 +1,4 @@
-# OpenWindow UI design brief
+# MultiBit UI design brief
 
 **Tone — instrument panel.** A dark rack-unit control surface: graphite ground, hairline borders,
 square-ish corners (2 px), data first. Nothing decorative that is not also information.

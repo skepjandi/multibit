@@ -160,7 +160,7 @@ ScrollView {
                         wrapMode: Text.Wrap
                         text: !page.hotkeyState.enabled ? qsTr("Global hotkeys are turned off in config.toml.")
                             : page.hotkeyState.permission_ok ? qsTr("Global shortcuts are registered and listening.")
-                            : qsTr("Allow OpenWindow under System Settings \u203a Privacy & Security \u203a Accessibility, then restart the daemon. Shortcuts will not work until then.")
+                            : qsTr("Allow MultiBit under System Settings \u203a Privacy & Security \u203a Accessibility, then restart the daemon. Shortcuts will not work until then.")
                     }
                 }
                 ErrorNote {

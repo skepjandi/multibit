@@ -1,12 +1,12 @@
 # Mouse
 
-Mouse customization in the spirit of [Mac Mouse Fix](https://github.com/noah-nuebling/mac-mouse-fix): smooth scrolling, button remapping, drag gestures, per-app settings and pointer tuning. Implemented for macOS only. Code: `crates/openwindow-mouse` (model, pure engines, service, store, macOS backend), `crates/openwindow-core/src/modules/mouse.rs` (`Module` glue, `shutdown` removes the tap), `ui/qml` Mouse page, `openwindow mouse` in the CLI.
+Mouse customization in the spirit of [Mac Mouse Fix](https://github.com/noah-nuebling/mac-mouse-fix): smooth scrolling, button remapping, drag gestures, per-app settings and pointer tuning. Implemented for macOS only. Code: `crates/multibit-mouse` (model, pure engines, service, store, macOS backend), `crates/multibit-core/src/modules/mouse.rs` (`Module` glue, `shutdown` removes the tap), `ui/qml` Mouse page, `multibit mouse` in the CLI.
 
 The module is **off by default** (`enabled: false`): it needs Accessibility and changes input system-wide.
 
 ## Clean-room note
 
-Only the public feature description of Mac Mouse Fix was used as inspiration. No Mac Mouse Fix code was fetched, read or copied. Its license forbids derived works unless they keep its payment system, and OpenWindow is MIT, so **nothing may ever be copied from it** (and no GPL code either). Everything here is written from general knowledge of the macOS event APIs. Licensing, trials, updater and localization are out of scope.
+Only the public feature description of Mac Mouse Fix was used as inspiration. No Mac Mouse Fix code was fetched, read or copied. Its license forbids derived works unless they keep its payment system, and MultiBit is MIT, so **nothing may ever be copied from it** (and no GPL code either). Everything here is written from general knowledge of the macOS event APIs. Licensing, trials, updater and localization are out of scope.
 
 ## Features and settings
 
@@ -63,11 +63,11 @@ Profiles are unique per bundle id (at most 200); at most 200 remaps per list. Po
 
 ## Persistence
 
-`settings.json` under `<data dir>/mouse/` (see `openwindow-config`). Written atomically, owner-only (0600 on Unix). Saved settings are applied to the backend when the daemon starts, so an enabled setup works right after start. A corrupt or invalid file is moved to `settings.json.corrupt`, defaults are used, and the problem is reported in `mouse.status.settings_error`.
+`settings.json` under `<data dir>/mouse/` (see `multibit-config`). Written atomically, owner-only (0600 on Unix). Saved settings are applied to the backend when the daemon starts, so an enabled setup works right after start. A corrupt or invalid file is moved to `settings.json.corrupt`, defaults are used, and the problem is reported in `mouse.status.settings_error`.
 
 ## Permissions and other OSes
 
-macOS needs **Accessibility** for the process that launched `openwindowd` (event tap and posting events). Without it the settings are still saved; `mouse.status.permission` is `false` and `error` says why. Windows and Linux are not implemented: every call that needs the OS fails and `mouse.status.error` reports that mouse customization is only implemented for macOS.
+macOS needs **Accessibility** for the process that launched `multibitd` (event tap and posting events). Without it the settings are still saved; `mouse.status.permission` is `false` and `error` says why. Windows and Linux are not implemented: every call that needs the OS fails and `mouse.status.error` reports that mouse customization is only implemented for macOS.
 
 ## Protocol
 
@@ -87,16 +87,16 @@ Errors are `{"error": "msg"}` as in [Daemon Protocol](./daemon-protocol.md).
 ## CLI
 
 ```
-openwindow mouse [status|show|enable|disable|reset|capture|apps|catalog]
-openwindow mouse scroll --smoothness off|regular|high --speed low|medium|high --reverse true|false --trackpad-simulation true|false
-openwindow mouse pointer --acceleration true|false --speed 1.5
-openwindow mouse remap add --button 3 [--mod shift ...] --trigger click|double|triple|hold|drag
+multibit mouse [status|show|enable|disable|reset|capture|apps|catalog]
+multibit mouse scroll --smoothness off|regular|high --speed low|medium|high --reverse true|false --trackpad-simulation true|false
+multibit mouse pointer --acceleration true|false --speed 1.5
+multibit mouse remap add --button 3 [--mod shift ...] --trigger click|double|triple|hold|drag
     (--system ID | --key CHORD | --button-to N | --disable | --drag GESTURE | --scroll-mode MODE) [--app BUNDLE_ID]
-openwindow mouse remap remove --button 3 [--mod ...] --trigger T [--app BUNDLE_ID]
-openwindow mouse remap list [--app BUNDLE_ID]
-openwindow mouse app add BUNDLE_ID [--name N] [--disable]
-openwindow mouse app remove BUNDLE_ID
-openwindow mouse app scroll BUNDLE_ID [scroll flags]
+multibit mouse remap remove --button 3 [--mod ...] --trigger T [--app BUNDLE_ID]
+multibit mouse remap list [--app BUNDLE_ID]
+multibit mouse app add BUNDLE_ID [--name N] [--disable]
+multibit mouse app remove BUNDLE_ID
+multibit mouse app scroll BUNDLE_ID [scroll flags]
 ```
 
 Edits are get, modify, set of the whole settings object. `remap add --app` and `app scroll` create the profile when missing; `remap remove --app` on a base remap hides it in that app (`removed_buttons`).

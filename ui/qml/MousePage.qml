@@ -148,7 +148,7 @@ ScrollView {
             ErrorNote {
                 Layout.fillWidth: true
                 message: mousePage.permissionMissing && mousePage.settings && mousePage.settings.enabled
-                    ? qsTr("OpenWindow needs Accessibility access to read and change mouse input. Grant it in System Settings > Privacy & Security > Accessibility, then it starts by itself.")
+                    ? qsTr("MultiBit needs Accessibility access to read and change mouse input. Grant it in System Settings > Privacy & Security > Accessibility, then it starts by itself.")
                     : ""
             }
             MbNotice {
@@ -156,7 +156,7 @@ ScrollView {
                 title: daemon.connected ? qsTr("Loading") : qsTr("Daemon offline")
                 message: daemon.connected ? (settingsPoll.error !== "" ? settingsPoll.error : qsTr("Reading the mouse settings\u2026"))
                     : qsTr("The daemon is not running, so there are no mouse settings to show.")
-                hint: daemon.connected ? "" : qsTr("Start openwindowd; this page connects by itself.")
+                hint: daemon.connected ? "" : qsTr("Start multibitd; this page connects by itself.")
             }
 
             // Created only once settings exist, so the cards never see null settings.

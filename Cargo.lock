@@ -1909,6 +1909,229 @@ dependencies = [
 ]
 
 [[package]]
+name = "multibit-awake"
+version = "0.0.1"
+dependencies = [
+ "chrono",
+ "core-foundation",
+ "multibit-config",
+ "multibit-platform",
+ "serde",
+ "serde_json",
+ "sysinfo",
+ "tempfile",
+ "thiserror 2.0.21",
+ "windows 0.61.3",
+]
+
+[[package]]
+name = "multibit-cleaner"
+version = "0.0.1"
+dependencies = [
+ "serde",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "multibit-cli"
+version = "0.0.1"
+dependencies = [
+ "clap",
+ "interprocess",
+ "multibit-core",
+ "multibit-mouse",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "multibit-clipboard"
+version = "0.0.1"
+dependencies = [
+ "arboard",
+ "multibit-config",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "multibit-config"
+version = "0.0.1"
+dependencies = [
+ "multibit-layout",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "toml",
+]
+
+[[package]]
+name = "multibit-core"
+version = "0.0.1"
+dependencies = [
+ "libc",
+ "multibit-awake",
+ "multibit-cleaner",
+ "multibit-clipboard",
+ "multibit-config",
+ "multibit-downloads",
+ "multibit-keyboard",
+ "multibit-layout",
+ "multibit-mouse",
+ "multibit-platform",
+ "multibit-ports",
+ "multibit-stats",
+ "multibit-tiling",
+ "multibit-wallpaper",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "multibit-daemon"
+version = "0.0.1"
+dependencies = [
+ "interprocess",
+ "multibit-config",
+ "multibit-core",
+ "multibit-platform",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "multibit-downloads"
+version = "0.0.1"
+dependencies = [
+ "futures-util",
+ "librqbit",
+ "multibit-config",
+ "percent-encoding",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-util",
+ "url",
+]
+
+[[package]]
+name = "multibit-keyboard"
+version = "0.0.1"
+dependencies = [
+ "multibit-config",
+ "multibit-platform",
+ "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "multibit-layout"
+version = "0.0.1"
+dependencies = [
+ "serde",
+]
+
+[[package]]
+name = "multibit-mouse"
+version = "0.0.1"
+dependencies = [
+ "accessibility-sys",
+ "core-foundation",
+ "core-graphics",
+ "libc",
+ "multibit-config",
+ "multibit-platform",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-foundation",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "multibit-platform"
+version = "0.0.1"
+dependencies = [
+ "accessibility-sys",
+ "core-foundation",
+ "core-graphics",
+ "foreign-types",
+ "multibit-layout",
+ "objc2",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "windows 0.61.3",
+ "x11rb",
+]
+
+[[package]]
+name = "multibit-ports"
+version = "0.0.1"
+dependencies = [
+ "libc",
+ "listeners",
+ "serde",
+ "sysinfo",
+ "thiserror 2.0.21",
+ "windows 0.61.3",
+]
+
+[[package]]
+name = "multibit-stats"
+version = "0.0.1"
+dependencies = [
+ "nvml-wrapper",
+ "serde",
+ "serde_json",
+ "sysinfo",
+ "tempfile",
+ "thiserror 2.0.21",
+ "windows 0.61.3",
+]
+
+[[package]]
+name = "multibit-tiling"
+version = "0.0.1"
+dependencies = [
+ "multibit-layout",
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "multibit-wallpaper"
+version = "0.0.1"
+dependencies = [
+ "fastrand",
+ "libc",
+ "multibit-config",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-foundation",
+ "serde",
+ "serde_json",
+ "sysinfo",
+ "tempfile",
+ "thiserror 2.0.21",
+ "windows 0.61.3",
+]
+
+[[package]]
 name = "network-interface"
 version = "2.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2130,229 +2353,6 @@ name = "once_cell_polyfill"
 version = "1.70.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
-
-[[package]]
-name = "openwindow-awake"
-version = "0.0.1"
-dependencies = [
- "chrono",
- "core-foundation",
- "openwindow-config",
- "openwindow-platform",
- "serde",
- "serde_json",
- "sysinfo",
- "tempfile",
- "thiserror 2.0.21",
- "windows 0.61.3",
-]
-
-[[package]]
-name = "openwindow-cleaner"
-version = "0.0.1"
-dependencies = [
- "serde",
- "tempfile",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "openwindow-cli"
-version = "0.0.1"
-dependencies = [
- "clap",
- "interprocess",
- "openwindow-core",
- "openwindow-mouse",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "openwindow-clipboard"
-version = "0.0.1"
-dependencies = [
- "arboard",
- "openwindow-config",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "openwindow-config"
-version = "0.0.1"
-dependencies = [
- "openwindow-layout",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "toml",
-]
-
-[[package]]
-name = "openwindow-core"
-version = "0.0.1"
-dependencies = [
- "libc",
- "openwindow-awake",
- "openwindow-cleaner",
- "openwindow-clipboard",
- "openwindow-config",
- "openwindow-downloads",
- "openwindow-keyboard",
- "openwindow-layout",
- "openwindow-mouse",
- "openwindow-platform",
- "openwindow-ports",
- "openwindow-stats",
- "openwindow-tiling",
- "openwindow-wallpaper",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "openwindow-daemon"
-version = "0.0.1"
-dependencies = [
- "interprocess",
- "openwindow-config",
- "openwindow-core",
- "openwindow-platform",
- "serde_json",
- "tokio",
-]
-
-[[package]]
-name = "openwindow-downloads"
-version = "0.0.1"
-dependencies = [
- "futures-util",
- "librqbit",
- "openwindow-config",
- "percent-encoding",
- "reqwest",
- "serde",
- "serde_json",
- "sha2",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tokio-util",
- "url",
-]
-
-[[package]]
-name = "openwindow-keyboard"
-version = "0.0.1"
-dependencies = [
- "openwindow-config",
- "openwindow-platform",
- "regex",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "openwindow-layout"
-version = "0.0.1"
-dependencies = [
- "serde",
-]
-
-[[package]]
-name = "openwindow-mouse"
-version = "0.0.1"
-dependencies = [
- "accessibility-sys",
- "core-foundation",
- "core-graphics",
- "libc",
- "objc2",
- "objc2-app-kit",
- "objc2-foundation",
- "openwindow-config",
- "openwindow-platform",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "openwindow-platform"
-version = "0.0.1"
-dependencies = [
- "accessibility-sys",
- "core-foundation",
- "core-graphics",
- "foreign-types",
- "objc2",
- "openwindow-layout",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "windows 0.61.3",
- "x11rb",
-]
-
-[[package]]
-name = "openwindow-ports"
-version = "0.0.1"
-dependencies = [
- "libc",
- "listeners",
- "serde",
- "sysinfo",
- "thiserror 2.0.21",
- "windows 0.61.3",
-]
-
-[[package]]
-name = "openwindow-stats"
-version = "0.0.1"
-dependencies = [
- "nvml-wrapper",
- "serde",
- "serde_json",
- "sysinfo",
- "tempfile",
- "thiserror 2.0.21",
- "windows 0.61.3",
-]
-
-[[package]]
-name = "openwindow-tiling"
-version = "0.0.1"
-dependencies = [
- "openwindow-layout",
- "serde",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "openwindow-wallpaper"
-version = "0.0.1"
-dependencies = [
- "fastrand",
- "libc",
- "objc2",
- "objc2-app-kit",
- "objc2-foundation",
- "openwindow-config",
- "serde",
- "serde_json",
- "sysinfo",
- "tempfile",
- "thiserror 2.0.21",
- "windows 0.61.3",
-]
 
 [[package]]
 name = "option-ext"

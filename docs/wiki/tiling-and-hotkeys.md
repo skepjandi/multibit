@@ -1,8 +1,8 @@
 # Tiling, configuration and global hotkeys
 
-Owner crates: `openwindow-layout` (rectangles), `openwindow-tiling` (pure state machine),
-`openwindow-config` (`config.toml`), `openwindow-core` (`engine.rs`, `hotkeys.rs`, `service.rs`),
-`openwindow-platform` (`macos.rs`, `macos_hotkeys.rs`), plus the daemon and CLI wiring.
+Owner crates: `multibit-layout` (rectangles), `multibit-tiling` (pure state machine),
+`multibit-config` (`config.toml`), `multibit-core` (`engine.rs`, `hotkeys.rs`, `service.rs`),
+`multibit-platform` (`macos.rs`, `macos_hotkeys.rs`), plus the daemon and CLI wiring.
 
 ## Model (AeroSpace-like, multi-display)
 
@@ -43,8 +43,8 @@ All tiling commands fail with a typed error while tiling is disabled.
 
 ## `config.toml`
 
-Location: `<config_dir>/config.toml` (macOS `~/Library/Application Support/openwindow`, Windows
-`%APPDATA%\openwindow`, Linux `$XDG_CONFIG_HOME/openwindow`). Missing file = defaults. Unknown keys
+Location: `<config_dir>/config.toml` (macOS `~/Library/Application Support/multibit`, Windows
+`%APPDATA%\multibit`, Linux `$XDG_CONFIG_HOME/multibit`). Missing file = defaults. Unknown keys
 and out-of-range values are errors naming the key. An invalid file at daemon start leaves the
 defaults active and is reported in `config.get.error`; the daemon still starts.
 
@@ -97,7 +97,7 @@ implement `watch`, or no Accessibility permission) it falls back to 500 ms.
 
 ## CLI
 
-`openwindow tiling focus-display|move-to-display <dir>`, `tiling resize <dir> [amount]`,
+`multibit tiling focus-display|move-to-display <dir>`, `tiling resize <dir> [amount]`,
 `tiling balance`, `tiling cycle-layout`, `config [reload]`, `hotkeys [list|status]`.
 
 ## Verification status
@@ -109,6 +109,6 @@ live daemon: tiling enable/switch workspace/disable restored the real window fra
 method, clean SIGTERM shutdown.
 
 Not verified: live multi-display behavior on real hardware (only one display available; logic is
-covered by fakes), live `AXObserver` event latency, Windows/Linux runtime. `openwindow-platform`
-checks for `x86_64-pc-windows-msvc` and `x86_64-unknown-linux-gnu`; `openwindow-core` for Linux
+covered by fakes), live `AXObserver` event latency, Windows/Linux runtime. `multibit-platform`
+checks for `x86_64-pc-windows-msvc` and `x86_64-unknown-linux-gnu`; `multibit-core` for Linux
 cannot be checked on this host (a dependency needs a Linux C cross-compiler).

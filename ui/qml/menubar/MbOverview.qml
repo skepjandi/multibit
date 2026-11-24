@@ -135,7 +135,7 @@ GridLayout {
             onRequest: ov.page.requestPermission("screen_recording")
         }
         Text {
-            text: qsTr("macOS may ask for the helper (openwindow-menubar) rather than OpenWindow, and may need a restart of it after granting.")
+            text: qsTr("macOS may ask for the helper (multibit-menubar) rather than MultiBit, and may need a restart of it after granting.")
             font.family: Theme.mono
             font.pixelSize: 11
             color: Theme.faint

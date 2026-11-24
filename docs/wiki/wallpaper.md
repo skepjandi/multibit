@@ -1,12 +1,12 @@
 # Wallpaper
 
 Static wallpapers, a media library, rotation and live (video / gif / image / shader scene)
-wallpapers. Code: `crates/openwindow-wallpaper` (logic), `crates/openwindow-core/src/modules/wallpaper.rs`
-(`Module` glue, `shutdown` stops rotation and live children), `live/` (Qt renderer `openwindow-live`).
+wallpapers. Code: `crates/multibit-wallpaper` (logic), `crates/multibit-core/src/modules/wallpaper.rs`
+(`Module` glue, `shutdown` stops rotation and live children), `live/` (Qt renderer `multibit-live`).
 
 Display ids are zero-based indexes in the OS display order (macOS `NSScreen.screens`,
 Windows `IDesktopWallpaper` monitor index, Linux output order of the tool, Qt `QGuiApplication::screens()`
-for `openwindow-live`).
+for `multibit-live`).
 
 ## Protocol
 
@@ -40,10 +40,10 @@ sources.
   with per-desktop mode/display support is in `backend/linux.rs`. Tools that cannot do per-display
   return `Unsupported` when `display` is given.
 
-## Live wallpapers: `openwindow-live`
+## Live wallpapers: `multibit-live`
 
 ```
-openwindow-live <path-or-scene:id> [--display N] [--muted] [--mode fill|fit|stretch|center|tile] [--parent-pid PID]
+multibit-live <path-or-scene:id> [--display N] [--muted] [--mode fill|fit|stretch|center|tile] [--parent-pid PID]
 ```
 
 One borderless Qt Quick window per target display (all displays when `--display` is omitted),
@@ -69,11 +69,11 @@ handler); `--parent-pid` makes the renderer exit within ~2 s of the daemon dying
 
 ### Supervision (`live.rs`)
 
-- Binary lookup: `OPENWINDOW_LIVE_BIN`, next to the daemon executable, then `PATH`; a missing binary is a typed error naming the cmake command.
+- Binary lookup: `MULTIBIT_LIVE_BIN`, next to the daemon executable, then `PATH`; a missing binary is a typed error naming the cmake command.
 - One child per target (`display` or all). Starting waits ~0.8 s so an immediate failure (exit 2/3 with its reason) is returned to the caller.
 - Crash restart with exponential backoff (1 s → 30 s cap), at most 5 restarts; a child that stays up 30 s resets the counter; exit codes 0/2/3 are never restarted.
 - `stop` sends SIGTERM (kill on Windows), then kills after 2 s; daemon `shutdown` stops all.
-- Pids are recorded in `data_dir()/wallpapers/live-pids.json`; the next daemon start terminates recorded pids that still run `openwindow-live` (name re-checked so recycled pids are safe).
+- Pids are recorded in `data_dir()/wallpapers/live-pids.json`; the next daemon start terminates recorded pids that still run `multibit-live` (name re-checked so recycled pids are safe).
 
 ### Build
 
@@ -82,19 +82,19 @@ cd live && cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH=/opt/homebrew && cma
 ```
 
 Qt 6.5+ (`Quick`, `Multimedia`, `ShaderTools`; LGPL only). Linux additionally needs `xcb` dev files
-and optionally `LayerShellQt`. Copy `live/build/openwindow-live` next to `openwindowd`.
+and optionally `LayerShellQt`. Copy `live/build/multibit-live` next to `multibitd`.
 `live/build` must be git-ignored.
 
 ## Rotation
 
 A thread applies the next file every `interval_secs` (sequential or shuffled without repeats before
 everything was seen); new files in `dir` are picked up; a failing item consumes the interval instead of
-spinning. `live:true` includes videos/gifs and drives `openwindow-live` instead of the static setter.
+spinning. `live:true` includes videos/gifs and drives `multibit-live` instead of the static setter.
 
 ## Verification status
 
 Verified on macOS (this Mac): cargo unit tests (fake backend / fake spawner / fake clock, Linux and
-Windows command construction), `openwindow-live` built with Qt 6.12 and run with `scene:aurora|matrix|waves`,
+Windows command construction), `multibit-live` built with Qt 6.12 and run with `scene:aurora|matrix|waves`,
 a generated mp4 and gif: CGWindowList shows one window at layer `-2147483622` (normal windows are layer 0)
 with the full display bounds, process alive, ~5–13 % CPU of one core at 4 s, clean exit 0 on SIGTERM,
 exit 2 on bad usage, exit when the parent pid dies.

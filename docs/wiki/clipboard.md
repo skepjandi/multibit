@@ -1,12 +1,12 @@
 # Clipboard
 
-Clipboard history in the spirit of [Maccy](https://github.com/p0deje/Maccy) (macOS, MIT). The daemon watches the system clipboard, keeps a searchable, pinnable, persisted list of copied text and can put any entry back. One implementation serves all three OSes. Code: `crates/openwindow-clipboard` (logic), `crates/openwindow-core/src/modules/clipboard.rs` (`Module` glue, `shutdown` stops the watcher), `ui/qml/Clipboard.qml`, `openwindow clipboard` in the CLI.
+Clipboard history in the spirit of [Maccy](https://github.com/p0deje/Maccy) (macOS, MIT). The daemon watches the system clipboard, keeps a searchable, pinnable, persisted list of copied text and can put any entry back. One implementation serves all three OSes. Code: `crates/multibit-clipboard` (logic), `crates/multibit-core/src/modules/clipboard.rs` (`Module` glue, `shutdown` stops the watcher), `ui/qml/Clipboard.qml`, `multibit clipboard` in the CLI.
 
 ## Equivalents on other systems
 
 Maccy is macOS-only. The same idea exists elsewhere; they are prior art for behavior, not code sources (CopyQ is GPL-2.0 and Ditto is GPL-3.0, so nothing is copied from them):
 
-| OS | Existing tools | What OpenWindow uses instead |
+| OS | Existing tools | What MultiBit uses instead |
 |----|----------------|------------------------------|
 | macOS | Maccy | `NSPasteboard` through the `arboard` crate |
 | Windows | Ditto, built-in history (Win+V) | Win32 clipboard through `arboard` (`clipboard-win`) |
@@ -23,7 +23,7 @@ Maccy is macOS-only. The same idea exists elsewhere; they are prior art for beha
 - **Search.** Every whitespace-separated word must appear in the entry, case-insensitive.
 - **Pause.** While paused, copies are seen but never stored; resuming does not back-fill them.
 - **Copy back.** `clipboard.copy` writes the entry to the system clipboard and moves it to the top. It does not paste into the focused app (that needs Accessibility on macOS and input injection elsewhere).
-- **Persistence.** `history.json` under `<data dir>/clipboard/` (see `openwindow-config`: macOS `~/Library/Application Support/openwindow`, Windows `%LOCALAPPDATA%\openwindow`, Linux `$XDG_DATA_HOME/openwindow`). The file is written atomically and owner-only (0600 on Unix). A corrupt file is moved to `history.json.corrupt` and reported in `clipboard.status.store_error`; it is never silently overwritten.
+- **Persistence.** `history.json` under `<data dir>/clipboard/` (see `multibit-config`: macOS `~/Library/Application Support/multibit`, Windows `%LOCALAPPDATA%\multibit`, Linux `$XDG_DATA_HOME/multibit`). The file is written atomically and owner-only (0600 on Unix). A corrupt file is moved to `history.json.corrupt` and reported in `clipboard.status.store_error`; it is never silently overwritten.
 - **No clipboard reachable** (Linux without a display, a locked session): `clipboard.status.backend_error` says why, listing still works, and the watcher retries every 5 s. `clipboard.copy` fails with that error.
 
 ## Protocol

@@ -9,7 +9,7 @@ TestCase {
         { id: "1:10", owner: "Alpha", title: "", section: "always_hidden", movable: true, own: false },
         { id: "2:20", owner: "Beta", title: "Sync", section: "hidden", movable: true, own: false },
         { id: "3:30", owner: "Gamma", title: "", section: "hidden", movable: false, own: false },
-        { id: "4:40", owner: "OpenWindow", title: "", section: "visible", movable: true, own: true },
+        { id: "4:40", owner: "MultiBit", title: "", section: "visible", movable: true, own: true },
         { id: "5:50", owner: "Delta", title: "Clock", section: "visible", movable: true, own: false }
     ]
     function ids(list) { return list.map(i => i.id) }

@@ -1,6 +1,6 @@
 # Windows Backend
 
-> Win32 implementation of `WindowBackend` and `HotkeyBackend` in `crates/openwindow-platform/src/windows/`.
+> Win32 implementation of `WindowBackend` and `HotkeyBackend` in `crates/multibit-platform/src/windows/`.
 
 **Status: implemented, type-checked and linted for `x86_64-pc-windows-msvc` from macOS; never run on real Windows.** Everything below describes intended runtime behavior. Only the pure logic is unit-tested (on every OS).
 
@@ -56,9 +56,9 @@ Key mapping: letters/digits are layout independent; `f1`..`f24`, arrows, `space`
 
 | Item | State |
 |------|-------|
-| `cargo check -p openwindow-platform --target x86_64-pc-windows-msvc` | passes |
-| `cargo clippy -p openwindow-platform --target x86_64-pc-windows-msvc -- -D warnings` | passes |
-| `cargo check -p openwindow-platform --target x86_64-unknown-linux-gnu` | passes |
-| Pure logic (VK map, modifier flags, managed predicate, border math, rect conversion): `cargo test -p openwindow-platform --test win_logic` | 15 tests pass on macOS |
+| `cargo check -p multibit-platform --target x86_64-pc-windows-msvc` | passes |
+| `cargo clippy -p multibit-platform --target x86_64-pc-windows-msvc -- -D warnings` | passes |
+| `cargo check -p multibit-platform --target x86_64-unknown-linux-gnu` | passes |
+| Pure logic (VK map, modifier flags, managed predicate, border math, rect conversion): `cargo test -p multibit-platform --test win_logic` | 15 tests pass on macOS |
 | Enumeration, moving, DPI behavior, focus stealing workaround, monitors, hotkey registration and conflicts, parking | **unverified: never executed on Windows** |
 | `cargo check --workspace --target x86_64-pc-windows-msvc` | fails on this host in `ring`'s C build script (no MSVC headers for `cc`), unrelated to this crate |

@@ -4,16 +4,16 @@
 #import "LoginItem.h"
 #import "Settings.h"
 
-NSString *const OWLoginItemLabel = @"io.github.skepjandi.openwindow.menubar";
+NSString *const OWLoginItemLabel = @"io.github.skepjandi.multibit.menubar";
 static NSString *gLastAction = @"none";
 
 BOOL OWDryRun(void) {
-    const char *e = getenv("OPENWINDOW_MENUBAR_DRY_RUN");
+    const char *e = getenv("MULTIBIT_MENUBAR_DRY_RUN");
     return e && strcmp(e, "1") == 0;
 }
 
 static NSString *LoginDir(void) {
-    const char *e = getenv("OPENWINDOW_MENUBAR_LOGIN_DIR");
+    const char *e = getenv("MULTIBIT_MENUBAR_LOGIN_DIR");
     if (e && *e) return [NSString stringWithUTF8String:e];
     return [NSHomeDirectory() stringByAppendingPathComponent:@"Library/LaunchAgents"];
 }
@@ -88,10 +88,10 @@ static BOOL Apply(BOOL enabled, BOOL bootstrap, NSString **error) {
         if (!OWLoginItemWritePlist(LoginDir(), ExecutablePath(), error)) return NO;
         gLastAction = @"installed";
         // bootstrap with RunAtLoad starts a second helper, which exits on the single-instance check.
-        if (bootstrap && !getenv("OPENWINDOW_MENUBAR_LOGIN_DIR")) Launchctl(@[@"bootstrap", Domain(), path]);
+        if (bootstrap && !getenv("MULTIBIT_MENUBAR_LOGIN_DIR")) Launchctl(@[@"bootstrap", Domain(), path]);
         return YES;
     }
-    if (bootstrap && !RunningUnderOwnJob() && !getenv("OPENWINDOW_MENUBAR_LOGIN_DIR"))
+    if (bootstrap && !RunningUnderOwnJob() && !getenv("MULTIBIT_MENUBAR_LOGIN_DIR"))
         Launchctl(@[@"bootout", [NSString stringWithFormat:@"%@/%@", Domain(), OWLoginItemLabel]]);
     NSError *e = nil;
     if ([NSFileManager.defaultManager fileExistsAtPath:path] && ![NSFileManager.defaultManager removeItemAtPath:path error:&e]) {
@@ -114,7 +114,7 @@ void OWLoginItemInstall(void) {
     BOOL want = OWSettingBool(@"launch_at_login");
     NSString *err = nil;
     if (want != OWLoginItemIsEnabled() || (OWDryRun() && want)) {
-        if (!Apply(want, NO, &err)) fprintf(stderr, "openwindow-menubar: launch at login: %s\n", err.UTF8String);
+        if (!Apply(want, NO, &err)) fprintf(stderr, "multibit-menubar: launch at login: %s\n", err.UTF8String);
     }
     static BOOL last;
     last = want;
@@ -124,6 +124,6 @@ void OWLoginItemInstall(void) {
         if (now == last) return;
         NSString *e = nil;
         if (Apply(now, YES, &e)) last = now;
-        else fprintf(stderr, "openwindow-menubar: launch at login: %s\n", e.UTF8String);
+        else fprintf(stderr, "multibit-menubar: launch at login: %s\n", e.UTF8String);
     }];
 }

@@ -2,17 +2,17 @@
 # Live smoke test for the menu bar helper. Starts the helper with isolated state, exercises the
 # core protocol methods, verifies the control status items through CGWindowList, then SIGTERMs it.
 # Briefly changes the real menu bar (control items appear/collapse); always ends expanded + removed.
-# usage: test/smoke.sh [path/to/openwindow-menubar]    (default /tmp/mb-NativeCore/openwindow-menubar)
+# usage: test/smoke.sh [path/to/multibit-menubar]    (default /tmp/mb-NativeCore/multibit-menubar)
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
-BIN="${1:-/tmp/mb-NativeCore/openwindow-menubar}"
+BIN="${1:-/tmp/mb-NativeCore/multibit-menubar}"
 CALL="$HERE/ow-menubar-call.py"
 TMP="$(mktemp -d /tmp/mb-smoke.XXXXXX)"
 mkdir -p /tmp/mb-locks
-export OPENWINDOW_MENUBAR_SOCKET="$TMP/menubar.sock"
-export OPENWINDOW_MENUBAR_DATA_DIR="$TMP/data"
-export OPENWINDOW_MENUBAR_LOGIN_DIR="$TMP/login"
-export OPENWINDOW_MENUBAR_DRY_RUN=1
+export MULTIBIT_MENUBAR_SOCKET="$TMP/menubar.sock"
+export MULTIBIT_MENUBAR_DATA_DIR="$TMP/data"
+export MULTIBIT_MENUBAR_LOGIN_DIR="$TMP/login"
+export MULTIBIT_MENUBAR_DRY_RUN=1
 PASS=0; FAIL=0; PID=""
 
 until mkdir /tmp/mb-locks/live 2>/dev/null; do sleep 2; done
@@ -33,11 +33,11 @@ windows() { "$TMP/windows"; }   # layer x y w h name (window owner is Control Ce
 
 cc -o "$TMP/windows" "$HERE/windows.c" -framework CoreGraphics -framework CoreFoundation || { echo "cannot build windows helper"; exit 2; }
 
-"$BIN" --version | grep -q "openwindow-menubar" && ok "--version" || bad "--version"
+"$BIN" --version | grep -q "multibit-menubar" && ok "--version" || bad "--version"
 
 "$BIN" & PID=$!
-for _ in $(seq 50); do [ -S "$OPENWINDOW_MENUBAR_SOCKET" ] && break; sleep 0.1; done
-[ -S "$OPENWINDOW_MENUBAR_SOCKET" ] && ok "socket created" || { bad "socket created"; exit 1; }
+for _ in $(seq 50); do [ -S "$MULTIBIT_MENUBAR_SOCKET" ] && break; sleep 0.1; done
+[ -S "$MULTIBIT_MENUBAR_SOCKET" ] && ok "socket created" || { bad "socket created"; exit 1; }
 sleep 1
 
 # single instance
@@ -51,7 +51,7 @@ expect "status has display" "$r" '"menu_bar_height"'
 r=$(call nope.method); expect "unknown method" "$r" 'unknown method: nope.method'
 r=$(printf 'garbage\n' | python3 -c "
 import socket,sys,os
-s=socket.socket(socket.AF_UNIX); s.connect(os.environ['OPENWINDOW_MENUBAR_SOCKET']); s.sendall(sys.stdin.read().encode()); print(s.recv(4096).decode().strip())")
+s=socket.socket(socket.AF_UNIX); s.connect(os.environ['MULTIBIT_MENUBAR_SOCKET']); s.sendall(sys.stdin.read().encode()); print(s.recv(4096).decode().strip())")
 expect "invalid json" "$r" '"id":0,"error":"invalid request'
 
 # status item windows exist at the status layer (25) and the collapsed divider is huge
@@ -83,7 +83,7 @@ call menubar.settings.set '{"always_hidden_enabled":false}' >/dev/null
 # settings
 r=$(call menubar.settings.get); expect "settings get" "$r" '"rehide_strategy":"timed"'
 r=$(call menubar.settings.set '{"icon":"logo","appearance":{"shadow":true}}'); expect "settings set valid" "$r" '"icon":"logo"'
-[ -s "$OPENWINDOW_MENUBAR_DATA_DIR/menubar.json" ] && ok "menubar.json written" || bad "menubar.json written"
+[ -s "$MULTIBIT_MENUBAR_DATA_DIR/menubar.json" ] && ok "menubar.json written" || bad "menubar.json written"
 r=$(call menubar.settings.set '{"bogus":1}'); expect "unknown key rejected" "$r" 'unknown setting: bogus'
 r=$(call menubar.settings.set '{"appearance":{"tint":{"color":"red"}}}'); expect "bad colour rejected" "$r" '#RRGGBB'
 r=$(call menubar.settings.set '{"hover_delay_ms":999999}'); expect "clamped" "$r" '"hover_delay_ms":5000'
@@ -107,14 +107,14 @@ call menubar.settings.set '{"launch_at_login":false}' >/dev/null
 # a bad settings file does not crash a fresh helper
 kill -TERM "$PID"; for _ in $(seq 40); do kill -0 "$PID" 2>/dev/null || break; sleep 0.1; done
 kill -0 "$PID" 2>/dev/null && bad "SIGTERM exits" || ok "SIGTERM exits"
-[ ! -e "$OPENWINDOW_MENUBAR_SOCKET" ] && ok "socket removed on exit" || bad "socket removed on exit"
+[ ! -e "$MULTIBIT_MENUBAR_SOCKET" ] && ok "socket removed on exit" || bad "socket removed on exit"
 N=$(windows | awk '$1==25' | wc -l | tr -d ' ')
 [ "$N" -eq 0 ] && ok "control items gone" || bad "control items gone" "$(windows)"
 PID=""
 
-echo '{ broken' > "$OPENWINDOW_MENUBAR_DATA_DIR/menubar.json"
+echo '{ broken' > "$MULTIBIT_MENUBAR_DATA_DIR/menubar.json"
 "$BIN" 2>/dev/null & PID=$!
-for _ in $(seq 50); do [ -S "$OPENWINDOW_MENUBAR_SOCKET" ] && break; sleep 0.1; done
+for _ in $(seq 50); do [ -S "$MULTIBIT_MENUBAR_SOCKET" ] && break; sleep 0.1; done
 r=$(call menubar.status); expect "corrupt settings reported" "$r" '"settings_error":"'
 kill -TERM "$PID"; wait "$PID" 2>/dev/null; PID=""
 

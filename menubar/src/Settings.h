@@ -24,7 +24,7 @@ void OWSettingsInstall(void);
 BOOL OWSettingsSet(NSDictionary *patch, NSString *_Nullable *_Nullable error);
 // Why the settings file could not be used at startup (defaults are in effect), else nil.
 NSString *_Nullable OWSettingsLoadError(void);
-// Directory holding menubar.json (OPENWINDOW_MENUBAR_DATA_DIR or ~/Library/Application Support/openwindow).
+// Directory holding menubar.json (MULTIBIT_MENUBAR_DATA_DIR or ~/Library/Application Support/multibit).
 NSString *OWSettingsDataDir(void);
 
 // Pure helpers (also unit-tested).
