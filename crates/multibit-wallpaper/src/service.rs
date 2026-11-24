@@ -5,6 +5,7 @@ use crate::backend::{self, DisplayWallpaper, StaticBackend};
 use crate::library::Library;
 use crate::live::{self, LiveSpec, Policy, ProcessSpawner, Supervisor};
 use crate::media::{classify_path, classify_source, MediaKind, SCENES};
+use crate::online;
 use crate::rotation::{random_source, Applier, Rotation, RotationHandle, Selection};
 use crate::{Mode, WallpaperError};
 use serde::Deserialize;
@@ -116,6 +117,18 @@ struct PathParams {
 }
 
 #[derive(Deserialize)]
+struct SearchParams {
+    source: String,
+    query: Option<String>,
+    page: Option<u32>,
+}
+
+#[derive(Deserialize)]
+struct UrlParams {
+    url: String,
+}
+
+#[derive(Deserialize)]
 struct LiveStartParams {
     path: String,
     display: Option<u64>,
@@ -198,6 +211,9 @@ impl WallpaperService {
             "wallpaper.library.list" => self.library_list(),
             "wallpaper.library.add" => self.library_add(p),
             "wallpaper.library.remove" => self.library_remove(p),
+            "wallpaper.online.sources" => Ok(json!(online::SOURCES)),
+            "wallpaper.online.search" => self.online_search(p),
+            "wallpaper.online.download" => self.online_download(p),
             "wallpaper.live.start" => self.live_start(p),
             "wallpaper.live.stop" => self.live_stop(p),
             "wallpaper.live.status" => Ok(self.live_status()),
@@ -258,6 +274,20 @@ impl WallpaperService {
         let p: PathParams = params(p)?;
         self.library.remove(Path::new(&p.path))?;
         Ok(Value::Null)
+    }
+
+    fn online_search(&self, p: &Value) -> Result<Value, WallpaperError> {
+        let p: SearchParams = params(p)?;
+        Ok(json!(online::search(
+            &p.source,
+            p.query.as_deref(),
+            p.page.unwrap_or(1)
+        )?))
+    }
+
+    fn online_download(&self, p: &Value) -> Result<Value, WallpaperError> {
+        let p: UrlParams = params(p)?;
+        Ok(json!(online::download(&self.library, &p.url)?))
     }
 
     fn live_start(&self, p: &Value) -> Result<Value, WallpaperError> {

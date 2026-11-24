@@ -4,6 +4,7 @@ use crate::media::{classify_path, MediaKind};
 use crate::WallpaperError;
 use serde::Serialize;
 use std::fs;
+use std::io::Read;
 use std::path::{Component, Path, PathBuf};
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
@@ -110,6 +111,44 @@ impl Library {
         Ok(self.item(&name, kind, meta.len()))
     }
 
+    /// Writes `data` into the library as `file_name` (suffixed on collision). `data` must yield at
+    /// most `max_bytes + 1` bytes; a longer stream is rejected and nothing is kept.
+    pub fn store(
+        &self,
+        file_name: &str,
+        mut data: impl Read,
+        max_bytes: u64,
+    ) -> Result<Item, WallpaperError> {
+        let kind = classify_path(Path::new(file_name)).ok_or_else(|| {
+            WallpaperError::InvalidArgument(format!("{file_name} is not a supported media name"))
+        })?;
+        fs::create_dir_all(&self.dir)
+            .map_err(|e| WallpaperError::io("creating wallpaper library", e))?;
+        let name = self.unique_name(file_name);
+        let partial = self.dir.join(format!(".{name}.part"));
+        let written = fs::File::create(&partial)
+            .and_then(|mut f| std::io::copy(&mut data, &mut f))
+            .map_err(|e| WallpaperError::io("writing the library file", e));
+        let size = match written {
+            Ok(n) if n <= max_bytes => n,
+            Ok(_) => {
+                let _ = fs::remove_file(&partial);
+                return Err(WallpaperError::InvalidArgument(format!(
+                    "download exceeds {max_bytes} bytes"
+                )));
+            }
+            Err(e) => {
+                let _ = fs::remove_file(&partial);
+                return Err(e);
+            }
+        };
+        if let Err(e) = fs::rename(&partial, self.dir.join(&name)) {
+            let _ = fs::remove_file(&partial);
+            return Err(WallpaperError::io("finishing the library file", e));
+        }
+        Ok(self.item(&name, kind, size))
+    }
+
     fn unique_name(&self, file_name: &str) -> String {
         if !self.dir.join(file_name).exists() {
             return file_name.to_owned();
@@ -194,6 +233,20 @@ mod tests {
         assert!(b.exists(), "original must be kept");
         let names: Vec<_> = lib.list().unwrap().into_iter().map(|i| i.name).collect();
         assert_eq!(names, ["a.mp4", "b.png"]);
+    }
+
+    #[test]
+    fn store_enforces_the_size_cap_and_leaves_no_partial_file() {
+        let (_t, lib, _src) = setup();
+        let item = lib.store("a.jpg", &b"12345"[..], 5).unwrap();
+        assert_eq!(item.size, 5);
+        assert!(lib.store("b.jpg", &b"123456"[..], 5).is_err());
+        assert!(lib.store("c.txt", &b"1"[..], 5).is_err());
+        let names: Vec<_> = fs::read_dir(lib.dir())
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(names, ["a.jpg"]);
     }
 
     #[test]

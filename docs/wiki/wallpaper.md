@@ -17,6 +17,9 @@ for `multibit-live`).
 | `wallpaper.library.list` | – | `[{path,name,kind:image\|video\|gif\|scene,size}]` |
 | `wallpaper.library.add` | `{path}` (copied into `data_dir()/wallpapers/`) | the new item |
 | `wallpaper.library.remove` | `{path}` (library path or bare name; traversal rejected) | ok |
+| `wallpaper.online.sources` | – | `[{id,name,license}]` (`wallhaven`, `bing`) |
+| `wallpaper.online.search` | `{source, query?, page?}` (`query`/`page` Wallhaven only; Bing returns the 8 latest) | `[{source,id,title,thumb,url,page_url,width,height,license}]` |
+| `wallpaper.online.download` | `{url}` (a `url` from a search result) | the new library item |
 | `wallpaper.live.start` | `{path, display?, muted?=true, mode?}`; `path` = video/gif/image file or `scene:aurora\|matrix\|waves` | ok |
 | `wallpaper.live.stop` | `{display?}` | ok |
 | `wallpaper.live.status` | – | `{running, items:[{display,path,pid}]}` |
@@ -29,6 +32,15 @@ for `multibit-live`).
 Errors are typed strings (invalid argument, unsupported, not found, backend); nothing succeeds
 silently. `tile` is rejected with `Unsupported` on macOS (no OS tiling) and for video/scene live
 sources.
+
+## Online sources
+
+`online.rs`. Wallhaven (SFW, general category, at least 1920x1080; no API key) and the Bing daily
+image (`HPImageArchive`, `_UHD` rendition). Search is blocking HTTP via `ureq`, run on the daemon's
+blocking pool. Downloads accept only `https://` URLs on `w.wallhaven.cc` / `www.bing.com`, never
+follow redirects, require an `image/jpeg|png|webp` content type, cap the size at 100 MiB and derive
+the library file name from the URL (sanitized). Licenses differ per image; each result carries the
+source's license note and a `page_url`. The Qt UI shows them in the Wallpapers page, Online card.
 
 ## Static setters (argv only, no shell)
 

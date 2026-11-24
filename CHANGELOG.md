@@ -8,6 +8,12 @@ All notable fixes and feature changes to MultiBit are documented here.
 
 ## 2026-11-24
 
+### feat(wallpaper): free online wallpaper sources
+
+**What:** `wallpaper.online.sources|search|download`: browse Wallhaven (SFW) and the Bing daily image and download into the library (HTTPS, fixed hosts, no redirects, 100 MiB cap). Online card on the Wallpapers page.
+
+**Verified / Not verified:** unit tests for parsing, URL validation and the size cap; live search and download of both sources on macOS through the daemon. The QML card was not run.
+
 ### feat(menubar): hover popup for hidden items
 
 **What:** With `show_on_hover` and `use_bar` on, hovering the toggle icon (not only an empty spot of the menu bar) opens the popup bar under the menu bar listing the hidden items. A popup opened by hover closes about 0.6 s after the pointer leaves both the menu bar's item area and the popup; clicks inside still activate items. See `docs/wiki/menu-bar.md`.
