@@ -21,6 +21,7 @@ openwindow-wallpaper = { path = "crates/openwindow-wallpaper" }
 openwindow-cleaner = { path = "crates/openwindow-cleaner" }
 openwindow-layout = { path = "crates/openwindow-layout" }
 openwindow-tiling = { path = "crates/openwindow-tiling" }
+openwindow-awake = { path = "crates/openwindow-awake" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
