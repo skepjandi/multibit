@@ -17,6 +17,18 @@ Versions: the Rust workspace (`Cargo.toml`), `ui/CMakeLists.txt` and `live/CMake
 
 `scripts/package-macos.sh` also copies `openwindow-menubar` (built from `menubar/`, `MENUBAR_BIN` overrides the path) into `OpenWindow.app/Contents/MacOS` and into the CLI tarball. This was added after v0.0.1 and **the packaged build has not been run yet**; the v0.0.1 release artifacts do not contain it.
 
+## Signing and permissions (read this if grants stop working)
+
+macOS ties Accessibility and Screen Recording grants to a binary's code-signing *designated requirement*. An ad-hoc signature (`SIGN_IDENTITY=-`, the default) makes that requirement the binary's **cdhash**, which changes on every build, so reinstalling or updating silently invalidates the grant while System Settings still shows the toggle **on**, and the app behaves as if it had no permission. To keep grants across updates, sign with a stable identity:
+
+```
+SIGN_IDENTITY="Apple Development: Your Name (TEAMID)" scripts/package-macos.sh
+```
+
+The script gives each executable a fixed identifier (`io.github.skepjandi.openwindow[.daemon|.menubar|.cli|.live]`). The designated requirement becomes `identifier ... and anchor apple generic and certificate leaf[subject.CN] = "..."`, independent of the build. The daemon and the menu bar helper are started by the app, so macOS attributes their permission prompts to **OpenWindow**: one grant to OpenWindow in System Settings covers them. The daemon now asks for Accessibility once at startup so the prompt appears instead of failing silently.
+
+Public release builds are still ad hoc until a Developer ID certificate is set up; users of those builds must remove and re-add OpenWindow under Accessibility and Screen Recording after every update.
+
 ## Limits of these builds
 
 - **Unsigned.** macOS is signed ad hoc (required for arm64 to run) but not notarised: first launch needs right-click > Open or `xattr -dr com.apple.quarantine`. Windows SmartScreen warns. A Developer ID certificate and notarisation are not set up.

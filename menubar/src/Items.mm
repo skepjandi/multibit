@@ -717,9 +717,9 @@ void OWItemsInstall(void) {
         NSString *which = p[@"which"];
         if ([which isEqual:@"accessibility"]) {
             NSDictionary *opts = @{(__bridge NSString *)kAXTrustedCheckOptionPrompt: @YES};
-            return @{@"granted": @(AXIsProcessTrustedWithOptions((__bridge CFDictionaryRef)opts))};
+            return @{@"granted": AXIsProcessTrustedWithOptions((__bridge CFDictionaryRef)opts) ? @YES : @NO};
         }
-        if ([which isEqual:@"screen_recording"]) return @{@"granted": @(CGRequestScreenCaptureAccess())};
+        if ([which isEqual:@"screen_recording"]) return @{@"granted": CGRequestScreenCaptureAccess() ? @YES : @NO};
         *error = @"which must be accessibility or screen_recording";
         return nil;
     });

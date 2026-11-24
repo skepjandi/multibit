@@ -1,0 +1,6 @@
+/Users/vidwadeseram/Documents/GitHub/maccr/maccr/.worktrees/menubar/menubar/build/CMakeFiles/openwindow-menubar.dir
+/Users/vidwadeseram/Documents/GitHub/maccr/maccr/.worktrees/menubar/menubar/build/CMakeFiles/ow-fixture.dir
+/Users/vidwadeseram/Documents/GitHub/maccr/maccr/.worktrees/menubar/menubar/build/CMakeFiles/ow-items-test.dir
+/Users/vidwadeseram/Documents/GitHub/maccr/maccr/.worktrees/menubar/menubar/build/CMakeFiles/ow-tests.dir
+/Users/vidwadeseram/Documents/GitHub/maccr/maccr/.worktrees/menubar/menubar/build/CMakeFiles/edit_cache.dir
+/Users/vidwadeseram/Documents/GitHub/maccr/maccr/.worktrees/menubar/menubar/build/CMakeFiles/rebuild_cache.dir

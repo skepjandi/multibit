@@ -73,10 +73,26 @@ MINOS=$(find "$APP" -type f \( -perm -u+x -o -name '*.dylib' \) -exec sh -c \
 /usr/libexec/PlistBuddy -c "Set :LSMinimumSystemVersion $MINOS" "$APP/Contents/Info.plist"
 echo "minimum macOS: $MINOS"
 
-# Ad-hoc signature: required for arm64 to run modified binaries; NOT a Developer ID signature,
-# so Gatekeeper still asks the user to confirm on first launch (see README.txt in the DMG).
-codesign --force --deep --sign - "$APP"
+# Signing. macOS ties Accessibility / Screen Recording grants to the code signature's designated
+# requirement. With an ad-hoc signature (SIGN_IDENTITY="-", the default) that requirement is the
+# binary's cdhash, which changes on every build, so a reinstall silently invalidates the user's
+# grants while System Settings still shows the toggle on. Sign with a stable identity instead
+# (e.g. SIGN_IDENTITY="Apple Development: Your Name (TEAMID)") and the grants survive updates.
+# Each executable gets a fixed identifier because a bare executable's default identifier
+# includes its hash. Ad hoc builds still need the Gatekeeper step described in README.txt.
+SIGN_IDENTITY="${SIGN_IDENTITY:--}"
+sign() { codesign --force --sign "$SIGN_IDENTITY" --identifier "$1" "${@:2}"; }
+sign io.github.skepjandi.openwindow.daemon "$APP/Contents/MacOS/openwindowd"
+sign io.github.skepjandi.openwindow.cli "$APP/Contents/MacOS/openwindow"
+sign io.github.skepjandi.openwindow.live "$APP/Contents/MacOS/openwindow-live"
+[ -x "$APP/Contents/MacOS/openwindow-menubar" ] && sign io.github.skepjandi.openwindow.menubar "$APP/Contents/MacOS/openwindow-menubar"
+# Frameworks and plugins were signed ad hoc by macdeployqt; re-sign them with the same identity.
+find "$APP/Contents/Frameworks" "$APP/Contents/PlugIns" "$APP/Contents/Resources/qml" \
+  \( -name '*.framework' -o -name '*.dylib' \) -prune -print0 2>/dev/null |
+  while IFS= read -r -d '' f; do codesign --force --sign "$SIGN_IDENTITY" "$f"; done
+sign io.github.skepjandi.openwindow "$APP"
 codesign --verify --deep --strict "$APP"
+codesign -d -r- "$APP" 2>&1 | grep designated || true
 
 # DMG layout: the app, an Applications link, and a short README.
 mkdir -p "$DIST/stage/dmg"

@@ -1,0 +1,14 @@
+# ninja log v7
+4	1507	1795493896249774689	CMakeFiles/openwindow-menubar.dir/src/Settings.mm.o	a3d7dcebf23a37d9
+1	1512	1795493896246846252	CMakeFiles/openwindow-menubar.dir/src/main.mm.o	c519afdc86e0f21c
+11	1527	1795493896256366735	CMakeFiles/openwindow-menubar.dir/src/LoginItem.mm.o	c5fdfae10d802298
+9	1548	1795493896255070392	CMakeFiles/openwindow-menubar.dir/src/ItemsLogic.mm.o	f47d46212fb366fd
+2	1550	1795493896248620931	CMakeFiles/openwindow-menubar.dir/src/Server.mm.o	2790f1a851094271
+10	1563	1795493896255643646	CMakeFiles/openwindow-menubar.dir/src/Spacing.mm.o	f0836e2f0ee10b83
+13	1583	1795493896258241789	CMakeFiles/openwindow-menubar.dir/src/IceBar.mm.o	c68f6c7421662bf9
+6	1584	1795493896252146206	CMakeFiles/openwindow-menubar.dir/src/Triggers.mm.o	839b5202bc5e5686
+5	1597	1795493896250709112	CMakeFiles/openwindow-menubar.dir/src/Sections.mm.o	6ea7c6adc1290db4
+13	1608	1795493896259195171	CMakeFiles/openwindow-menubar.dir/src/SearchPanel.mm.o	fe4bd4e6252e72b7
+12	1657	1795493896257389700	CMakeFiles/openwindow-menubar.dir/src/Appearance.mm.o	dd10ffddf96ec01c
+7	1817	1795493896253588841	CMakeFiles/openwindow-menubar.dir/src/Items.mm.o	238bcebb28d3bf75
+1817	1934	1795493898062324031	openwindow-menubar	be506580c4e000ec

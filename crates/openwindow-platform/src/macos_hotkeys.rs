@@ -8,9 +8,12 @@
 //! * Keys are matched by physical key code (ANSI layout positions), modifiers exactly.
 
 use crate::{Chord, HotkeyBackend, HotkeyBinding, HotkeyCallback, HotkeyGuard, PlatformError};
-use accessibility_sys::AXIsProcessTrusted;
+use accessibility_sys::{AXIsProcessTrusted, AXIsProcessTrustedWithOptions};
 use core_foundation::base::TCFType;
+use core_foundation::boolean::CFBoolean;
+use core_foundation::dictionary::CFDictionary;
 use core_foundation::runloop::{kCFRunLoopCommonModes, kCFRunLoopDefaultMode, CFRunLoop};
+use core_foundation::string::CFString;
 use core_graphics::event::{
     CGEventFlags, CGEventTap, CGEventTapLocation, CGEventTapOptions, CGEventTapPlacement,
     CGEventType, CallbackResult, EventField,
@@ -180,6 +183,19 @@ impl Drop for TapThread {
     }
 }
 
+/// Asks macOS to show its Accessibility prompt for this process, once per process. Without it a
+/// background daemon fails silently and never appears in System Settings under its own name.
+fn prompt_accessibility_once() {
+    static ASKED: AtomicBool = AtomicBool::new(false);
+    if ASKED.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let key = CFString::from_static_string("AXTrustedCheckOptionPrompt");
+    let options = CFDictionary::from_CFType_pairs(&[(key, CFBoolean::true_value())]);
+    // SAFETY: `options` is a valid CFDictionary that outlives the call.
+    unsafe { AXIsProcessTrustedWithOptions(options.as_concrete_TypeRef()) };
+}
+
 impl HotkeyBackend for MacHotkeys {
     fn register(
         &self,
@@ -187,6 +203,7 @@ impl HotkeyBackend for MacHotkeys {
         on_trigger: HotkeyCallback,
     ) -> Result<HotkeyGuard, PlatformError> {
         if !unsafe { AXIsProcessTrusted() } {
+            prompt_accessibility_once();
             return Err(PlatformError::PermissionDenied("Accessibility"));
         }
         let table = Table::build(&bindings)?;
