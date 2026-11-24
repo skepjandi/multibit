@@ -2,6 +2,7 @@
 
 use serde_json::Value;
 
+pub mod cleaner;
 pub mod downloads;
 pub mod menubar;
 pub mod system;
@@ -21,5 +22,6 @@ pub fn all() -> Vec<Box<dyn Module>> {
         Box::new(wallpaper::Wallpaper::new()),
         Box::new(system::System::new()),
         Box::new(menubar::Menubar::new()),
+        Box::new(cleaner::Cleaner::new()),
     ]
 }

@@ -4,7 +4,7 @@
 
 ## What is OpenWindow?
 
-An open-source desktop toolkit for macOS, Windows and Linux: a tiling window manager, port manager, performance/stat watcher, and (planned) download manager and static/live wallpaper manager. One Rust daemon owns all OS access; thin clients talk to it.
+An open-source desktop toolkit for macOS, Windows and Linux: a tiling window manager, port manager, performance/stat watcher, disk cleaner, and (planned) download manager and static/live wallpaper manager. One Rust daemon owns all OS access; thin clients talk to it.
 
 ## Tech stack
 
@@ -31,6 +31,7 @@ crates/
   openwindow-daemon/    `openwindowd` binary: socket server around Service
   openwindow-cli/       `openwindow` binary: one request per invocation
   openwindow-downloads/ HTTP segmented downloader + librqbit torrents
+  openwindow-cleaner/   junk scan/clean rule tables, project-artifact purge, disk analysis
   openwindow-wallpaper/ static wallpaper setters, library, rotation, live-process supervision
 ui/                     Qt/QML client (DaemonClient.cpp + qml/)
 menubar/                `openwindow-menubar`: macOS AppKit helper that owns menu bar status items, overlays and panels (Objective-C++, no Qt); the daemon proxies `menubar.*` to it

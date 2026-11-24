@@ -30,6 +30,30 @@ enum Command {
         #[command(subcommand)]
         action: Option<WindowsAction>,
     },
+    /// Find and remove junk: caches, logs, trash, project build output, installers.
+    /// Lists what it finds; nothing is deleted without --apply.
+    Clean {
+        /// system, browser, developer, project, installer (repeatable). Default: system,
+        /// browser and developer; project and installer files must be asked for by name.
+        #[arg(long = "group", short = 'g')]
+        groups: Vec<String>,
+        /// Directory to search for project build output (repeatable)
+        #[arg(long = "root")]
+        roots: Vec<String>,
+        /// Leave project output newer than this many days alone
+        #[arg(long)]
+        min_age_days: Option<u64>,
+        /// Delete everything listed
+        #[arg(long)]
+        apply: bool,
+    },
+    /// Where the disk space went under a directory (default: home)
+    Disk {
+        path: Option<String>,
+        /// Number of entries to show
+        #[arg(long)]
+        limit: Option<u64>,
+    },
     /// Call any daemon method with JSON params, e.g. `openwindow call downloads.list`
     Call {
         method: String,
@@ -470,6 +494,13 @@ fn main() -> ExitCode {
         Command::Windows {
             action: Some(WindowsAction::Focus { id }),
         } => ("windows.focus", json!({ "id": id })),
+        Command::Clean {
+            groups,
+            roots,
+            min_age_days,
+            apply,
+        } => return clean(groups, roots, min_age_days, apply),
+        Command::Disk { path, limit } => ("disk.analyze", json!({ "path": path, "limit": limit })),
         Command::Call { method, params } => {
             let params = match params.as_deref().map(serde_json::from_str::<Value>) {
                 None => Value::Null,
@@ -532,6 +563,39 @@ fn main() -> ExitCode {
         },
     };
     finish(call(method, params))
+}
+
+/// Scan, then (with `--apply`) delete exactly what the scan listed. Deletion is a second request
+/// naming item ids; the daemon re-scans and refuses ids it does not recognize.
+fn clean(
+    mut groups: Vec<String>,
+    roots: Vec<String>,
+    min_age_days: Option<u64>,
+    apply: bool,
+) -> ExitCode {
+    if groups.is_empty() {
+        groups = ["system", "browser", "developer"]
+            .map(String::from)
+            .to_vec();
+    }
+    let params = json!({ "groups": groups, "roots": roots, "min_age_days": min_age_days });
+    let items = match call("clean.scan", params.clone()) {
+        Ok(items) => items,
+        Err(error) => return finish(Err(error)),
+    };
+    let list = items.as_array().cloned().unwrap_or_default();
+    if !apply {
+        return finish(Ok(items));
+    }
+    let ids: Vec<Value> = list.iter().map(|i| i["id"].clone()).collect();
+    if ids.is_empty() {
+        eprintln!("nothing to clean");
+        return ExitCode::SUCCESS;
+    }
+    let mut run = params;
+    run["ids"] = Value::Array(ids);
+    run["dry_run"] = Value::Bool(false);
+    finish(call("clean.run", run))
 }
 
 fn finish(result: Result<Value, String>) -> ExitCode {
