@@ -2,6 +2,7 @@
 
 > What is not built yet. Everything built is listed in [Platform Support](./platform-support.md).
 
+0. **Menu bar manager follow-ups:** verify move/click/triggers on a Mac with free menu bar room, multi-display, profiles for layouts, item groups and spacer items, conditional show rules.
 1. **Run Windows and Linux for real.** The Windows backend, Linux backends, Windows/Linux wallpaper placement and the UI on those OSes are written and type-checked but never run. CI builds them; someone must run them on real machines and fix what breaks.
 2. **Windows/Linux event-driven retiling** (`WindowBackend::watch`): `SetWinEventHook`, X11 property events, Hyprland/Sway event sockets. They poll today.
 3. **Tree layouts** (i3/AeroSpace style nested splits, interactive resize, window borders, animations). Layouts today are flat lists.

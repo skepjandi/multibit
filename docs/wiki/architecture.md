@@ -33,6 +33,7 @@ crates/
   openwindow-downloads/ HTTP segmented downloader + librqbit torrents
   openwindow-wallpaper/ static wallpaper setters, library, rotation, live-process supervision
 ui/                     Qt/QML client (DaemonClient.cpp + qml/)
+menubar/                `openwindow-menubar`: macOS AppKit helper that owns menu bar status items, overlays and panels (Objective-C++, no Qt); the daemon proxies `menubar.*` to it
 live/                   `openwindow-live`: Qt renderer for live wallpapers (separate process)
 ```
 

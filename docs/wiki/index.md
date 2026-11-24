@@ -11,6 +11,7 @@
 | [Setup](./setup.md) | Prerequisites, build, run the daemon, CLI and UI |
 | [Architecture](./architecture.md) | Tech stack, crate layout, data flow, design decisions |
 | [Daemon Protocol](./daemon-protocol.md) | Socket location, wire format, every method with params and results |
+| [Menu Bar](./menu-bar.md) | macOS menu bar manager: sections, items, bar, search, appearance, spacing |
 | [Window Manager](./window-manager.md) | Layout engine, tiling state, engine and backend trait |
 | [Tiling & Hotkeys](./tiling-and-hotkeys.md) | Multi-display, `config.toml`, global hotkeys, events, tiling methods |
 | [Windows Backend](./windows-backend.md) | Win32 window management and hotkeys |
