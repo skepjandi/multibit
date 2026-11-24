@@ -1,0 +1,27 @@
+[package]
+name = "multibit-eq"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+multibit-config.workspace = true
+regex = "1"
+base64 = "0.22"
+rustfft = "6"
+# Impulse responses: the formats libsndfile reads in Equalizer APO (wav, flac, ogg, aiff, caf).
+symphonia = { version = "0.5", default-features = false, features = ["wav", "flac", "ogg", "vorbis", "aiff", "caf", "pcm"] }
+cpal = "0.18"
+ringbuf = "0.6"
+libloading = "0.8"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = ["Win32_System_Registry", "Win32_Foundation"] }
+
+[dev-dependencies]
+tempfile = "3"

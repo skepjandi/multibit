@@ -37,6 +37,7 @@ crates/
   multibit-mouse/     mouse customization: settings model, pure scroll and button engines, CGEventTap backend (macOS), JSON store
   multibit-wallpaper/ static wallpaper setters, library, rotation, live-process supervision
   multibit-awake/     keep-awake sessions and triggers: engine, condition probes, per-OS power assertions
+  multibit-eq/        system-wide equalizer: expression language, Equalizer APO config compiler, filters, FFT convolution, VST 2 host, device relay (cpal)
 ui/                     Qt/QML client (DaemonClient.cpp + qml/)
 menubar/                `multibit-menubar`: macOS AppKit helper that owns menu bar status items, overlays and panels (Objective-C++, no Qt); the daemon proxies `menubar.*` to it
 live/                   `multibit-live`: Qt renderer for live wallpapers (separate process)

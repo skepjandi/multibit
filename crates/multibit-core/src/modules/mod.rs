@@ -6,6 +6,7 @@ pub mod awake;
 pub mod cleaner;
 pub mod clipboard;
 pub mod downloads;
+pub mod eq;
 pub mod keyboard;
 pub mod menubar;
 pub mod mouse;
@@ -25,6 +26,7 @@ pub fn all() -> Vec<Box<dyn Module>> {
         Box::new(awake::Awake::new()),
         Box::new(clipboard::Clipboard::new()),
         Box::new(downloads::Downloads::new()),
+        Box::new(eq::Eq::new()),
         Box::new(keyboard::Keyboard::new()),
         Box::new(wallpaper::Wallpaper::new()),
         Box::new(system::System::new()),

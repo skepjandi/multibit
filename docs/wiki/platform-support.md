@@ -21,6 +21,7 @@
 | Clipboard history (text, [Clipboard](./clipboard.md)) | Verified live (`NSPasteboard` via `arboard`) | Compiles (`arboard`, Win32 clipboard) | Compiles (`arboard`: X11, Wayland data-control) |
 | Keep awake: sessions, triggers, drive alive ([Awake](./awake.md)) | Verified live (IOKit assertions seen in `pmset -g assertions`, triggers, probes); closed-display mode needs a root daemon, not run; screen saver launch not run | Compiles (`SetThreadExecutionState`); probes `netsh`/`rasdial` never run; USB, Bluetooth, audio probes unsupported | Compiles (`systemd-inhibit`, sysfs, `nmcli`, `pactl`, `bluetoothctl`); never run |
 | Mouse customization (smooth scroll, button remaps, gestures, per-app, pointer; [Mouse](./mouse.md)) | Implemented; see [Mouse](./mouse.md) for what was verified | Not implemented (reports unsupported) | Not implemented (reports unsupported) |
+| System-wide equalizer (Equalizer APO language, relay between devices; [Equalizer](./equalizer.md)) | DSP, compiler, service and the CoreAudio relay run (muted, with the real microphone and speakers); no loopback device or listening test | Compiles (WASAPI via `cpal`, registry functions); never run | Needs `libasound2-dev` to build; never run |
 | Static wallpaper | Not run live (command layer tested) | Compiles (`IDesktopWallpaper`) | Compiles (GNOME, KDE, Xfce, Cinnamon, MATE, sway, Hyprland, feh) |
 | Live wallpaper (`multibit-live`) | Verified live (desktop layer, restart on crash) | Not built (WorkerW code written) | Not built (X11 / layer-shell code written) |
 
