@@ -13,3 +13,4 @@
 8. **Clipboard extras:** paste into the focused app, a global popup hotkey, images/files/rich text, skipping concealed password-manager copies and per-app ignore lists (see [Clipboard](./clipboard.md#privacy)).
 9. **Packaging:** notarised DMG, Homebrew cask, winget, Flathub; Mac App Store feasibility study (see Platform Support).
 10. **Awake follow-ups:** a root helper for closed-display mode on macOS, Windows probes for USB, Bluetooth and audio, Wi-Fi name on macOS 14+ through a Location-authorized helper, screen saver on Windows, a scriptable AppleScript dictionary (needs a Cocoa app target), display control beyond logind inhibitors on Linux (see [Awake](./awake.md)).
+11. **Mouse extras:** Windows and Linux backends, a gesture editor for custom drag directions, per-display pointer speed, importing settings (see [Mouse](./mouse.md)).

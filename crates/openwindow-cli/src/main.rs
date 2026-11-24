@@ -8,6 +8,8 @@ use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
 use std::process::ExitCode;
 
+mod mouse;
+
 #[derive(Parser)]
 #[command(name = "openwindow", version, about = "Control the openwindow daemon")]
 struct Cli {
@@ -90,6 +92,11 @@ enum Command {
     Clipboard {
         #[command(subcommand)]
         action: Option<ClipboardAction>,
+    },
+    /// Mouse customization: smooth scrolling, button remaps, gestures, per-app profiles (macOS)
+    Mouse {
+        #[command(subcommand)]
+        action: Option<mouse::MouseAction>,
     },
     /// Keep the machine awake: sessions, settings and automatic triggers
     Awake {
@@ -1211,6 +1218,10 @@ fn main() -> ExitCode {
                 return ExitCode::FAILURE;
             }
         },
+        Command::Mouse { action } => {
+            let action = action.unwrap_or(mouse::MouseAction::Status);
+            return finish(mouse::run(action, &call));
+        }
         Command::Hotkeys { action: None }
         | Command::Hotkeys {
             action: Some(HotkeysAction::List),

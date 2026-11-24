@@ -45,7 +45,7 @@ One JSON object per line (`\n`-terminated). The server answers each request with
 
 All `tiling.*` commands except `status` and `enable` fail with `tiling is disabled; enable it first` while disabled.
 
-Module methods are documented on their own pages: `downloads.*` ([Downloads](./downloads.md)), `wallpaper.*` ([Wallpaper](./wallpaper.md)), `clipboard.*` ([Clipboard](./clipboard.md)), `keyboard.*` ([Keyboard](./keyboard.md)), `awake.*` ([Awake](./awake.md)).
+Module methods are documented on their own pages: `downloads.*` ([Downloads](./downloads.md)), `wallpaper.*` ([Wallpaper](./wallpaper.md)), `clipboard.*` ([Clipboard](./clipboard.md)), `keyboard.*` ([Keyboard](./keyboard.md)), `awake.*` ([Awake](./awake.md)), `mouse.*` ([Mouse](./mouse.md)).
 
 Unknown methods return `unknown method: <name>`.
 

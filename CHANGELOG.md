@@ -8,6 +8,12 @@ All notable fixes and feature changes to OpenWindow are documented here.
 
 ## 2026-11-24
 
+### feat(mouse): mouse customization (smooth scrolling, button remaps, gestures, per-app profiles) on macOS
+
+**What:** New crate `openwindow-mouse` and `mouse.*` methods: smooth scrolling (off/regular/high, speed, trackpad simulation with momentum, reverse direction, modifier scroll modes), remapping of any button by click, double or triple click, hold or drag with optional keyboard modifiers to system actions, shortcuts, other buttons or scroll modes, drag gestures (scroll and navigate, Spaces and Mission Control, Desktop and Launchpad), per-app profiles, pointer acceleration and speed, and capture of a button press. Settings persist owner-only to `<data dir>/mouse/settings.json`. Adds `openwindow mouse ...` and a Mouse page in the UI. The macOS backend is a `CGEventTap`; other OSes report unsupported. Clean-room: inspired by the public feature set of Mac Mouse Fix, no code read or copied (its license forbids derivatives without its payment system). See `docs/wiki/mouse.md`.
+
+**Verified / Not verified:** see the Verified / Not verified section of `docs/wiki/mouse.md`.
+
 ### feat(keyboard): Karabiner-Elements-style key remapping
 
 **What:** New crate `openwindow-keyboard` and `keyboard.*` methods: a Karabiner-compatible rule engine (simple modifications, Fn keys, complex modifications with `to_if_alone` / `to_if_held_down` / `to_delayed_action` / `to_if_other_key_pressed`, simultaneous keys, variables, sticky modifiers, mouse keys, motion-to-scroll, shell / notification / open-app actions, frontmost-app / keyboard-type / input-source / variable conditions), profiles, rule import (file or https), an event viewer and a dry-run `keyboard.simulate`. macOS backend: `CGEventTap` in `openwindow-platform`. Adds `openwindow keyboard ...` and a Keyboard page. Off by default; holding Left+Right Shift and Left+Right Control for 3 s switches it off. See `docs/wiki/keyboard.md`.

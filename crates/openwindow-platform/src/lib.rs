@@ -23,6 +23,9 @@ mod macos;
 mod macos_hotkeys;
 #[cfg(target_os = "macos")]
 mod macos_keyboard;
+/// ANSI virtual key code of a normalized [`Chord`] key name, for other macOS input modules.
+#[cfg(target_os = "macos")]
+pub use macos_hotkeys::key_code as macos_key_code;
 #[cfg(target_os = "windows")]
 mod windows;
 

@@ -20,7 +20,10 @@
 
 Pages: Dashboard (`stats.snapshot`, `stats.history`, `stats.sensors`, alerts), Processes (`processes.list|kill|set_priority`), Ports (`ports.list|find|kill|kill_port`), Windows & Tiling (`tiling.*`, `windows.list|focus`, direction pad for focus/swap/move/resize/display), Downloads (`downloads.*`), Clipboard (`clipboard.*`), Wallpapers (`wallpaper.*` incl. live, scenes, rotation), Cleaner (`clean.scan|run`, `disk.analyze`), Settings (`config.get|reload`, `hotkeys.list|status`), Menu Bar (`menubar.*`, page 8; see [menu-bar.md](menu-bar.md): overview and permissions, drag-and-drop layout editor, behavior, appearance with live preview, spacing, search and hotkey samples), Awake (`awake.*`, page 11; see [awake.md](awake.md): session card with quick durations, custom duration, until-time, while-app and while-download starts; settings card with every `awake.settings` key; trigger list with a condition-builder dialog fed by `awake.environment`). Polls `awake.status` every 1 s and `awake.triggers.list` every 2 s while visible; `awake.environment` loads once and refreshes only while the trigger dialog, a picker or drive keep-alive needs it.
 
-## DaemonClient
+### Mouse page
+
+`ui/qml/MousePage.qml` plus `ui/qml/mouse/`: master Enable switch (`mouse.enable`) and a status line (`mouse.status`; Accessibility hint when permission is missing), Scrolling (smoothness, speed, trackpad simulation, reverse, one modifier picker per scroll mode), Pointer (acceleration, debounced tracking speed), Buttons (remap list, `Press a mouse button` capture via `mouse.capture_button`, editor, `Restore defaults` via `mouse.reset` behind a confirmation) and App profiles (picker over `mouse.apps`, per-app disable, scroll overrides that inherit or set each field, extra remaps, global remaps switched off per app). Every edit is applied to the page at once and queued; the queue runs serially, each write reading the latest `mouse.get`, applying the change and sending the full object with `mouse.set`, so controls never race. The editor offers only valid trigger/action pairs (drag gestures only for click-and-drag, scroll modes only for hold) and takes system actions, gestures and button names from `mouse.catalog`. Shortcut syntax is validated by the daemon and a rejection shows as an error on the page.
+
 
 - Endpoint matches `crates/openwindow-core/src/ipc.rs` (`$XDG_RUNTIME_DIR` or `$TMPDIR` + `/openwindow/openwindow.sock`; pipe name `openwindow` on Windows).
 - Reconnects with back-off 1 s to 8 s. Requests are matched to callbacks by `id`, so out-of-order responses work.
@@ -58,7 +61,7 @@ The brief lives in `ui/DESIGN.md`; the short version:
   - `ui/qml/style/` is the QML module `OWStyle`: the `Theme` singleton (every color, font name, radius, duration) and a custom Qt Quick Controls style (`Button`, `TextField`, `ComboBox`, `CheckBox`, `Switch`, `SpinBox`, `ProgressBar` as a 40-tick meter, `ScrollBar`, `Dialog`, `Menu`, `ItemDelegate`, ...). `main.cpp` selects it with `QQuickStyle::setStyle("OWStyle")` and `Basic` as fallback.
   - Shared page components in `ui/qml/`: `Card`, `Readout`, `PageHeader`, `Badge`, `LineChart`, `DirectionPad`, `ErrorNote`.
 - **Rules for new UI:** take colors from `Theme` only, use the components above, make anything clickable a real control, keep `qsTr`, add `import OWStyle` to files that use `Theme`.
-- **Shortcuts:** Cmd/Ctrl+1..9 switch to pages 1-9, Cmd/Ctrl+0 to page 10 (Menu Bar), Cmd/Ctrl+Shift+1 to page 11 (Awake) (Qt's `Ctrl` is Cmd on macOS).
+- **Shortcuts:** Cmd/Ctrl+1..9 switch to pages 1-9, Cmd/Ctrl+0 to page 10 (Menu Bar), Cmd/Ctrl+Shift+1 to page 11 (Awake), Cmd/Ctrl+Shift+2 to page 12 (Mouse) (Qt's `Ctrl` is Cmd on macOS).
 
 Verified: both Qt tests pass, zero QML warnings offscreen against a live daemon, and every page was inspected in a real window on macOS. Not verified: Windows and Linux rendering, and the populated states of the wallpaper tiles and live downloads.
 

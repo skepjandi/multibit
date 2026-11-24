@@ -2051,6 +2051,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d49e936b501e5c5bf01fda3a9452ff86dc3ea98ad5f283e1455153142d97518c"
 dependencies = [
  "bitflags",
+ "libc",
  "objc2",
  "objc2-core-graphics",
  "objc2-foundation",
@@ -2162,6 +2163,8 @@ dependencies = [
  "clap",
  "interprocess",
  "openwindow-core",
+ "openwindow-mouse",
+ "serde",
  "serde_json",
 ]
 
@@ -2200,6 +2203,7 @@ dependencies = [
  "openwindow-downloads",
  "openwindow-keyboard",
  "openwindow-layout",
+ "openwindow-mouse",
  "openwindow-platform",
  "openwindow-ports",
  "openwindow-stats",
@@ -2260,6 +2264,25 @@ name = "openwindow-layout"
 version = "0.0.1"
 dependencies = [
  "serde",
+]
+
+[[package]]
+name = "openwindow-mouse"
+version = "0.0.1"
+dependencies = [
+ "accessibility-sys",
+ "core-foundation",
+ "core-graphics",
+ "libc",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-foundation",
+ "openwindow-config",
+ "openwindow-platform",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
