@@ -7,11 +7,11 @@ Inspired by the feature set of [Ice](https://github.com/jordanbaird/Ice) (GPL-3.
 ## Architecture
 
 ```
-openwindowd (Rust)  --proxy "menubar.*"-->  openwindow-menubar (Objective-C++, AppKit, `menubar/`)
+multibitd (Rust)  --proxy "menubar.*"-->  multibit-menubar (Objective-C++, AppKit, `menubar/`)
    CLI / QML UI / hotkeys call the daemon        owns NSStatusItems, event monitors, overlays, panels
 ```
 
-AppKit needs a main-thread run loop, which the daemon does not have, so the work lives in a small helper app process (`LSUIElement`, accessory activation policy) supervised by the daemon: found next to the daemon executable (then `PATH`), started on first `menubar.*` call or when `menubar.enabled` is true at daemon start, restarted on crash with backoff, stopped on daemon shutdown. Helper listens on `<runtime dir>/openwindow/menubar.sock` (same directory and 0700 rules as the daemon socket); one JSON object per line, same framing as the daemon protocol (`{"id","method","params"}` -> `{"id","result"|"error"}`). The daemon forwards `menubar.*` requests unchanged and returns the helper's answer; if the helper is missing or dead the error says so.
+AppKit needs a main-thread run loop, which the daemon does not have, so the work lives in a small helper app process (`LSUIElement`, accessory activation policy) supervised by the daemon: found next to the daemon executable (then `PATH`), started on first `menubar.*` call or when `menubar.enabled` is true at daemon start, restarted on crash with backoff, stopped on daemon shutdown. Helper listens on `<runtime dir>/multibit/menubar.sock` (same directory and 0700 rules as the daemon socket); one JSON object per line, same framing as the daemon protocol (`{"id","method","params"}` -> `{"id","result"|"error"}`). The daemon forwards `menubar.*` requests unchanged and returns the helper's answer; if the helper is missing or dead the error says so.
 
 ## How hiding works (public API only)
 
@@ -82,7 +82,7 @@ Every method above can be bound in `config.toml` (`[hotkeys]`), e.g. `"alt+shift
 
 Everything in the method table is implemented. Verified on macOS 26 / Apple silicon / notch display, with Accessibility and Screen Recording granted:
 
-- **Daemon proxy:** `openwindowd` starts the helper on the first `menubar.*` call (not on `menubar.status`), proxies requests, restarts it after `kill -9` (backoff 1, 2, 4, 8 s; gives up after 5 crashes in a row), stops only a helper it started, and replaces a helper leaked by a crashed daemon (pid file `<data dir>/menubar.pid`). Non-macOS builds return `menu bar management is only available on macOS`.
+- **Daemon proxy:** `multibitd` starts the helper on the first `menubar.*` call (not on `menubar.status`), proxies requests, restarts it after `kill -9` (backoff 1, 2, 4, 8 s; gives up after 5 crashes in a row), stops only a helper it started, and replaces a helper leaked by a crashed daemon (pid file `<data dir>/menubar.pid`). Non-macOS builds return `menu bar management is only available on macOS`.
 - **Sections:** show / hide / toggle for `hidden` and `always_hidden`; collapsed dividers measured as ~5000 pt wide, expanded ones small; chevron / dot / ellipsis / logo icons.
 - **Settings:** schema, defaults, validation (unknown keys are rejected by dotted path, values clamped), atomic persistence, a corrupt file is moved to `menubar.json.corrupt` and reported as `settings_error`.
 - **Items:** real third-party items enumerated with owners resolved through Accessibility (on macOS 26 every status window is owned by Control Centre), search, ScreenCaptureKit images (PNG 2x), AX-press click against a fixture item.
@@ -102,8 +102,8 @@ Everything in the method table is implemented. Verified on macOS 26 / Apple sili
 
 - **Full menu bar on a notch Mac:** macOS does not draw status items that would sit under the notch. Newly created items are placed at the *left* of the existing ones, so on a full bar our own control items and any dummy item land under the notch (`hidden_by_system: true`) and cannot be clicked or dragged. Free some room first (quit or Cmd-drag a few items out), or use an external display. The first run does not seed positions; the user Cmd-drags items left of the divider.
 - **Tint sits above other apps' items.** A public-API overlay can be placed above the system menu bar background (window level 25) but not between it and the third-party status items, so the tint is drawn *over* titles and icons. Use translucent tints; an opaque tint hides them. Level 24 is invisible on macOS 26 (it lands behind the opaque "Menubar" window). No private API is used.
-- **Permissions belong to the process that launches the helper** (usually your terminal or the OpenWindow app). Accessibility is required to resolve item owners and titles on macOS 26, to click and to move; Screen Recording is required for images.
-- **Spacing relaunches apps.** `menubar.spacing.apply/reset` write `NSStatusItemSpacing` / `NSStatusItemSelectionPadding` to the current-host global domain and quit and reopen every app that owns a status item (never `com.apple.*`, never apps without a bundle). The CLI only previews unless `--yes` is passed; the UI asks for confirmation. `OPENWINDOW_MENUBAR_DRY_RUN=1` is read **by the helper process**, so it must be set where the helper starts (the daemon's environment), not on the CLI.
+- **Permissions belong to the process that launches the helper** (usually your terminal or the MultiBit app). Accessibility is required to resolve item owners and titles on macOS 26, to click and to move; Screen Recording is required for images.
+- **Spacing relaunches apps.** `menubar.spacing.apply/reset` write `NSStatusItemSpacing` / `NSStatusItemSelectionPadding` to the current-host global domain and quit and reopen every app that owns a status item (never `com.apple.*`, never apps without a bundle). The CLI only previews unless `--yes` is passed; the UI asks for confirmation. `MULTIBIT_MENUBAR_DRY_RUN=1` is read **by the helper process**, so it must be set where the helper starts (the daemon's environment), not on the CLI.
 - **`hide_app_menus`** makes the helper a regular app while items are shown, so a Dock icon appears briefly.
 - Windows and Linux: not applicable; the module only returns the unsupported error.
 - Clean-room: the feature set follows the public README of Ice (GPL-3.0). None of its source was read or used.
@@ -112,12 +112,12 @@ Everything in the method table is implemented. Verified on macOS 26 / Apple sili
 
 | Variable | Effect |
 |---|---|
-| `OPENWINDOW_MENUBAR_SOCKET` | helper socket path (daemon and helper) |
-| `OPENWINDOW_MENUBAR_DATA_DIR` | where `menubar.json` and `menubar.pid` live |
-| `OPENWINDOW_MENUBAR_BIN` | helper executable (daemon) |
-| `OPENWINDOW_MENUBAR_DRY_RUN=1` | helper: spacing and login item report instead of acting |
-| `OPENWINDOW_MENUBAR_LOGIN_DIR` | helper: LaunchAgents directory override |
-| `OPENWINDOW_MENUBAR_DEBUG_APPEARANCE=1` | helper: log overlay windows |
+| `MULTIBIT_MENUBAR_SOCKET` | helper socket path (daemon and helper) |
+| `MULTIBIT_MENUBAR_DATA_DIR` | where `menubar.json` and `menubar.pid` live |
+| `MULTIBIT_MENUBAR_BIN` | helper executable (daemon) |
+| `MULTIBIT_MENUBAR_DRY_RUN=1` | helper: spacing and login item report instead of acting |
+| `MULTIBIT_MENUBAR_LOGIN_DIR` | helper: LaunchAgents directory override |
+| `MULTIBIT_MENUBAR_DEBUG_APPEARANCE=1` | helper: log overlay windows |
 
 ## Tests
 

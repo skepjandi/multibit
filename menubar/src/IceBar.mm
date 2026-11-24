@@ -410,7 +410,7 @@ static const CGFloat kBelowBar = 4, kRadius = 10;
     OWMenuBarItem *item = tile.item;
     [self hide];
     OWClickItem(item, right, ^(NSString *error) {
-        if (error) NSLog(@"openwindow-menubar: bar click on %@ failed: %@", item.itemId, error);
+        if (error) NSLog(@"multibit-menubar: bar click on %@ failed: %@", item.itemId, error);
     });
 }
 @end

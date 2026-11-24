@@ -1,0 +1,19 @@
+[package]
+name = "multibit-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+multibit-core.workspace = true
+multibit-mouse.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+clap.workspace = true
+interprocess.workspace = true
+
+[[bin]]
+name = "multibit"
+path = "src/main.rs"

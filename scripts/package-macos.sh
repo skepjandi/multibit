@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds dist/OpenWindow-<version>-macos-<arch>.dmg: OpenWindow.app with the UI, the daemon, the
+# Builds dist/MultiBit-<version>-macos-<arch>.dmg: MultiBit.app with the UI, the daemon, the
 # CLI, the live-wallpaper renderer and the menu bar helper inside (Contents/MacOS), Qt deployed by macdeployqt, ad-hoc
 # signed. Run from the repo root after building the Rust workspace and both Qt projects:
 #   cargo build --release --workspace
@@ -13,32 +13,32 @@ VERSION="${VERSION:-0.0.1}"
 ARCH="${ARCH:-$(uname -m)}"
 [ "$ARCH" = "arm64" ] || [ "$ARCH" = "x86_64" ] || { echo "unsupported arch $ARCH" >&2; exit 1; }
 RUST_BIN="${RUST_BIN:-${CARGO_TARGET_DIR:-target}/release}"
-UI_BIN="${UI_BIN:-build-ui/openwindow-ui}"
-LIVE_BIN="${LIVE_BIN:-live/build/openwindow-live}"
-MENUBAR_BIN="${MENUBAR_BIN:-menubar/build/openwindow-menubar}"
+UI_BIN="${UI_BIN:-build-ui/multibit-ui}"
+LIVE_BIN="${LIVE_BIN:-live/build/multibit-live}"
+MENUBAR_BIN="${MENUBAR_BIN:-menubar/build/multibit-menubar}"
 QT_BINS="${QT_BINS:-$(qmake6 -query QT_INSTALL_BINS)}"
 DIST=dist
-APP="$DIST/stage/OpenWindow.app"
-NAME="OpenWindow-$VERSION-macos-$ARCH"
+APP="$DIST/stage/MultiBit.app"
+NAME="MultiBit-$VERSION-macos-$ARCH"
 
-for f in "$RUST_BIN/openwindowd" "$RUST_BIN/openwindow" "$UI_BIN" "$LIVE_BIN" "$MENUBAR_BIN"; do
+for f in "$RUST_BIN/multibitd" "$RUST_BIN/multibit" "$UI_BIN" "$LIVE_BIN" "$MENUBAR_BIN"; do
   [ -x "$f" ] || { echo "missing build output: $f" >&2; exit 1; }
 done
 
 rm -rf "$DIST/stage" "$DIST/$NAME.dmg"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$UI_BIN" "$APP/Contents/MacOS/openwindow-ui"
-cp "$LIVE_BIN" "$APP/Contents/MacOS/openwindow-live"
+cp "$UI_BIN" "$APP/Contents/MacOS/multibit-ui"
+cp "$LIVE_BIN" "$APP/Contents/MacOS/multibit-live"
 # Links only system frameworks (AppKit, ScreenCaptureKit, ...): nothing to deploy. The daemon finds it
 # next to itself and supervises it; it is covered by the ad-hoc signature below.
-cp "$MENUBAR_BIN" "$APP/Contents/MacOS/openwindow-menubar"
-cp "$RUST_BIN/openwindowd" "$RUST_BIN/openwindow" "$APP/Contents/MacOS/"
-cp assets/logo/openwindow.icns "$APP/Contents/Resources/openwindow.icns"
+cp "$MENUBAR_BIN" "$APP/Contents/MacOS/multibit-menubar"
+cp "$RUST_BIN/multibitd" "$RUST_BIN/multibit" "$APP/Contents/MacOS/"
+cp assets/logo/multibit.icns "$APP/Contents/Resources/multibit.icns"
 sed "s/@VERSION@/$VERSION/g" packaging/macos/Info.plist.in > "$APP/Contents/Info.plist"
 
 # Deploy Qt for both Qt executables; -qmldir lets macdeployqt find the QML modules they import.
 "$QT_BINS/macdeployqt" "$APP" -qmldir=ui/qml -qmldir=live/qml \
-  -executable="$APP/Contents/MacOS/openwindow-live"
+  -executable="$APP/Contents/MacOS/multibit-live"
 
 # macdeployqt copies every plugin it finds for the imported modules, including ones whose Qt
 # framework it did not deploy (virtual keyboard, SVG, ...). Delete any bundled plugin or library
@@ -83,31 +83,31 @@ mkdir -p "$DIST/stage/dmg"
 cp -R "$APP" "$DIST/stage/dmg/"
 ln -s /Applications "$DIST/stage/dmg/Applications"
 cat > "$DIST/stage/dmg/README.txt" <<TXT
-OpenWindow $VERSION for macOS $MINOS or later ($ARCH)
+MultiBit $VERSION for macOS $MINOS or later ($ARCH)
 
-1. Drag OpenWindow.app to Applications.
+1. Drag MultiBit.app to Applications.
 2. First launch: this build is signed ad hoc, not with an Apple Developer ID, so macOS blocks it.
-   Right-click OpenWindow.app > Open > Open, or run:
-       xattr -dr com.apple.quarantine /Applications/OpenWindow.app
+   Right-click MultiBit.app > Open > Open, or run:
+       xattr -dr com.apple.quarantine /Applications/MultiBit.app
 3. Grant Accessibility (System Settings > Privacy & Security > Accessibility) for window tiling
-   and global hotkeys. The app starts its own daemon (openwindowd) when it opens.
+   and global hotkeys. The app starts its own daemon (multibitd) when it opens.
 4. Menu bar manager (hide/show menu bar items): the daemon starts the bundled helper
-   openwindow-menubar on demand. Window titles in its item list and item images need Screen
+   multibit-menubar on demand. Window titles in its item list and item images need Screen
    Recording (System Settings > Privacy & Security > Screen & System Audio Recording); moving
-   and clicking items needs Accessibility. Quitting OpenWindow (daemon) stops the helper, which
+   and clicking items needs Accessibility. Quitting MultiBit (daemon) stops the helper, which
    returns every hidden item to the menu bar.
 
 Command line tools live inside the app:
-   /Applications/OpenWindow.app/Contents/MacOS/openwindow ping
+   /Applications/MultiBit.app/Contents/MacOS/multibit ping
 
 If you run another tiling window manager (AeroSpace, Amethyst, yabai) quit it first.
 TXT
-hdiutil create -quiet -volname "OpenWindow $VERSION" -srcfolder "$DIST/stage/dmg" -ov -format UDZO "$DIST/$NAME.dmg"
+hdiutil create -quiet -volname "MultiBit $VERSION" -srcfolder "$DIST/stage/dmg" -ov -format UDZO "$DIST/$NAME.dmg"
 
 # Standalone CLI + daemon for people who do not want the app.
-CLI="openwindow-$VERSION-macos-$ARCH-cli"
+CLI="multibit-$VERSION-macos-$ARCH-cli"
 mkdir -p "$DIST/stage/$CLI"
-cp "$RUST_BIN/openwindowd" "$RUST_BIN/openwindow" "$MENUBAR_BIN" LICENSE "$DIST/stage/$CLI/"
+cp "$RUST_BIN/multibitd" "$RUST_BIN/multibit" "$MENUBAR_BIN" LICENSE "$DIST/stage/$CLI/"
 tar -C "$DIST/stage" -czf "$DIST/$CLI.tar.gz" "$CLI"
 
 ( cd "$DIST" && shasum -a 256 "$NAME.dmg" "$CLI.tar.gz" > "$NAME.sha256" )

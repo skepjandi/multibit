@@ -13,25 +13,25 @@
 ## Clone and build
 
 ```bash
-git clone https://github.com/skepjandi/openwindow.git
-cd openwindow
+git clone https://github.com/skepjandi/multibit.git
+cd multibit
 cargo build --workspace
 cmake -S ui -B build-ui -G Ninja -DCMAKE_PREFIX_PATH=/opt/homebrew   # use your Qt prefix
 cmake --build build-ui
 cmake -S live -B live/build -G Ninja -DCMAKE_PREFIX_PATH=/opt/homebrew   # live wallpaper renderer
 cmake --build live/build
-cp live/build/openwindow-live target/debug/    # the daemon looks next to its own executable first
+cp live/build/multibit-live target/debug/    # the daemon looks next to its own executable first
 ```
 
 ## Run
 
 ```bash
-./target/debug/openwindowd           # daemon; Ctrl-C or SIGTERM to stop
-./target/debug/openwindow ping       # CLI: {"version": "0.0.1"}
-./build-ui/openwindow-ui             # QML UI; reconnects every 3 s if the daemon is down
+./target/debug/multibitd           # daemon; Ctrl-C or SIGTERM to stop
+./target/debug/multibit ping       # CLI: {"version": "0.0.1"}
+./build-ui/multibit-ui             # QML UI; reconnects every 3 s if the daemon is down
 ```
 
-Only one daemon runs per user: a second `openwindowd` exits with "another openwindowd is already running". A socket file left behind by a crashed daemon is removed on the next start.
+Only one daemon runs per user: a second `multibitd` exits with "another multibitd is already running". A socket file left behind by a crashed daemon is removed on the next start.
 
 ## Environment variables
 

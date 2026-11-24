@@ -28,12 +28,12 @@ public:
         if (!QSystemTrayIcon::isSystemTrayAvailable())
             return;
         m_icon = new QSystemTrayIcon(bundledIcon(), this);
-        m_icon->setToolTip(QStringLiteral("OpenWindow"));
+        m_icon->setToolTip(QStringLiteral("MultiBit"));
         m_menu = new QMenu();
         m_toggle = m_menu->addAction(QString(), this, &Tray::toggleTilingRequested);
         m_awakeMenu = m_menu->addMenu(tr("Keep awake"));
         rebuildAwakeMenu();
-        m_menu->addAction(tr("Open OpenWindow"), this, &Tray::showRequested);
+        m_menu->addAction(tr("Open MultiBit"), this, &Tray::showRequested);
         m_menu->addSeparator();
         m_menu->addAction(tr("Quit"), this, &Tray::quitRequested);
         m_icon->setContextMenu(m_menu);
@@ -115,7 +115,7 @@ signals:
     void quitRequested();
 
 private:
-    static QIcon bundledIcon() { return QIcon(QStringLiteral(":/qt/qml/OpenWindow/qml/icons/tray.png")); }
+    static QIcon bundledIcon() { return QIcon(QStringLiteral(":/qt/qml/MultiBit/qml/icons/tray.png")); }
 
     QString durationLabel(int secs) const
     {
@@ -154,8 +154,8 @@ private:
         rebuildAwakeMenu();
         if (m_icon) {
             m_icon->setToolTip(m_awakeActive && !m_awakeText.isEmpty()
-                                   ? QStringLiteral("OpenWindow - ") + m_awakeText
-                                   : QStringLiteral("OpenWindow"));
+                                   ? QStringLiteral("MultiBit - ") + m_awakeText
+                                   : QStringLiteral("MultiBit"));
         }
         emit awakeChanged();
     }

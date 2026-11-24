@@ -22,6 +22,6 @@ Item {
         anchors.fill: parent
         property real time: root.time
         property size resolution: Qt.size(width, height)
-        fragmentShader: "qrc:/OpenWindowLive/shaders/" + root.source + ".frag.qsb"
+        fragmentShader: "qrc:/MultiBitLive/shaders/" + root.source + ".frag.qsb"
     }
 }

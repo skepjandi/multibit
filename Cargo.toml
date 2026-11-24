@@ -6,24 +6,24 @@ members = ["crates/*"]
 version = "0.0.1"
 edition = "2021"
 license = "MIT"
-repository = "https://github.com/skepjandi/openwindow"
+repository = "https://github.com/skepjandi/multibit"
 rust-version = "1.80"
 
 [workspace.dependencies]
-openwindow-core = { path = "crates/openwindow-core" }
-openwindow-stats = { path = "crates/openwindow-stats" }
-openwindow-ports = { path = "crates/openwindow-ports" }
-openwindow-platform = { path = "crates/openwindow-platform" }
-openwindow-config = { path = "crates/openwindow-config" }
-openwindow-downloads = { path = "crates/openwindow-downloads" }
-openwindow-clipboard = { path = "crates/openwindow-clipboard" }
-openwindow-wallpaper = { path = "crates/openwindow-wallpaper" }
-openwindow-cleaner = { path = "crates/openwindow-cleaner" }
-openwindow-mouse = { path = "crates/openwindow-mouse" }
-openwindow-layout = { path = "crates/openwindow-layout" }
-openwindow-keyboard = { path = "crates/openwindow-keyboard" }
-openwindow-tiling = { path = "crates/openwindow-tiling" }
-openwindow-awake = { path = "crates/openwindow-awake" }
+multibit-core = { path = "crates/multibit-core" }
+multibit-stats = { path = "crates/multibit-stats" }
+multibit-ports = { path = "crates/multibit-ports" }
+multibit-platform = { path = "crates/multibit-platform" }
+multibit-config = { path = "crates/multibit-config" }
+multibit-downloads = { path = "crates/multibit-downloads" }
+multibit-clipboard = { path = "crates/multibit-clipboard" }
+multibit-wallpaper = { path = "crates/multibit-wallpaper" }
+multibit-cleaner = { path = "crates/multibit-cleaner" }
+multibit-mouse = { path = "crates/multibit-mouse" }
+multibit-layout = { path = "crates/multibit-layout" }
+multibit-keyboard = { path = "crates/multibit-keyboard" }
+multibit-tiling = { path = "crates/multibit-tiling" }
+multibit-awake = { path = "crates/multibit-awake" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"

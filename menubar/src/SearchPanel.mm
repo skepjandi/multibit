@@ -360,7 +360,7 @@ static BOOL itemMatches(OWMenuBarItem *it, NSString *q) {
     OWMenuBarItem *item = _results[row];
     [self hide];
     OWClickItem(item, right, ^(NSString *error) {
-        if (error) NSLog(@"openwindow-menubar: search click on %@ failed: %@", item.itemId, error);
+        if (error) NSLog(@"multibit-menubar: search click on %@ failed: %@", item.itemId, error);
     });
 }
 @end

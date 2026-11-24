@@ -1,8 +1,8 @@
 # Architecture
 
-> OpenWindow tech stack, crate layout, data flow and the decisions behind them.
+> MultiBit tech stack, crate layout, data flow and the decisions behind them.
 
-## What is OpenWindow?
+## What is MultiBit?
 
 An open-source desktop toolkit for macOS, Windows and Linux: a tiling window manager, port manager, performance/stat watcher, disk cleaner, and (planned) download manager and static/live wallpaper manager. One Rust daemon owns all OS access; thin clients talk to it.
 
@@ -22,39 +22,39 @@ An open-source desktop toolkit for macOS, Windows and Linux: a tiling window man
 
 ```
 crates/
-  openwindow-core/      protocol types, Service (request dispatch), TilingEngine, ipc endpoint
-  openwindow-stats/     Collector -> Snapshot (CPU, memory, disks, networks, top processes)
-  openwindow-ports/     list listening sockets, terminate a pid
-  openwindow-layout/    pure tiling geometry (Rect, Layout, compute)
-  openwindow-tiling/    Tiler: workspaces, focus, float (pure state machine)
-  openwindow-platform/  WindowBackend trait + per-OS implementations
-  openwindow-daemon/    `openwindowd` binary: socket server around Service
-  openwindow-cli/       `openwindow` binary: one request per invocation
-  openwindow-downloads/ HTTP segmented downloader + librqbit torrents
-  openwindow-cleaner/   junk scan/clean rule tables, project-artifact purge, disk analysis
-  openwindow-clipboard/ clipboard history: watcher thread, history list, JSON store
-  openwindow-keyboard/  key remapping: Karabiner-compatible rule compiler, engine, keyboard.json
-  openwindow-mouse/     mouse customization: settings model, pure scroll and button engines, CGEventTap backend (macOS), JSON store
-  openwindow-wallpaper/ static wallpaper setters, library, rotation, live-process supervision
-  openwindow-awake/     keep-awake sessions and triggers: engine, condition probes, per-OS power assertions
+  multibit-core/      protocol types, Service (request dispatch), TilingEngine, ipc endpoint
+  multibit-stats/     Collector -> Snapshot (CPU, memory, disks, networks, top processes)
+  multibit-ports/     list listening sockets, terminate a pid
+  multibit-layout/    pure tiling geometry (Rect, Layout, compute)
+  multibit-tiling/    Tiler: workspaces, focus, float (pure state machine)
+  multibit-platform/  WindowBackend trait + per-OS implementations
+  multibit-daemon/    `multibitd` binary: socket server around Service
+  multibit-cli/       `multibit` binary: one request per invocation
+  multibit-downloads/ HTTP segmented downloader + librqbit torrents
+  multibit-cleaner/   junk scan/clean rule tables, project-artifact purge, disk analysis
+  multibit-clipboard/ clipboard history: watcher thread, history list, JSON store
+  multibit-keyboard/  key remapping: Karabiner-compatible rule compiler, engine, keyboard.json
+  multibit-mouse/     mouse customization: settings model, pure scroll and button engines, CGEventTap backend (macOS), JSON store
+  multibit-wallpaper/ static wallpaper setters, library, rotation, live-process supervision
+  multibit-awake/     keep-awake sessions and triggers: engine, condition probes, per-OS power assertions
 ui/                     Qt/QML client (DaemonClient.cpp + qml/)
-menubar/                `openwindow-menubar`: macOS AppKit helper that owns menu bar status items, overlays and panels (Objective-C++, no Qt); the daemon proxies `menubar.*` to it
-live/                   `openwindow-live`: Qt renderer for live wallpapers (separate process)
+menubar/                `multibit-menubar`: macOS AppKit helper that owns menu bar status items, overlays and panels (Objective-C++, no Qt); the daemon proxies `menubar.*` to it
+live/                   `multibit-live`: Qt renderer for live wallpapers (separate process)
 ```
 
 ## Data flow
 
 ```mermaid
 flowchart LR
-  CLI[openwindow CLI] -->|JSON line| Sock[(local socket)]
+  CLI[multibit CLI] -->|JSON line| Sock[(local socket)]
   UI[QML UI via DaemonClient] -->|JSON line| Sock
-  Sock --> Daemon[openwindowd]
+  Sock --> Daemon[multibitd]
   Daemon --> Service
-  Service --> Stats[openwindow-stats]
-  Service --> Ports[openwindow-ports]
+  Service --> Stats[multibit-stats]
+  Service --> Ports[multibit-ports]
   Service --> Engine[TilingEngine]
-  Engine --> Tiler[openwindow-tiling]
-  Tiler --> Layout[openwindow-layout]
+  Engine --> Tiler[multibit-tiling]
+  Tiler --> Layout[multibit-layout]
   Engine --> Platform[WindowBackend per OS]
   Service --> Platform
 ```

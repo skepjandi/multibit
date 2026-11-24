@@ -36,7 +36,7 @@ static char gPath[sizeof(((struct sockaddr_un *)0)->sun_path)];
 
 const char *OWServerSocketPath(void) {
     if (gPath[0]) return gPath;
-    const char *env = getenv("OPENWINDOW_MENUBAR_SOCKET");
+    const char *env = getenv("MULTIBIT_MENUBAR_SOCKET");
     if (env && *env) {
         snprintf(gPath, sizeof gPath, "%s", env);
         return gPath;
@@ -46,12 +46,12 @@ const char *OWServerSocketPath(void) {
     if (!dir) dir = "/tmp";
     size_t n = strlen(dir);
     while (n > 1 && dir[n - 1] == '/') n--;
-    snprintf(gPath, sizeof gPath, "%.*s/openwindow/menubar.sock", (int)n, dir);
+    snprintf(gPath, sizeof gPath, "%.*s/multibit/menubar.sock", (int)n, dir);
     return gPath;
 }
 
 static void Die(const char *what) {
-    fprintf(stderr, "openwindow-menubar: %s (%s): %s\n", what, OWServerSocketPath(), strerror(errno));
+    fprintf(stderr, "multibit-menubar: %s (%s): %s\n", what, OWServerSocketPath(), strerror(errno));
     exit(1);
 }
 
@@ -83,12 +83,12 @@ static void CleanupSocket(void) {
 
 void OWServerPrepare(void) {
     if (strlen(OWServerSocketPath()) >= sizeof(((struct sockaddr_un *)0)->sun_path) - 1) {
-        fprintf(stderr, "openwindow-menubar: socket path too long: %s\n", OWServerSocketPath());
+        fprintf(stderr, "multibit-menubar: socket path too long: %s\n", OWServerSocketPath());
         exit(1);
     }
     MakeParentDir();
     if (AnotherHelperAnswers()) {
-        fprintf(stderr, "openwindow-menubar: another helper is already running on %s\n", OWServerSocketPath());
+        fprintf(stderr, "multibit-menubar: another helper is already running on %s\n", OWServerSocketPath());
         exit(1);
     }
     unlink(OWServerSocketPath());

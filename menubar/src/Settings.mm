@@ -187,9 +187,9 @@ NSString *OWSettingString(NSString *path) {
 NSString *OWSettingsLoadError(void) { return gLoadError; }
 
 NSString *OWSettingsDataDir(void) {
-    const char *env = getenv("OPENWINDOW_MENUBAR_DATA_DIR");
+    const char *env = getenv("MULTIBIT_MENUBAR_DATA_DIR");
     if (env && *env) return [NSString stringWithUTF8String:env];
-    return [NSHomeDirectory() stringByAppendingPathComponent:@"Library/Application Support/openwindow"];
+    return [NSHomeDirectory() stringByAppendingPathComponent:@"Library/Application Support/multibit"];
 }
 
 static NSString *FilePath(void) { return [OWSettingsDataDir() stringByAppendingPathComponent:@"menubar.json"]; }
@@ -244,7 +244,7 @@ static void Load(void) {
     [NSFileManager.defaultManager removeItemAtPath:aside error:nil];
     [NSFileManager.defaultManager moveItemAtPath:path toPath:aside error:nil];
     gSettings = OWSettingsDefaults();
-    fprintf(stderr, "openwindow-menubar: %s\n", gLoadError.UTF8String);
+    fprintf(stderr, "multibit-menubar: %s\n", gLoadError.UTF8String);
 }
 
 void OWSettingsInstall(void) {

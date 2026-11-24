@@ -1,13 +1,13 @@
 # Daemon Protocol
 
-> Wire format and methods served by `openwindowd`. Source: `crates/openwindow-core/src/protocol.rs`, `service.rs`, `ipc.rs`.
+> Wire format and methods served by `multibitd`. Source: `crates/multibit-core/src/protocol.rs`, `service.rs`, `ipc.rs`.
 
 ## Endpoint
 
 | OS | Endpoint |
 |----|----------|
-| macOS / Linux | `$XDG_RUNTIME_DIR/openwindow/openwindow.sock`, else `$TMPDIR/openwindow/openwindow.sock`, else `/tmp/openwindow/openwindow.sock` |
-| Windows | namespaced pipe `openwindow` (`\\.\pipe\openwindow`) |
+| macOS / Linux | `$XDG_RUNTIME_DIR/multibit/multibit.sock`, else `$TMPDIR/multibit/multibit.sock`, else `/tmp/multibit/multibit.sock` |
+| Windows | namespaced pipe `multibit` (`\\.\pipe\multibit`) |
 
 The unix socket's directory is created with mode `0700` by `ipc::prepare`. The Windows pipe path is derived from the `interprocess` namespaced name and has not been tested on Windows yet.
 

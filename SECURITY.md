@@ -14,9 +14,9 @@ If you discover a security vulnerability, please report it responsibly.
 
 Instead, please:
 
-1. **Private Vulnerability Reporting**: Use GitHub's [private vulnerability reporting](https://github.com/skepjandi/openwindow/security/advisories/new) feature to report securely.
+1. **Private Vulnerability Reporting**: Use GitHub's [private vulnerability reporting](https://github.com/skepjandi/multibit/security/advisories/new) feature to report securely.
 
-2. **Email**: Alternatively, contact the maintainers directly via the [GitHub security advisories](https://github.com/skepjandi/openwindow/security/advisories) page.
+2. **Email**: Alternatively, contact the maintainers directly via the [GitHub security advisories](https://github.com/skepjandi/multibit/security/advisories) page.
 
 Please include as much detail as possible:
 
@@ -35,9 +35,9 @@ Please include as much detail as possible:
 
 This policy applies to:
 
-- The OpenWindow mobile application
+- The MultiBit mobile application
 - Associated backend services (if any)
 - Authentication and data handling
 - Third-party integrations
 
-Thank you for helping keep OpenWindow secure!
+Thank you for helping keep MultiBit secure!

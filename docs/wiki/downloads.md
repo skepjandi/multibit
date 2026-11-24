@@ -1,8 +1,8 @@
 # Downloads
 
-`openwindow-downloads` is the download manager behind the `downloads.*` protocol methods. It runs
+`multibit-downloads` is the download manager behind the `downloads.*` protocol methods. It runs
 segmented, resumable HTTP(S) downloads and BitTorrent (magnet links, `.torrent` files and URLs)
-behind one queue. The glue is `crates/openwindow-core/src/modules/downloads.rs` (a `Module`); the
+behind one queue. The glue is `crates/multibit-core/src/modules/downloads.rs` (a `Module`); the
 JSON dispatch lives in the crate itself (`DownloadsService`), which owns a private two-thread tokio
 runtime so the daemon's synchronous request handler needs no async plumbing. `Module::shutdown`
 stops every transfer, saves resume state and stops the runtime.
@@ -86,7 +86,7 @@ skipped with a log line. Command lines and header values are never logged.
 
 ## Verification status
 
-Verified on macOS (`cargo test -p openwindow-downloads`, `cargo test -p openwindow-core`, clippy
+Verified on macOS (`cargo test -p multibit-downloads`, `cargo test -p multibit-core`, clippy
 `-D warnings`): byte-identical multi-connection download against a local Range server; no-Range
 fallback; pause/resume transfers only in-flight bytes twice; queue / `max_active`; speed limit
 (loose bounds); restart persistence (paused and mid-transfer); cancel/remove (running, finished,

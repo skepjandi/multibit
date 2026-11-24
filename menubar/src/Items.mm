@@ -198,7 +198,7 @@ static OWMenuBarItem *BuildItem(NSDictionary *w, CGRect frame, NSArray<NSValue *
     it.display = di >= 0 && (NSUInteger)di < ids.count ? ids[di].unsignedIntValue : CGMainDisplayID();
     it.hiddenOffscreen = !OWFrameOnScreen(frame, rects);
     it.hiddenBySystem = !it.hiddenOffscreen && OWHiddenByNotch(frame, CGDisplayBounds(it.display), NotchRightEdge(it.display));
-    it.own = pid == getpid() || [cgName hasPrefix:@"openwindow.menubar."] || MatchesDivider(frame, hiddenDiv) || MatchesDivider(frame, ahDiv);
+    it.own = pid == getpid() || [cgName hasPrefix:@"multibit.menubar."] || MatchesDivider(frame, hiddenDiv) || MatchesDivider(frame, ahDiv);
     it.movable = !it.own && OWItemIsMovable(it.bundleID, ax.title.length ? ax.title : cgName);
     it.section = OWClassifyFrame(frame, hiddenDiv, ahDiv);
     return it;

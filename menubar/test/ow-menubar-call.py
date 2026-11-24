@@ -2,17 +2,17 @@
 """Send one request to the menu bar helper and print the reply line.
 
 usage: ow-menubar-call.py [--socket PATH] METHOD [JSON_PARAMS]
-Socket default: $OPENWINDOW_MENUBAR_SOCKET, else <XDG_RUNTIME_DIR|TMPDIR|/tmp>/openwindow/menubar.sock
+Socket default: $MULTIBIT_MENUBAR_SOCKET, else <XDG_RUNTIME_DIR|TMPDIR|/tmp>/multibit/menubar.sock
 """
 import json, os, socket, sys
 
 
 def default_socket():
-    env = os.environ.get("OPENWINDOW_MENUBAR_SOCKET")
+    env = os.environ.get("MULTIBIT_MENUBAR_SOCKET")
     if env:
         return env
     base = os.environ.get("XDG_RUNTIME_DIR") or os.environ.get("TMPDIR") or "/tmp"
-    return base.rstrip("/") + "/openwindow/menubar.sock"
+    return base.rstrip("/") + "/multibit/menubar.sock"
 
 
 def main(argv):

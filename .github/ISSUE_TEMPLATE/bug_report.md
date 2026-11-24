@@ -26,7 +26,7 @@ If applicable, add screenshots to help explain your problem.
 **Environment:**
 
 - OS and version: [e.g., macOS 15.2, Windows 11 23H2, Ubuntu 24.04 (X11/Wayland, compositor)]
-- OpenWindow version: [e.g., 0.1.0] (`openwindow ping`)
+- MultiBit version: [e.g., 0.1.0] (`multibit ping`)
 - Install method: [e.g., Homebrew, winget, Flathub, built from source]
 
 **Additional context**

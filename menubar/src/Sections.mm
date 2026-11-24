@@ -7,9 +7,9 @@
 NSNotificationName const OWSectionsChangedNotification = @"OWSectionsChanged";
 
 static const CGFloat kCollapsedLength = 10000;
-static NSString *const kToggleName = @"openwindow.menubar.toggle";
-static NSString *const kHiddenName = @"openwindow.menubar.hidden";
-static NSString *const kAlwaysName = @"openwindow.menubar.always";
+static NSString *const kToggleName = @"multibit.menubar.toggle";
+static NSString *const kHiddenName = @"multibit.menubar.hidden";
+static NSString *const kAlwaysName = @"multibit.menubar.always";
 
 static NSStatusItem *gToggle, *gHidden, *gAlways;
 static BOOL gHiddenExpanded, gAlwaysExpanded;
@@ -182,7 +182,7 @@ static void ToggleSection(OWSection s, NSString *reason) {
         a.target = self;
     }
     [m addItem:NSMenuItem.separatorItem];
-    [m addItemWithTitle:@"Settings: OpenWindow app > Menu Bar (or `openwindow menubar`)" action:nil keyEquivalent:@""].enabled = NO;
+    [m addItemWithTitle:@"Settings: MultiBit app > Menu Bar (or `multibit menubar`)" action:nil keyEquivalent:@""].enabled = NO;
     [m addItem:NSMenuItem.separatorItem];
     NSMenuItem *q = [m addItemWithTitle:@"Quit Menu Bar Helper" action:@selector(menuQuit:) keyEquivalent:@""];
     q.target = self;

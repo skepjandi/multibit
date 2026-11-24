@@ -274,14 +274,14 @@ ScrollView {
                 title: daemon.connected ? qsTr("Connecting") : qsTr("Daemon offline")
                 message: !daemon.connected ? qsTr("The daemon is not running, so there is no menu bar state to show.")
                     : menuPage.starting ? qsTr("Starting the menu bar helper\u2026") : qsTr("Waiting for the menu bar helper to answer\u2026")
-                hint: daemon.connected ? "" : qsTr("Start openwindowd; this page connects by itself.")
+                hint: daemon.connected ? "" : qsTr("Start multibitd; this page connects by itself.")
             }
             MbNotice {
                 visible: (menuPage.helperProblem || menuPage.helperStopped) && !menuPage.starting
                 tone: Theme.bad
                 title: qsTr("Menu bar helper unavailable")
                 message: menuPage.helperMessage
-                hint: qsTr("The daemon starts openwindow-menubar on first use. Make sure it sits next to openwindowd (or on PATH), then retry.")
+                hint: qsTr("The daemon starts multibit-menubar on first use. Make sure it sits next to multibitd (or on PATH), then retry.")
                 actionText: qsTr("Retry")
                 onAction: menuPage.retry()
             }

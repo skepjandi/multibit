@@ -1,7 +1,7 @@
 .pragma library
 
 // Pure helpers for the Mouse page: settings copies, remap keys and the trigger/action rules
-// that mirror Settings::validate in crates/openwindow-mouse/src/model.rs. No QML types, so
+// that mirror Settings::validate in crates/multibit-mouse/src/model.rs. No QML types, so
 // the rules are unit tested in tests/tst_mouse.qml.
 
 const MODIFIERS = ["shift", "control", "alt", "command"]

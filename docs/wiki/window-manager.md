@@ -1,6 +1,6 @@
 # Window Manager
 
-> Layout engine, tiling state, and the OS backends. Sources: `crates/openwindow-layout`, `openwindow-tiling`, `openwindow-core/src/engine.rs`, `openwindow-platform`.
+> Layout engine, tiling state, and the OS backends. Sources: `crates/multibit-layout`, `multibit-tiling`, `multibit-core/src/engine.rs`, `multibit-platform`.
 
 ## Layers
 
@@ -13,8 +13,8 @@ flowchart TB
   Engine -->|WindowBackend trait| Backend[macOS AX / Windows / Linux]
 ```
 
-- **`openwindow-layout`** — pure geometry: `compute(layout, area, count, params) -> Vec<Rect>`. Layouts: `dwindle` (BSP that splits the longer side, like Hyprland), `tall` (main pane left), `wide` (main pane top), `fullscreen`. Params: `gap`, `outer_gap` (default 8), `main_ratio` (default 0.5, clamped to 0.1–0.9). Tested for no overlap, no overflow, zero/one window, oversized gaps.
-- **`openwindow-tiling`** — `Tiler`: 10 workspaces (each with its own layout), the active workspace, per-workspace focus, floating set. `sync(present_ids)` drops vanished windows and adds new ones to the *active* workspace. Directional focus/swap use window-center geometry from the computed placements. No OS access, fully unit-tested.
+- **`multibit-layout`** — pure geometry: `compute(layout, area, count, params) -> Vec<Rect>`. Layouts: `dwindle` (BSP that splits the longer side, like Hyprland), `tall` (main pane left), `wide` (main pane top), `fullscreen`. Params: `gap`, `outer_gap` (default 8), `main_ratio` (default 0.5, clamped to 0.1–0.9). Tested for no overlap, no overflow, zero/one window, oversized gaps.
+- **`multibit-tiling`** — `Tiler`: 10 workspaces (each with its own layout), the active workspace, per-workspace focus, floating set. `sync(present_ids)` drops vanished windows and adds new ones to the *active* workspace. Directional focus/swap use window-center geometry from the computed placements. No OS access, fully unit-tested.
 - **`TilingEngine`** — reads the desktop through `WindowBackend`, feeds `Tiler`, and applies the result:
   - Moves a window only if it is more than 2 points from its target.
   - **Workspace switch = parking.** Windows of inactive workspaces are moved to the bottom-right corner of the display (`right-1, bottom-1`), keeping their size, as AeroSpace does; no native Spaces, no SIP changes. Switching back re-tiles them.
@@ -24,7 +24,7 @@ flowchart TB
 
 ## macOS backend
 
-`crates/openwindow-platform/src/macos.rs`:
+`crates/multibit-platform/src/macos.rs`:
 
 | Operation | API |
 |-----------|-----|
@@ -35,7 +35,7 @@ flowchart TB
 | `focused_window` | system-wide `AXFocusedApplication` → `AXFocusedWindow` |
 | `display_area` | `CGDisplay::main().bounds()` minus the menu bar height (found from the layer-24 window; 24 pt fallback). The Dock is not subtracted. |
 
-All Accessibility calls require the process running `openwindowd` to be trusted (System Settings → Privacy & Security → Accessibility); otherwise `PlatformError::PermissionDenied("Accessibility")`. Messaging timeout per app is 0.5 s so one hung app cannot stall a tick.
+All Accessibility calls require the process running `multibitd` to be trusted (System Settings → Privacy & Security → Accessibility); otherwise `PlatformError::PermissionDenied("Accessibility")`. Messaging timeout per app is 0.5 s so one hung app cannot stall a tick.
 
 **Private API:** `_AXUIElementGetWindow` maps an `AXUIElement` to its `CGWindowID`. It is the only private symbol used (AeroSpace does the same). It makes a Mac App Store build of the window manager unlikely; see [Platform Support](./platform-support.md).
 

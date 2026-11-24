@@ -29,7 +29,7 @@ FocusScope {
     Accessible.name: caps.primary + (caps.secondary !== "" ? ", " + caps.secondary : "")
     Accessible.description: movable
         ? qsTr("Alt+arrow keys move this item; Enter opens the menu.")
-        : (item.own === true ? qsTr("OpenWindow control item; cannot be moved.") : qsTr("This item cannot be moved."))
+        : (item.own === true ? qsTr("MultiBit control item; cannot be moved.") : qsTr("This item cannot be moved."))
 
     onImageKeyChanged: editor.page.ensureImage(item)
     Component.onCompleted: if (!ghost) editor.page.ensureImage(item)

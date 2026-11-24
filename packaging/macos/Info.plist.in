@@ -2,11 +2,11 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>OpenWindow</string>
-  <key>CFBundleDisplayName</key><string>OpenWindow</string>
-  <key>CFBundleIdentifier</key><string>io.github.skepjandi.openwindow</string>
-  <key>CFBundleExecutable</key><string>openwindow-ui</string>
-  <key>CFBundleIconFile</key><string>openwindow</string>
+  <key>CFBundleName</key><string>MultiBit</string>
+  <key>CFBundleDisplayName</key><string>MultiBit</string>
+  <key>CFBundleIdentifier</key><string>io.github.skepjandi.multibit</string>
+  <key>CFBundleExecutable</key><string>multibit-ui</string>
+  <key>CFBundleIconFile</key><string>multibit</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>@VERSION@</string>
   <key>CFBundleVersion</key><string>@VERSION@</string>

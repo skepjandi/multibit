@@ -10,7 +10,7 @@ ApplicationWindow {
     minimumWidth: 900
     minimumHeight: 560
     visible: true
-    title: qsTr("OpenWindow")
+    title: qsTr("MultiBit")
     color: Theme.bg0
 
     // Controls inherit this palette, so anything the custom style does not draw itself
@@ -104,7 +104,7 @@ ApplicationWindow {
                     ColumnLayout {
                         spacing: 1
                         Text {
-                            text: "OPENWINDOW"
+                            text: "MULTIBIT"
                             font.family: Theme.mono
                             font.pixelSize: 14
                             font.weight: Font.DemiBold
@@ -248,7 +248,7 @@ ApplicationWindow {
                     font.family: Theme.mono
                     font.pixelSize: 12
                     color: Theme.bad
-                    text: qsTr("Cannot reach the daemon at %1. Start openwindowd; retrying automatically.").arg(daemon.endpoint)
+                    text: qsTr("Cannot reach the daemon at %1. Start multibitd; retrying automatically.").arg(daemon.endpoint)
                         + (daemon.lastError !== "" ? " (" + daemon.lastError + ")" : "")
                 }
             }
