@@ -1,6 +1,7 @@
 mod common;
 
 use common::*;
+use librqbit::spawn_utils::BlockingSpawner;
 use librqbit::{create_torrent, CreateTorrentOptions};
 use multibit_downloads::{AddRequest, Error, Kind, State};
 use std::time::Duration;
@@ -15,6 +16,7 @@ async fn make_torrent(dir: &std::path::Path) -> (std::path::PathBuf, Vec<u8>) {
             piece_length: Some(32 * 1024),
             ..Default::default()
         },
+        &BlockingSpawner::new(1),
     )
     .await
     .unwrap();
