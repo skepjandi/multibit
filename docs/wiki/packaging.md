@@ -13,6 +13,10 @@ Versions: the Rust workspace (`Cargo.toml`), `ui/CMakeLists.txt` and `live/CMake
 | `openwindow-0.0.1-windows-x86_64.zip` | `openwindowd.exe`, `openwindow.exe` (no GUI) | `package-windows.sh`: MinGW cross-compile from macOS | Run under Wine 11: IPC over the named pipe, stats, processes, downloads, wallpaper methods, hotkey registration, window enumeration and tiling of two Wine windows. **Not run on real Windows.** |
 | `openwindow-0.0.1-linux-x86_64-cli.tar.gz` | `openwindowd`, `openwindow` (no GUI, no live renderer) | `package-linux.sh`: cross-compiled to x86_64 from a native arm64 Ubuntu 22.04 container (glibc 2.35 baseline) | The same sources built natively for aarch64 in that container were **executed**: ping, stats, processes, ports, downloads, wallpaper scenes, tiling and hotkeys status. The x86_64 binaries were checked only with `file`/`readelf` (needs glibc <= 2.35) and **never executed**. No X11/Wayland desktop was available. |
 
+## Menu bar helper
+
+`scripts/package-macos.sh` also copies `openwindow-menubar` (built from `menubar/`, `MENUBAR_BIN` overrides the path) into `OpenWindow.app/Contents/MacOS` and into the CLI tarball. This was added after v0.0.1 and **the packaged build has not been run yet**; the v0.0.1 release artifacts do not contain it.
+
 ## Limits of these builds
 
 - **Unsigned.** macOS is signed ad hoc (required for arm64 to run) but not notarised: first launch needs right-click > Open or `xattr -dr com.apple.quarantine`. Windows SmartScreen warns. A Developer ID certificate and notarisation are not set up.

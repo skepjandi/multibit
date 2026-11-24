@@ -11,13 +11,13 @@
 | `ui/src/DaemonClient.{h,cpp}` | Generic `QLocalSocket` client: `call(method, params, callback)` |
 | `ui/src/Desktop.h` | `openFolder(path)` via `QDesktopServices` |
 | `ui/src/Tray.h` | `QSystemTrayIcon` + menu (toggle tiling, open, quit), PNG icon from the qrc; absent when the platform has no tray |
-| `ui/qml/Main.qml` | Window, sidebar, Ctrl+1..7 shortcuts, connection state, error toast |
+| `ui/qml/Main.qml` | Window, sidebar, Ctrl+1..8 shortcuts, connection state, error toast |
 | `ui/qml/Api.qml` (singleton) | `Api.call(method, params, done)` for user actions; failures emit `failed` (toast) |
 | `ui/qml/DaemonPoll.qml` | Polls one method on an interval while `active`; exposes `result`, `error`, `refresh()` |
 | `ui/qml/Theme.qml` (singleton), `Card`, `ErrorNote`, `LineChart`, `DirectionPad`, `TrayIcon` | Shared components; `TrayIcon` wires `tray` signals to the daemon |
 | `ui/qml/Format.js` | Byte / percent / duration formatting (tested by `tst_format`) |
 
-Pages: Dashboard (`stats.snapshot`, `stats.history`, `stats.sensors`, alerts), Processes (`processes.list|kill|set_priority`), Ports (`ports.list|find|kill|kill_port`), Windows & Tiling (`tiling.*`, `windows.list|focus`, direction pad for focus/swap/move/resize/display), Downloads (`downloads.*`), Wallpapers (`wallpaper.*` incl. live, scenes, rotation), Settings (`config.get|reload`, `hotkeys.list|status`).
+Pages: Dashboard (`stats.snapshot`, `stats.history`, `stats.sensors`, alerts), Processes (`processes.list|kill|set_priority`), Ports (`ports.list|find|kill|kill_port`), Windows & Tiling (`tiling.*`, `windows.list|focus`, direction pad for focus/swap/move/resize/display), Downloads (`downloads.*`), Wallpapers (`wallpaper.*` incl. live, scenes, rotation), Settings (`config.get|reload`, `hotkeys.list|status`), Menu Bar (`menubar.*`, page 8; see [menu-bar.md](menu-bar.md): overview and permissions, drag-and-drop layout editor, behavior, appearance with live preview, spacing, search and hotkey samples).
 
 ## DaemonClient
 
@@ -57,7 +57,7 @@ The brief lives in `ui/DESIGN.md`; the short version:
   - `ui/qml/style/` is the QML module `OWStyle`: the `Theme` singleton (every color, font name, radius, duration) and a custom Qt Quick Controls style (`Button`, `TextField`, `ComboBox`, `CheckBox`, `Switch`, `SpinBox`, `ProgressBar` as a 40-tick meter, `ScrollBar`, `Dialog`, `Menu`, `ItemDelegate`, ...). `main.cpp` selects it with `QQuickStyle::setStyle("OWStyle")` and `Basic` as fallback.
   - Shared page components in `ui/qml/`: `Card`, `Readout`, `PageHeader`, `Badge`, `LineChart`, `DirectionPad`, `ErrorNote`.
 - **Rules for new UI:** take colors from `Theme` only, use the components above, make anything clickable a real control, keep `qsTr`, add `import OWStyle` to files that use `Theme`.
-- **Shortcuts:** Cmd/Ctrl+1..7 switch pages (Qt's `Ctrl` is Cmd on macOS).
+- **Shortcuts:** Cmd/Ctrl+1..8 switch pages (Qt's `Ctrl` is Cmd on macOS).
 
 Verified: both Qt tests pass, zero QML warnings offscreen against a live daemon, and every page was inspected in a real window on macOS. Not verified: Windows and Linux rendering, and the populated states of the wallpaper tiles and live downloads.
 

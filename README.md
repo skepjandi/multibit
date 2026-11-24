@@ -40,6 +40,7 @@ All builds are unsigned (the macOS app is signed ad hoc). SHA-256 checksums are 
 | Tiling window manager (10 workspaces, layouts, float rules, multi-display, global hotkeys) | working, verified live | written, never run | written (X11, Hyprland, Sway), never run |
 | Port and process manager, stats history, sensors, alerts | working, verified live | written, never run | written, never run |
 | Download manager (HTTP segmented + torrents) | working | written, never run | written, never run |
+| Menu bar manager (hide/show items, hidden sections, bar for notch Macs, search, tint and shape, spacing) | working; move and hover triggers not verified | n/a | n/a |
 | Static and live wallpapers | working (live verified) | written, never run | written, never run |
 | Qt/QML app | working | never built | never built |
 

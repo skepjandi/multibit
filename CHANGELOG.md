@@ -6,6 +6,16 @@ All notable fixes and feature changes to OpenWindow are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/openwindow/wiki) is the public-facing main wiki — architecture, protocol, module and platform docs. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR fixes belong here, not as new wiki pages.
 
+## 2026-11-24
+
+### feat(menubar): macOS menu bar manager
+
+**What:** New helper `openwindow-menubar` (`menubar/`, Objective-C++ / AppKit, public APIs only) plus a daemon proxy (`menubar.*` methods, supervised helper with restart and stale-pid cleanup), CLI `openwindow menubar ...`, hotkey support, a QML page (layout editor with item images and drag-and-drop, behavior, appearance with live preview, spacing, search) and packaging into the app bundle. Features follow the public feature list of Ice (hidden and always-hidden sections, show on hover/click/scroll, auto-rehide, hide app menus, separate bar for notch Macs, item search, spacing, tint/shadow/border/shapes, login item). Clean-room: no Ice source was read or used.
+
+**Safety:** `openwindow menubar spacing apply|reset` restarts apps that own menu bar items, so the CLI only previews unless `--yes`; `menubar.spacing.*` accept `dry_run`.
+
+**Verified:** helper, sections, settings, item enumeration and images, tint overlay, bar and search panels, daemon proxy and supervision end to end on macOS 26; 331 Rust tests and native unit/smoke tests pass. **Not verified:** Cmd-drag move and synthesized clicks (the menu bar on the test Mac was full, so macOS hid test items under the notch), hover/click/scroll triggers, multiple displays, real spacing apply and login item. See `docs/wiki/menu-bar.md`.
+
 ## 2026-11-23
 
 ### feat(brand): logo, app icons and v0.0.1 release packaging
