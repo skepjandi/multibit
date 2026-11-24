@@ -9,11 +9,12 @@ use crate::{
     WindowInfo,
 };
 use accessibility_sys::{
-    kAXErrorSuccess, kAXValueTypeCGPoint, kAXValueTypeCGSize, AXError, AXIsProcessTrusted,
-    AXObserverAddNotification, AXObserverCreate, AXObserverGetRunLoopSource, AXObserverRef,
-    AXUIElementCopyAttributeValue, AXUIElementCreateApplication, AXUIElementCreateSystemWide,
-    AXUIElementPerformAction, AXUIElementRef, AXUIElementSetAttributeValue,
-    AXUIElementSetMessagingTimeout, AXValueCreate, AXValueGetValue, AXValueRef,
+    kAXErrorAPIDisabled, kAXErrorSuccess, kAXValueTypeCGPoint, kAXValueTypeCGSize, AXError,
+    AXIsProcessTrusted, AXObserverAddNotification, AXObserverCreate, AXObserverGetRunLoopSource,
+    AXObserverRef, AXUIElementCopyAttributeValue, AXUIElementCreateApplication,
+    AXUIElementCreateSystemWide, AXUIElementPerformAction, AXUIElementRef,
+    AXUIElementSetAttributeValue, AXUIElementSetMessagingTimeout, AXValueCreate, AXValueGetValue,
+    AXValueRef,
 };
 use core_foundation::array::{CFArray, CFArrayRef};
 use core_foundation::base::{CFType, CFTypeRef, TCFType};
@@ -250,8 +251,33 @@ struct AxWindow {
     info: WindowInfo,
 }
 
-fn require_trust() -> Result<(), PlatformError> {
+/// Whether this process may use the Accessibility API *right now*.
+///
+/// `AXIsProcessTrusted` is cached per process and only refreshed through a notification that needs
+/// the main run loop, which the daemon does not run, so a permission granted after the daemon
+/// started would read as "not trusted" forever. A real AX call asks the system every time: it
+/// fails with `kAXErrorAPIDisabled` only while the process is untrusted.
+pub(crate) fn ax_trusted() -> bool {
     if unsafe { AXIsProcessTrusted() } {
+        return true;
+    }
+    let system = Element::system_wide();
+    let mut value: CFTypeRef = ptr::null();
+    let status = unsafe {
+        AXUIElementCopyAttributeValue(
+            system.raw(),
+            CFString::new("AXFocusedApplication").as_concrete_TypeRef(),
+            &mut value,
+        )
+    };
+    if !value.is_null() {
+        drop(unsafe { CFType::wrap_under_create_rule(value) });
+    }
+    status != kAXErrorAPIDisabled
+}
+
+fn require_trust() -> Result<(), PlatformError> {
+    if ax_trusted() {
         Ok(())
     } else {
         Err(PlatformError::PermissionDenied("Accessibility"))

@@ -25,7 +25,7 @@ macOS ties Accessibility and Screen Recording grants to a binary's code-signing 
 SIGN_IDENTITY="Apple Development: Your Name (TEAMID)" scripts/package-macos.sh
 ```
 
-The script gives each executable a fixed identifier (`io.github.skepjandi.openwindow[.daemon|.menubar|.cli|.live]`). The designated requirement becomes `identifier ... and anchor apple generic and certificate leaf[subject.CN] = "..."`, independent of the build. The daemon and the menu bar helper are started by the app, so macOS attributes their permission prompts to **OpenWindow**: one grant to OpenWindow in System Settings covers them. The daemon now asks for Accessibility once at startup so the prompt appears instead of failing silently.
+The script gives each executable a fixed identifier (`io.github.skepjandi.openwindow[.daemon|.menubar|.cli|.live]`). The designated requirement becomes `identifier ... and anchor apple generic and certificate leaf[subject.CN] = "..."`, independent of the build. The daemon and the menu bar helper are started by the app, so macOS attributes their permission prompts to **OpenWindow**: one grant to OpenWindow in System Settings covers them. The daemon now asks for Accessibility once at startup so the prompt appears instead of failing silently, and checks trust with a real Accessibility call instead of `AXIsProcessTrusted` (which a long-running daemon without a main run loop never refreshes, so a permission granted after launch read as missing until restart).
 
 Public release builds are still ad hoc until a Developer ID certificate is set up; users of those builds must remove and re-add OpenWindow under Accessibility and Screen Recording after every update.
 

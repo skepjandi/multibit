@@ -15,6 +15,7 @@ static NSStatusItem *gToggle, *gHidden, *gAlways;
 static BOOL gHiddenExpanded, gAlwaysExpanded;
 static NSString *gSignature;
 static id gController;
+static BOOL gSeededNow;   // first run after the layout was seeded: start expanded so nothing vanishes
 
 NSString *OWSectionName(OWSection s) {
     switch (s) {
@@ -196,6 +197,48 @@ static void ToggleSection(OWSection s, NSString *reason) {
 - (void)menuQuit:(id)s { [NSApp terminate:nil]; }
 @end
 
+// ---- first-run layout ---------------------------------------------------------------------
+
+// macOS stores a status item's position as its distance from the screen's right edge and orders
+// items by that number. A new item with no stored position lands at the far LEFT, so the dividers
+// would sit left of every other item and hide nothing. Seed them just left of the system items
+// (Control Centre, clock, ...) and just right of every third-party item instead: then everything
+// else is left of the divider and is hidden when the section collapses, which is the whole point.
+// Done once (versioned), before any item is created. Skipped under test isolation so tests never
+// touch the real defaults.
+static NSString *const kSeedKey = @"OWPositionsSeededV1";
+static NSString *const kPosPrefix = @"NSStatusItem Preferred Position ";
+
+static double MaxSystemPosition(void) {
+    double best = 0;
+    CFArrayRef keys = CFPreferencesCopyKeyList(CFSTR("com.apple.controlcenter"), kCFPreferencesCurrentUser, kCFPreferencesAnyHost);
+    for (NSString *k in (__bridge NSArray *)keys) {
+        if (![k hasPrefix:kPosPrefix]) continue;
+        id v = CFBridgingRelease(CFPreferencesCopyValue((__bridge CFStringRef)k, CFSTR("com.apple.controlcenter"), kCFPreferencesCurrentUser, kCFPreferencesAnyHost));
+        // Values far beyond the bar are stale "park it left" markers, not real positions.
+        if ([v isKindOfClass:NSNumber.class] && [v doubleValue] < 1000) best = MAX(best, [v doubleValue]);
+    }
+    if (keys) CFRelease(keys);
+    return best > 0 ? best : 274;
+}
+
+static void SeedPositions(void) {
+    if (getenv("OPENWINDOW_MENUBAR_DATA_DIR")) return;
+    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+    if ([d integerForKey:kSeedKey] >= 1) return;
+    double base = MaxSystemPosition();
+    NSDictionary *pos = @{kToggleName: @(base + 6), kHiddenName: @(base + 12), kAlwaysName: @(base + 18)};
+    for (NSString *name in pos) [d setObject:pos[name] forKey:[kPosPrefix stringByAppendingString:name]];
+    [d setInteger:1 forKey:kSeedKey];
+    [d synchronize];
+    // OpenWindow's own tray icon goes just right of the toggle so it is never hidden. The app reads
+    // this when it next creates its tray icon.
+    CFPreferencesSetValue(CFSTR("NSStatusItem Preferred Position Item-0"), (__bridge CFNumberRef)@(base + 2),
+                          CFSTR("io.github.skepjandi.openwindow"), kCFPreferencesCurrentUser, kCFPreferencesAnyHost);
+    CFPreferencesSynchronize(CFSTR("io.github.skepjandi.openwindow"), kCFPreferencesCurrentUser, kCFPreferencesAnyHost);
+    gSeededNow = YES;
+}
+
 // ---- reconcile --------------------------------------------------------------------------
 
 static NSStatusItem *MakeItem(NSString *autosave) {
@@ -233,7 +276,8 @@ static void Reconcile(void) {
             gToggle.button.action = @selector(clicked:);
             [gToggle.button sendActionOn:NSEventMaskLeftMouseUp | NSEventMaskRightMouseUp];
             gHidden = MakeItem(kHiddenName);
-            gHiddenExpanded = gAlwaysExpanded = NO;
+            gHiddenExpanded = gSeededNow;   // first run: show everything until the user collapses
+            gAlwaysExpanded = NO;
         }
         if (always && !gAlways) gAlways = MakeItem(kAlwaysName);
         if (!always && gAlways) {
@@ -283,6 +327,7 @@ static void RegisterShowHide(NSString *method, int mode) {   // 0 show, 1 hide, 
 }
 
 void OWSectionsInstall(void) {
+    SeedPositions();
     gController = [OWSectionsController new];
     RegisterShowHide(@"menubar.show", 0);
     RegisterShowHide(@"menubar.hide", 1);

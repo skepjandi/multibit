@@ -8,7 +8,7 @@
 //! * Keys are matched by physical key code (ANSI layout positions), modifiers exactly.
 
 use crate::{Chord, HotkeyBackend, HotkeyBinding, HotkeyCallback, HotkeyGuard, PlatformError};
-use accessibility_sys::{AXIsProcessTrusted, AXIsProcessTrustedWithOptions};
+use accessibility_sys::AXIsProcessTrustedWithOptions;
 use core_foundation::base::TCFType;
 use core_foundation::boolean::CFBoolean;
 use core_foundation::dictionary::CFDictionary;
@@ -202,7 +202,7 @@ impl HotkeyBackend for MacHotkeys {
         bindings: Vec<HotkeyBinding>,
         on_trigger: HotkeyCallback,
     ) -> Result<HotkeyGuard, PlatformError> {
-        if !unsafe { AXIsProcessTrusted() } {
+        if !crate::macos::ax_trusted() {
             prompt_accessibility_once();
             return Err(PlatformError::PermissionDenied("Accessibility"));
         }
