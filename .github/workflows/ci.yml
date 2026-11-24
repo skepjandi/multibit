@@ -46,3 +46,20 @@ jobs:
       - run: ctest --test-dir build-ui -C Release --output-on-failure
       - run: cmake -S live -B live/build -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build live/build --config Release
+
+  menubar:
+    name: Menu bar helper (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: brew install ninja
+      - run: cmake -S menubar -B menubar/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build menubar/build
+      - name: Run ow-tests if the target exists
+        run: |
+          if grep -q 'ow-tests' menubar/CMakeLists.txt; then
+            cmake --build menubar/build --target ow-tests
+            ./menubar/build/ow-tests
+          else
+            echo "no ow-tests target"
+          fi
