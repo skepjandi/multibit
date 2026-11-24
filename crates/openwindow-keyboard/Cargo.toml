@@ -1,0 +1,18 @@
+[package]
+name = "openwindow-keyboard"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+openwindow-config.workspace = true
+openwindow-platform.workspace = true
+regex = "1"
+
+[dev-dependencies]
+tempfile = "3"
