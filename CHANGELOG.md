@@ -8,6 +8,12 @@ All notable fixes and feature changes to MultiBit are documented here.
 
 ## 2026-11-24
 
+### feat(brand): new logo
+
+**What:** Replaced the placeholder 2x2-tiles mark with an indigo rounded tile holding a tiled window layout (white, mint, amber). Regenerated every asset under `assets/logo/` (SVG mark, light/dark lockups, app icon, PNG set, `.icns`, `.ico`, social preview, which also said OPENWINDOW), and the window and tray icons in `ui/qml/icons/`. Removed `multibit-glyph.svg` and `multibit-mark-light.svg`: the tile carries its own background, so one mark serves both themes. Updated `make-logo.py` and the wiki brand section.
+
+**Verified:** SVGs rendered with `rsvg-convert`; social preview and light/dark lockups inspected. **Not verified:** the app built and run with the new icons, the `.ico` on Windows, and the 16 px tray rendering on a real menu bar.
+
 ### fix(core,platform): parked windows on Linux, X11 restore, Sway/Hyprland re-tile on disable
 
 **What:** Found by running the Linux backends in containers. (1) A window manager that pulls a parked window partly back (openbox, fluxbox, jwm; macOS already did vertically) made the parked check fail, so switching to an empty workspace flipped straight back; the check now allows `PARK_CLAMP` (120 px) in both axes. (2) X11 frames were sent with StaticGravity, which put openbox 1 px off per request (windows drifted +1,+1 on every enable/disable); NorthWest gravity is exact on openbox, icewm, fluxbox, metacity and jwm. (3) The last `_NET_MOVERESIZE_WINDOW` was lost when the daemon exited right after restoring windows (SIGTERM left one window tiled); a round trip now follows each batch. (4) `tiling disable` left Sway/Hyprland windows floating until the daemon exited; new `WindowBackend::release` re-tiles them immediately.

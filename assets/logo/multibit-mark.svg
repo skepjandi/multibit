@@ -1,7 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="MultiBit">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 16 224 224" width="120" height="120" role="img" aria-label="MultiBit">
   <title>MultiBit</title>
-  <rect x="0" y="0" width="54" height="54" rx="3" fill="#4a4f59"/>
-    <rect x="66" y="0" width="54" height="54" rx="3" fill="#4a4f59"/>
-    <rect x="0" y="66" width="54" height="54" rx="3" fill="#4a4f59"/>
-    <rect x="66" y="66" width="54" height="54" rx="3" fill="#ffb224"/>
+  <rect x="16" y="16" width="224" height="224" rx="56" fill="#2b2a6f"/>
+  <rect x="48" y="48" width="64" height="160" rx="20" fill="#ffffff"/>
+  <rect x="128" y="48" width="80" height="72" rx="20" fill="#7cf0c8"/>
+  <rect x="128" y="136" width="32" height="72" rx="16" fill="#ffb547"/>
+  <rect x="176" y="136" width="32" height="72" rx="16" fill="#ffffff"/>
 </svg>
