@@ -12,6 +12,8 @@ use std::collections::HashMap;
 
 /// A window within this many points of its target is left alone.
 const MOVE_TOLERANCE: f64 = 2.0;
+/// How far above the display's bottom edge the OS may clamp a parked window.
+const PARK_CLAMP: f64 = 120.0;
 
 #[derive(Debug, thiserror::Error)]
 pub enum EngineError {
@@ -85,8 +87,11 @@ fn park_rect(current: &Rect, home: &Rect, all: &[Rect]) -> Rect {
 }
 
 /// A window sitting in either parking spot of `area`.
+///
+/// macOS keeps the title bar of a window reachable, so a window sent to the bottom corner is
+/// clamped upward by roughly 50 px; `PARK_CLAMP` leaves room for that.
 fn is_parked_on(frame: &Rect, area: &Rect) -> bool {
-    let below = frame.y >= area.bottom() - MOVE_TOLERANCE;
+    let below = frame.y >= area.bottom() - PARK_CLAMP;
     below && (frame.x >= area.right() - MOVE_TOLERANCE || frame.right() <= area.x + MOVE_TOLERANCE)
 }
 
@@ -899,6 +904,15 @@ mod tests {
         let far_right = Rect::new(5000.0, 100.0, 200.0, 200.0);
         assert_eq!(locate(&far_right, &displays), Some((1, false)));
         assert_eq!(locate(&far_right, &[]), None);
+    }
+
+    #[test]
+    fn a_parked_window_the_os_clamped_upward_is_still_parked() {
+        let displays = [display(0, true, AREA)];
+        let clamped = Rect::new(AREA.right() - 1.0, AREA.bottom() - 52.0, 744.0, 933.0);
+        assert_eq!(locate(&clamped, &displays), Some((0, true)));
+        let on_screen = Rect::new(AREA.right() - 400.0, AREA.bottom() - 52.0, 744.0, 933.0);
+        assert_eq!(locate(&on_screen, &displays), Some((0, false)));
     }
 
     #[test]
