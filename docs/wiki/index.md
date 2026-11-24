@@ -20,6 +20,7 @@
 | [Downloads](./downloads.md) | HTTP segmented downloader and torrents |
 | [Clipboard](./clipboard.md) | Clipboard history: watcher, search, pin, copy-back, persistence, privacy |
 | [Wallpaper](./wallpaper.md) | Static and live wallpapers, library, rotation, `openwindow-live` |
+| [Awake](./awake.md) | Keep-awake sessions and triggers (Amphetamine feature set): display/closed-display/screen saver/drive-alive options |
 | [Cleaner](./cleaner.md) | Disk cleanup, project-artifact purge, installer sweep, disk usage analysis |
 | [Ports & Stats](./ports-and-stats.md) | Port manager and performance snapshot modules (overview) |
 | [UI](./ui.md) | Qt 6 / QML client structure and daemon connection |
