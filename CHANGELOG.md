@@ -8,6 +8,12 @@ All notable fixes and feature changes to OpenWindow are documented here.
 
 ## 2026-11-24
 
+### feat(keyboard): Karabiner-Elements-style key remapping
+
+**What:** New crate `openwindow-keyboard` and `keyboard.*` methods: a Karabiner-compatible rule engine (simple modifications, Fn keys, complex modifications with `to_if_alone` / `to_if_held_down` / `to_delayed_action` / `to_if_other_key_pressed`, simultaneous keys, variables, sticky modifiers, mouse keys, motion-to-scroll, shell / notification / open-app actions, frontmost-app / keyboard-type / input-source / variable conditions), profiles, rule import (file or https), an event viewer and a dry-run `keyboard.simulate`. macOS backend: `CGEventTap` in `openwindow-platform`. Adds `openwindow keyboard ...` and a Keyboard page. Off by default; holding Left+Right Shift and Left+Right Control for 3 s switches it off. See `docs/wiki/keyboard.md`.
+
+**Verified:** unit tests (engine, config, service with a fake backend). **Not verified:** the live event tap, media-key / mouse-button posting, the Keyboard page in a live window. **Not done:** Windows and Linux backends (`Unsupported`), per-device rules and conditions, `mouse_motion_and_wheel_to_key`, caps-lock LED, `select_input_source`, expressions in `set_variable`.
+
 ### feat(awake): keep-awake sessions and triggers (Amphetamine feature set)
 
 **What:** New crate `openwindow-awake` and `awake.*` daemon methods. Sessions: indefinite, duration, until a clock time, while an app runs, while a download is in progress. Triggers (stored rules, match all/any, optional negation) on external display, USB/Bluetooth device, running or frontmost app, battery charging/level, AC power, IP address, Wi-Fi, VPN, headphones/audio output, mounted volume, sustained CPU use and partial downloads. Options: allow display sleep, screen saver after idle time, end on low battery, start session at launch, closed-display mode, Drive Alive, quick durations, tray icons. Power requests: IOKit assertions (macOS), `SetThreadExecutionState` (Windows), `systemd-inhibit` (Linux). Adds `openwindow awake ...`, an Awake page and a tray "Keep awake" submenu in the UI; hotkeys work by binding any `awake.*` method. See `docs/wiki/awake.md`.

@@ -35,7 +35,7 @@ ApplicationWindow {
 
     readonly property var pages: [
         qsTr("Dashboard"), qsTr("Processes"), qsTr("Ports"), qsTr("Windows & Tiling"),
-        qsTr("Downloads"), qsTr("Clipboard"), qsTr("Wallpapers"), qsTr("Cleaner"), qsTr("Settings"), qsTr("Menu Bar"),
+        qsTr("Downloads"), qsTr("Clipboard"), qsTr("Keyboard"), qsTr("Wallpapers"), qsTr("Cleaner"), qsTr("Settings"), qsTr("Menu Bar"),
         qsTr("Awake")
     ]
     property string toast: ""
@@ -265,6 +265,7 @@ ApplicationWindow {
                 Windows {}
                 Downloads {}
                 Clipboard {}
+                Keyboard {}
                 Wallpapers {}
                 Cleaner {}
                 Settings {}

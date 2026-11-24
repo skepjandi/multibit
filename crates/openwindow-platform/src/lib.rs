@@ -9,12 +9,20 @@ use serde::{Deserialize, Serialize};
 mod chord;
 pub use chord::{Chord, ChordError};
 
+mod keyboard;
+pub use keyboard::{
+    AppInfo, Handled, InputAction, InputEvent, InputSourceInfo, Key, KeyHandler, KeyKind,
+    KeyboardBackend, KeyboardGuard, KeyboardType, ModFlags, UnsupportedKeyboard,
+};
+
 #[cfg(any(target_os = "linux", test))]
 mod linux;
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "macos")]
 mod macos_hotkeys;
+#[cfg(target_os = "macos")]
+mod macos_keyboard;
 #[cfg(target_os = "windows")]
 mod windows;
 
@@ -191,6 +199,17 @@ pub fn default_hotkeys() -> Box<dyn HotkeyBackend> {
     #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
     {
         Box::new(UnsupportedHotkeys("this OS"))
+    }
+}
+
+pub fn default_keyboard() -> Box<dyn KeyboardBackend> {
+    #[cfg(target_os = "macos")]
+    {
+        Box::new(macos_keyboard::MacKeyboard)
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        Box::new(UnsupportedKeyboard("key remapping on this OS"))
     }
 }
 
