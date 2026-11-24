@@ -80,6 +80,54 @@ enum Command {
         #[command(subcommand)]
         action: MenubarAction,
     },
+    /// Clipboard history
+    Clipboard {
+        #[command(subcommand)]
+        action: Option<ClipboardAction>,
+    },
+}
+
+#[derive(Subcommand)]
+enum ClipboardAction {
+    /// Entries, pinned first then newest (default); optionally filtered
+    List {
+        /// Words that must all appear in the entry
+        query: Option<String>,
+        #[arg(long)]
+        limit: Option<usize>,
+    },
+    /// The full text of one entry
+    Get {
+        id: u64,
+    },
+    /// Put an entry back on the clipboard
+    Copy {
+        id: u64,
+    },
+    /// Keep an entry at the top; it is never evicted
+    Pin {
+        id: u64,
+    },
+    Unpin {
+        id: u64,
+    },
+    Remove {
+        id: u64,
+    },
+    /// Delete the history (pinned entries stay unless --all)
+    Clear {
+        #[arg(long)]
+        all: bool,
+    },
+    /// Stop recording copies
+    Pause,
+    Resume,
+    /// Keep at most N unpinned entries
+    Limit {
+        max_items: usize,
+    },
+    /// Recording state, entry count and any clipboard error
+    Status,
 }
 
 #[derive(Subcommand)]
@@ -547,6 +595,29 @@ fn main() -> ExitCode {
         Command::Config {
             action: Some(ConfigAction::Reload),
         } => ("config.reload", Value::Null),
+        Command::Clipboard { action } => match action.unwrap_or(ClipboardAction::List {
+            query: None,
+            limit: None,
+        }) {
+            ClipboardAction::List { query, limit } => (
+                "clipboard.list",
+                json!({ "query": query.unwrap_or_default(), "limit": limit }),
+            ),
+            ClipboardAction::Get { id } => ("clipboard.get", json!({ "id": id })),
+            ClipboardAction::Copy { id } => ("clipboard.copy", json!({ "id": id })),
+            ClipboardAction::Pin { id } => ("clipboard.pin", json!({ "id": id, "pinned": true })),
+            ClipboardAction::Unpin { id } => {
+                ("clipboard.pin", json!({ "id": id, "pinned": false }))
+            }
+            ClipboardAction::Remove { id } => ("clipboard.remove", json!({ "id": id })),
+            ClipboardAction::Clear { all } => ("clipboard.clear", json!({ "keep_pinned": !all })),
+            ClipboardAction::Pause => ("clipboard.pause", json!({ "paused": true })),
+            ClipboardAction::Resume => ("clipboard.pause", json!({ "paused": false })),
+            ClipboardAction::Limit { max_items } => {
+                ("clipboard.set_limit", json!({ "max_items": max_items }))
+            }
+            ClipboardAction::Status => ("clipboard.status", Value::Null),
+        },
         Command::Hotkeys { action: None }
         | Command::Hotkeys {
             action: Some(HotkeysAction::List),

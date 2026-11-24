@@ -17,6 +17,7 @@
 | Torrents | Verified with loopback tests; no real swarm tested | not checked, as above | not checked, as above |
 | Menu bar manager (hide/show items, bar, search, appearance, spacing) | Implemented; see [Menu Bar](./menu-bar.md) for what was and was not verified | Not applicable | Not applicable |
 | Cleaner (`clean.*`, `disk.analyze`; [Cleaner](./cleaner.md)) | Verified (tests + live daemon, throwaway home) | Compiles; paths never checked on Windows | Layout unit-tested; paths never checked on Linux |
+| Clipboard history (text, [Clipboard](./clipboard.md)) | Verified live (`NSPasteboard` via `arboard`) | Compiles (`arboard`, Win32 clipboard) | Compiles (`arboard`: X11, Wayland data-control) |
 | Static wallpaper | Not run live (command layer tested) | Compiles (`IDesktopWallpaper`) | Compiles (GNOME, KDE, Xfce, Cinnamon, MATE, sway, Hyprland, feh) |
 | Live wallpaper (`openwindow-live`) | Verified live (desktop layer, restart on crash) | Not built (WorkerW code written) | Not built (X11 / layer-shell code written) |
 

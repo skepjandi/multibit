@@ -18,6 +18,7 @@
 | [Linux Backend](./linux-backend.md) | X11, Hyprland and Sway backends |
 | [System Monitor](./system-monitor.md) | Processes, ports, stats history, sensors, alerts |
 | [Downloads](./downloads.md) | HTTP segmented downloader and torrents |
+| [Clipboard](./clipboard.md) | Clipboard history: watcher, search, pin, copy-back, persistence, privacy |
 | [Wallpaper](./wallpaper.md) | Static and live wallpapers, library, rotation, `openwindow-live` |
 | [Cleaner](./cleaner.md) | Disk cleanup, project-artifact purge, installer sweep, disk usage analysis |
 | [Ports & Stats](./ports-and-stats.md) | Port manager and performance snapshot modules (overview) |

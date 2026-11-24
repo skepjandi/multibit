@@ -10,4 +10,5 @@
 5. **Stats extras:** history in SQLite beyond one hour, GPU temperature on macOS, per-process network.
 6. **Input sharing (maybe):** beamer (Python, GPL-3.0) shares one keyboard/mouse across machines; out of scope, noted as a possible module.
 7. **Cleaner extras** (from Mole): app uninstaller with leftover discovery per OS, `optimize` maintenance tasks, Windows Recycle Bin emptying, opt-in privileged cleanup (system logs, `apt`/`dnf` caches), Trash instead of permanent delete for installers/projects, a whitelist of protected items.
-8. **Packaging:** notarised DMG, Homebrew cask, winget, Flathub; Mac App Store feasibility study (see Platform Support).
+8. **Clipboard extras:** paste into the focused app, a global popup hotkey, images/files/rich text, skipping concealed password-manager copies and per-app ignore lists (see [Clipboard](./clipboard.md#privacy)).
+9. **Packaging:** notarised DMG, Homebrew cask, winget, Flathub; Mac App Store feasibility study (see Platform Support).

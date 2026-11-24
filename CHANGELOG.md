@@ -8,6 +8,12 @@ All notable fixes and feature changes to OpenWindow are documented here.
 
 ## 2026-11-24
 
+### feat(clipboard): clipboard history (Maccy-style) on macOS, Windows and Linux
+
+**What:** New crate `openwindow-clipboard` and `clipboard.*` methods: the daemon watches the system clipboard (text, 500 ms poll, `arboard` for NSPasteboard / Win32 / X11 / Wayland), keeps a deduplicated, searchable, pinnable history (default 200 unpinned entries, persisted owner-only to `<data dir>/clipboard/history.json`) and can copy any entry back. Adds `openwindow clipboard ...` and a Clipboard page in the UI. See `docs/wiki/clipboard.md`.
+
+**Verified:** unit tests with a fake clipboard; real macOS clipboard through daemon and CLI. **Not verified:** Windows and Linux runtime, the Clipboard page in a live window. **Not done:** paste into the focused app, global popup hotkey, images/files, skipping concealed password-manager copies.
+
 ### feat(menubar): macOS menu bar manager
 
 **What:** New helper `openwindow-menubar` (`menubar/`, Objective-C++ / AppKit, public APIs only) plus a daemon proxy (`menubar.*` methods, supervised helper with restart and stale-pid cleanup), CLI `openwindow menubar ...`, hotkey support, a QML page (layout editor with item images and drag-and-drop, behavior, appearance with live preview, spacing, search) and packaging into the app bundle. Features follow the public feature list of Ice (hidden and always-hidden sections, show on hover/click/scroll, auto-rehide, hide app menus, separate bar for notch Macs, item search, spacing, tint/shadow/border/shapes, login item). Clean-room: no Ice source was read or used.

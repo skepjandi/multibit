@@ -17,6 +17,7 @@ openwindow-layout.workspace = true
 openwindow-tiling.workspace = true
 openwindow-config.workspace = true
 openwindow-downloads.workspace = true
+openwindow-clipboard.workspace = true
 openwindow-wallpaper.workspace = true
 openwindow-cleaner.workspace = true
 
