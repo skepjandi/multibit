@@ -43,7 +43,7 @@ sleep 1
 # single instance
 "$BIN" >/dev/null 2>&1; [ $? -eq 1 ] && ok "second instance refuses (exit 1)" || bad "second instance refuses"
 
-r=$(call menubar.status); expect "status version" "$r" '"version":"0.0.1"'
+r=$(call menubar.status); expect "status version" "$r" '"version":"0.0.2"'
 expect "status running" "$r" '"running":true'
 expect "status hidden collapsed by default" "$r" '"hidden":{"expanded":false}'
 expect "status has display" "$r" '"menu_bar_height"'

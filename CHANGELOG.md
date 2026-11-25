@@ -6,6 +6,12 @@ All notable fixes and feature changes to MultiBit are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/multibit/wiki) is the public-facing main wiki — architecture, protocol, module and platform docs. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR fixes belong here, not as new wiki pages.
 
+## 2026-11-26
+
+### chore(release): 0.0.2
+
+**What:** Version bump to 0.0.2 (workspace, UI, live renderer, menu bar helper, packaging scripts). Highlights since 0.0.1: system-wide equalizer, free online wallpaper sources, menu bar hover popup, new logo, and the fixes listed below for tiling (macOS, X11, Sway/Hyprland), torrents (librqbit 9), `disk` on symlinked roots and the Wallpapers page. Linux CLI packaging is not part of this release (the equalizer needs ALSA headers the packaging container lacks).
+
 ## 2026-11-24
 
 ### feat(brand): new logo
