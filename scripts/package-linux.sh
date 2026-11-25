@@ -4,7 +4,7 @@
 # On a non-x86 host the x86_64 binaries are cross-compiled and NOT executed; the native build is smoke-tested instead.
 set -euo pipefail
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
-VER=0.0.1
+VER=0.0.2
 NAME="multibit-$VER-linux-x86_64-cli"
 CT=${CONTAINER_ENGINE:-podman}
 IMG=multibit-linux-cli
@@ -22,7 +22,7 @@ set -uo pipefail
 R=/pkg/$NAME; mkdir -p $R /tmp/rt; chmod 700 /tmp/rt
 cp /out/x86_64/multibitd /out/x86_64/multibit $R/; cp /src/LICENSE $R/
 cat > $R/README.txt <<'README'
-MultiBit 0.0.1 - Linux x86_64 command-line package (glibc >= 2.35). No GUI in this package.
+MultiBit 0.0.2 - Linux x86_64 command-line package (glibc >= 2.35). No GUI in this package.
 Contents: multibitd (daemon), multibit (CLI), LICENSE.
 Run:  ./multibitd &      then      ./multibit ping        (also: tiling status, windows, call <method> '<json>')
 Window management: X11 (EWMH, XWayland clients too), Hyprland (IPC socket) and Sway (i3-ipc socket).
