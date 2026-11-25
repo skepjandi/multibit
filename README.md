@@ -22,14 +22,14 @@ A Rust daemon (`multibitd`) owns all OS access; a CLI (`multibit`) and a Qt 6 / 
 
 ## Download
 
-[v0.0.1](https://github.com/skepjandi/multibit/releases/tag/v0.0.1) is the first release. It is early software: only the macOS build has been run on its real OS. Windows and Linux ship the daemon and command line only (no GUI yet).
+[v0.0.2](https://github.com/skepjandi/multibit/releases/tag/v0.0.2) is the latest release. It is early software: only the macOS build has been run on its real OS. Windows and Linux ship the daemon and command line only (no GUI yet).
 
 | Platform | File | Contains | What was verified |
 |---|---|---|---|
-| macOS (Apple silicon, macOS 26+) | `MultiBit-0.0.1-macos-arm64.dmg` | app, daemon, CLI, live-wallpaper renderer | Installed from the DMG and run on macOS |
-| macOS (Apple silicon) | `multibit-0.0.1-macos-arm64-cli.tar.gz` | daemon and CLI | Run on macOS |
-| Windows (x64) | `multibit-0.0.1-windows-x86_64.zip` | daemon and CLI | Cross-compiled; run under Wine only, not on real Windows |
-| Linux (x86_64, glibc 2.35+) | `multibit-0.0.1-linux-x86_64-cli.tar.gz` | daemon and CLI | Cross-compiled; the same code was run as an aarch64 build in a container. The x86_64 files were not executed |
+| macOS (Apple silicon, macOS 26+) | `MultiBit-0.0.2-macos-arm64.dmg` | app, daemon, CLI, live-wallpaper renderer | Installed from the DMG and run on macOS |
+| macOS (Apple silicon) | `multibit-0.0.2-macos-arm64-cli.tar.gz` | daemon and CLI | Run on macOS |
+| Windows (x64) | `multibit-0.0.2-windows-x86_64.zip` | daemon and CLI | Cross-compiled; run under Wine only, not on real Windows |
+| Linux | none in 0.0.2 | build from source (needs `libasound2-dev`); [v0.0.1](https://github.com/skepjandi/multibit/releases/tag/v0.0.1) has a CLI tarball | X11 and Sway run in containers |
 
 All builds are unsigned (the macOS app is signed ad hoc). SHA-256 checksums are in the release notes. First launch on macOS: right-click the app, then Open, or `xattr -dr com.apple.quarantine /Applications/MultiBit.app`. The app starts its own daemon when it opens. Details and limits: [docs/wiki/packaging.md](docs/wiki/packaging.md).
 
