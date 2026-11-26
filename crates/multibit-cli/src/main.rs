@@ -109,6 +109,58 @@ enum Command {
         #[command(subcommand)]
         action: Option<AwakeAction>,
     },
+    /// OS permissions MultiBit needs: check, ask for, or open System Settings (macOS)
+    Permissions {
+        #[command(subcommand)]
+        action: Option<PermissionsAction>,
+    },
+    /// First-run setup state (the app shows onboarding until it is completed)
+    Setup {
+        #[command(subcommand)]
+        action: Option<SetupAction>,
+    },
+}
+
+#[derive(Subcommand)]
+enum PermissionsAction {
+    /// State of every permission and which required ones are missing (default)
+    Status,
+    /// Show the system prompt for a permission, if the OS has not asked yet
+    Request {
+        /// Permission id from `permissions status`, e.g. accessibility
+        id: String,
+    },
+    /// Open the System Settings page for a permission
+    Open {
+        /// Permission id from `permissions status`
+        id: String,
+    },
+}
+
+#[derive(Subcommand)]
+enum SetupAction {
+    /// Whether onboarding has been completed (default)
+    Status,
+    /// Mark onboarding completed
+    Done,
+    /// Show onboarding again the next time the app opens
+    Reset,
+}
+
+fn permissions_request(action: PermissionsAction) -> (&'static str, Value) {
+    match action {
+        PermissionsAction::Status => ("permissions.status", Value::Null),
+        PermissionsAction::Request { id } => ("permissions.request", json!({ "id": id })),
+        PermissionsAction::Open { id } => ("permissions.open_settings", json!({ "id": id })),
+    }
+}
+
+fn setup_request(action: SetupAction) -> (&'static str, Value) {
+    match action {
+        SetupAction::Status => ("setup.status", Value::Null),
+        SetupAction::Done => ("setup.complete", Value::Null),
+        SetupAction::Reset => ("setup.reset", Value::Null),
+    }
 }
 
 #[derive(clap::Args, Default)]
@@ -1230,6 +1282,10 @@ fn main() -> ExitCode {
                 return ExitCode::FAILURE;
             }
         },
+        Command::Permissions { action } => {
+            permissions_request(action.unwrap_or(PermissionsAction::Status))
+        }
+        Command::Setup { action } => setup_request(action.unwrap_or(SetupAction::Status)),
         Command::Mouse { action } => {
             let action = action.unwrap_or(mouse::MouseAction::Status);
             return finish(mouse::run(action, &call));
@@ -1322,6 +1378,39 @@ mod tests {
         match Cli::try_parse_from(argv).unwrap().command {
             Command::Menubar { action } => menubar_request(action).unwrap(),
             _ => panic!("not a menubar command"),
+        }
+    }
+
+    #[test]
+    fn permissions_and_setup_commands_map_to_methods() {
+        let parse = |args: &[&str]| {
+            let mut argv = vec!["multibit"];
+            argv.extend_from_slice(args);
+            Cli::try_parse_from(argv).unwrap().command
+        };
+        match parse(&["permissions", "request", "accessibility"]) {
+            Command::Permissions {
+                action: Some(action),
+            } => assert_eq!(
+                permissions_request(action),
+                ("permissions.request", json!({ "id": "accessibility" }))
+            ),
+            _ => panic!("not a permissions command"),
+        }
+        match parse(&["permissions", "open", "microphone"]) {
+            Command::Permissions {
+                action: Some(action),
+            } => assert_eq!(
+                permissions_request(action),
+                ("permissions.open_settings", json!({ "id": "microphone" }))
+            ),
+            _ => panic!("not a permissions command"),
+        }
+        match parse(&["setup", "reset"]) {
+            Command::Setup {
+                action: Some(action),
+            } => assert_eq!(setup_request(action), ("setup.reset", Value::Null)),
+            _ => panic!("not a setup command"),
         }
     }
 

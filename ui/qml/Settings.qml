@@ -96,6 +96,35 @@ ScrollView {
             spacing: 14
 
             Card {
+                title: qsTr("Setup")
+                meta: qsTr("onboarding and permissions")
+                Layout.fillWidth: true
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Text {
+                        text: qsTr("Walk through what MultiBit does and which OS permissions it needs.")
+                        font.family: Theme.sans
+                        font.pixelSize: 13
+                        color: Theme.dim
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                    Button {
+                        text: qsTr("Review permissions")
+                        Accessible.name: qsTr("Review permissions")
+                        onClicked: Api.onboardingRequested(1)
+                    }
+                    Button {
+                        text: qsTr("Run setup again")
+                        highlighted: true
+                        Accessible.name: qsTr("Run setup again")
+                        onClicked: Api.onboardingRequested(0)
+                    }
+                }
+            }
+
+            Card {
                 title: qsTr("Configuration")
                 meta: qsTr("effective, read-only")
                 Layout.fillWidth: true

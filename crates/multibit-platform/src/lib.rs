@@ -15,6 +15,8 @@ pub use keyboard::{
     KeyboardBackend, KeyboardGuard, KeyboardType, ModFlags, UnsupportedKeyboard,
 };
 
+pub mod permissions;
+
 #[cfg(any(target_os = "linux", test))]
 mod linux;
 #[cfg(target_os = "macos")]

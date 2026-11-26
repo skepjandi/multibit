@@ -7,6 +7,8 @@ import OWStyle
 QtObject {
     signal failed(string method, string message)
     signal succeeded(string method)
+    // Ask Main to show onboarding (0 = welcome, 1 = permissions).
+    signal onboardingRequested(int step)
 
     function call(method, params, done) {
         daemon.call(method, params || ({}), function (result, error) {

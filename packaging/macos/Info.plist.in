@@ -12,6 +12,8 @@
   <key>CFBundleVersion</key><string>@VERSION@</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>NSHighResolutionCapable</key><true/>
+  <key>NSMicrophoneUsageDescription</key><string>The equalizer reads audio from the loopback device you choose, which macOS counts as a microphone. MultiBit does not record sound.</string>
+  <key>NSAppleEventsUsageDescription</key><string>Mouse button remaps use System Events to open Notification Center and Control Center.</string>
   <key>NSPrincipalClass</key><string>NSApplication</string>
 </dict>
 </plist>
