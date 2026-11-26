@@ -27,6 +27,8 @@
 
 ## Permissions
 
+The app walks new users through the macOS permissions and the daemon reports them through `permissions.status`; see [Onboarding](./onboarding.md).
+
 - **macOS:** `windows.managed`, moving, focusing, tiling and global hotkeys need Accessibility for the process that launched `multibitd` (e.g. your terminal). Window titles in `windows.list` need Screen Recording. If permission is missing the daemon keeps running; `hotkeys.status` reports it and registration is retried every 5 s.
 - **macOS, mouse module:** needs Accessibility (event tap and posting events) for the process that launched `multibitd`; `mouse.status.permission` reports it.
 - **Windows:** controlling elevated windows requires an elevated daemon.

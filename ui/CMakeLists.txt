@@ -63,6 +63,8 @@ qt_add_qml_module(multibit-ui
     VERSION 1.0
     QML_FILES
         qml/Main.qml
+        qml/Onboarding.qml
+        qml/onboarding/OnboardingLogic.js
         qml/Dashboard.qml
         qml/Processes.qml
         qml/Ports.qml

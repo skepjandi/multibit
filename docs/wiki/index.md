@@ -20,6 +20,7 @@
 | [Downloads](./downloads.md) | HTTP segmented downloader and torrents |
 | [Keyboard](./keyboard.md) | Karabiner-Elements-style key remapping: rules, profiles, event viewer, safety |
 | [Clipboard](./clipboard.md) | Clipboard history: watcher, search, pin, copy-back, persistence, privacy |
+| [Onboarding](./onboarding.md) | First-run setup and the OS permissions MultiBit asks for: `permissions.*`, `setup.*` |
 | [Mouse](./mouse.md) | Mouse customization: smooth scrolling, button remaps, drag gestures, per-app profiles, pointer tuning |
 | [Wallpaper](./wallpaper.md) | Static and live wallpapers, library, rotation, `multibit-live` |
 | [Awake](./awake.md) | Keep-awake sessions and triggers (Amphetamine feature set): display/closed-display/screen saver/drive-alive options |

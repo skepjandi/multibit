@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import OWStyle
+import "onboarding/OnboardingLogic.js" as L
 
 ApplicationWindow {
     id: root
@@ -42,9 +43,24 @@ ApplicationWindow {
     readonly property bool tilingOn: !!(tilingState.result && tilingState.result.enabled)
 
     DaemonPoll { id: tilingState; method: "tiling.status"; interval: 3000; active: daemon.connected }
+    DaemonPoll { id: setupState; method: "setup.status"; interval: 3000; active: daemon.connected && !root.setupChecked }
+    DaemonPoll { id: permState; method: "permissions.status"; interval: 5000; active: daemon.connected && root.setupChecked && !onboarding.visible }
+
+    // Onboarding opens by itself once, the first time the daemon says setup was never completed.
+    property bool setupChecked: false
+    readonly property var missingPermissions: permState.result ? L.missingRequired(permState.result.permissions) : []
+    Connections {
+        target: setupState
+        function onUpdated() {
+            root.setupChecked = true
+            if (!setupState.result.completed)
+                onboarding.show(0)
+        }
+    }
 
     Connections {
         target: Api
+        function onOnboardingRequested(step) { onboarding.show(step) }
         function onFailed(method, message) {
             root.toast = method + ": " + message
             toastTimer.restart()
@@ -253,6 +269,36 @@ ApplicationWindow {
                 }
             }
 
+            Rectangle {
+                visible: daemon.connected && root.missingPermissions.length > 0
+                Layout.fillWidth: true
+                implicitHeight: permBanner.implicitHeight + 20
+                color: Qt.alpha(Theme.warn, 0.12)
+                Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Qt.alpha(Theme.warn, 0.5) }
+                RowLayout {
+                    id: permBanner
+                    anchors.fill: parent
+                    anchors.margins: 10
+                    anchors.leftMargin: 28
+                    anchors.rightMargin: 28
+                    spacing: 12
+                    Text {
+                        Layout.fillWidth: true
+                        wrapMode: Text.Wrap
+                        font.family: Theme.mono
+                        font.pixelSize: 12
+                        color: Theme.warn
+                        text: qsTr("Not allowed yet: %1. Features that need it will not work.")
+                            .arg(root.missingPermissions.map(p => p.name).join(", "))
+                    }
+                    Button {
+                        text: qsTr("Review")
+                        Accessible.name: qsTr("Review permissions")
+                        onClicked: onboarding.show(1)
+                    }
+                }
+            }
+
             StackLayout {
                 id: stack
                 Layout.fillWidth: true
@@ -305,5 +351,11 @@ ApplicationWindow {
                 Accessible.name: root.toast
             }
         }
+    }
+
+    Onboarding {
+        id: onboarding
+        anchors.fill: parent
+        onFinished: permState.refresh()
     }
 }

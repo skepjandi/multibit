@@ -10,6 +10,7 @@ pub mod eq;
 pub mod keyboard;
 pub mod menubar;
 pub mod mouse;
+pub mod setup;
 pub mod system;
 pub mod wallpaper;
 
@@ -33,5 +34,6 @@ pub fn all() -> Vec<Box<dyn Module>> {
         Box::new(menubar::Menubar::new()),
         Box::new(cleaner::Cleaner::new()),
         Box::new(mouse::Mouse::new()),
+        Box::new(setup::Setup::new()),
     ]
 }

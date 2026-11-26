@@ -12,6 +12,12 @@ All notable fixes and feature changes to MultiBit are documented here.
 
 **What:** Version bump to 0.0.2 (workspace, UI, live renderer, menu bar helper, packaging scripts). Highlights since 0.0.1: system-wide equalizer, free online wallpaper sources, menu bar hover popup, new logo, and the fixes listed below for tiling (macOS, X11, Sway/Hyprland), torrents (librqbit 9), `disk` on symlinked roots and the Wallpapers page. Linux CLI packaging is not part of this release (the equalizer needs ALSA headers the packaging container lacks).
 
+### feat(ui,core,platform,cli): first-run onboarding and permission requests
+
+**What:** New full-window setup on first launch: welcome, then every macOS permission MultiBit uses (Accessibility, Input Monitoring, Screen Recording, Microphone for the equalizer, Automation for two mouse actions) with its live state, an Allow button that shows the system prompt and a button that opens the System Settings pane, then a wrap-up. A banner keeps reminding while a required permission is missing; Settings > Setup reruns it. The daemon gains `permissions.status|request|open_settings` and `setup.status|complete|reset`; the CLI gains `multibit permissions` and `multibit setup`. The app bundle plist now carries the Microphone and Apple Events usage strings. See `docs/wiki/onboarding.md`.
+
+**Verified:** unit tests for setup state and the catalogue, QML tests for the flow logic, the real daemon on macOS answering every method, the UI starting against it with no QML warnings. **Not verified:** the system prompts and the granted-after-prompt transitions (the terminal already held every permission), the Microphone and Automation requests, how macOS attributes permissions to a daemon the app starts detached, the rendered layout, and non-macOS builds.
+
 ## 2026-11-24
 
 ### feat(brand): new logo

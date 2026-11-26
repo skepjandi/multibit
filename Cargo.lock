@@ -2527,6 +2527,7 @@ name = "multibit-platform"
 version = "0.0.2"
 dependencies = [
  "accessibility-sys",
+ "block2",
  "core-foundation",
  "core-graphics",
  "foreign-types",
