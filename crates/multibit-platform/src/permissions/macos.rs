@@ -24,7 +24,6 @@ pub const CATALOG: &[Permission] = &[
             "Menu bar manager",
         ],
         optional: false,
-        needs_restart: false,
     },
     Permission {
         id: "input_monitoring",
@@ -32,7 +31,6 @@ pub const CATALOG: &[Permission] = &[
         description: "Lets MultiBit read key presses so it can remap them.",
         required_for: &["Keyboard remapping"],
         optional: false,
-        needs_restart: true,
     },
     Permission {
         id: "screen_recording",
@@ -41,7 +39,6 @@ pub const CATALOG: &[Permission] = &[
                       It never records your screen.",
         required_for: &["Menu bar manager previews", "Window titles"],
         optional: false,
-        needs_restart: true,
     },
     Permission {
         id: "microphone",
@@ -50,7 +47,6 @@ pub const CATALOG: &[Permission] = &[
                       BlackHole, as a microphone. The equalizer reads from that device.",
         required_for: &["System-wide equalizer"],
         optional: true,
-        needs_restart: false,
     },
     Permission {
         id: "automation",
@@ -58,7 +54,6 @@ pub const CATALOG: &[Permission] = &[
         description: "Lets mouse button remaps open Notification Center and Control Center.",
         required_for: &["Mouse actions: Notification Center, Control Center"],
         optional: true,
-        needs_restart: false,
     },
 ];
 
@@ -110,6 +105,37 @@ const AE_WOULD_REQUIRE_CONSENT: i32 = -1744;
 
 const AV_AUTHORIZED: isize = 3;
 const AV_NOT_DETERMINED: isize = 0;
+
+/// Run `<this executable> --permission-probe` and read its answer; the child has no stale
+/// cache. Gives up after a few seconds so a stuck OS call cannot stall the daemon.
+pub fn probe() -> Option<std::collections::BTreeMap<String, PermissionState>> {
+    use std::io::Read;
+    use std::process::Stdio;
+    use std::time::{Duration, Instant};
+    let mut child = Command::new(std::env::current_exe().ok()?)
+        .arg("--permission-probe")
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .ok()?;
+    let deadline = Instant::now() + Duration::from_secs(4);
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) if status.success() => break,
+            Ok(Some(_)) | Err(_) => return None,
+            Ok(None) if Instant::now() >= deadline => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return None;
+            }
+            Ok(None) => std::thread::sleep(Duration::from_millis(10)),
+        }
+    }
+    let mut out = String::new();
+    child.stdout.take()?.read_to_string(&mut out).ok()?;
+    serde_json::from_str(&out).ok()
+}
 
 pub fn state(id: &str) -> PermissionState {
     match id {

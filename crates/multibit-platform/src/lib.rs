@@ -78,6 +78,13 @@ pub trait WindowBackend: Send + Sync {
     /// Standard, non-minimized, non-fullscreen windows that can be tiled.
     fn managed_windows(&self) -> Result<Vec<WindowInfo>, PlatformError>;
 
+    /// Ids of windows that still exist but cannot be enumerated or moved right now because they
+    /// live on another native desktop (macOS Space), are minimized or belong to a hidden app.
+    /// Callers keep their state for these instead of treating them as closed.
+    fn unreachable_windows(&self) -> Result<Vec<WindowId>, PlatformError> {
+        Ok(Vec::new())
+    }
+
     /// Move/resize windows. Windows that no longer exist are skipped silently.
     fn set_frames(&self, frames: &[(WindowId, Rect)]) -> Result<(), PlatformError>;
 

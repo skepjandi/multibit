@@ -47,7 +47,7 @@ Item {
         target: tray
         function onToggleTilingRequested() { Api.call("tiling.enable", { enabled: !glue.tilingEnabled }) }
         function onShowRequested() { glue.window.show(); glue.window.raise(); glue.window.requestActivate() }
-        function onQuitRequested() { Qt.quit() }
+        function onQuitRequested() { lifecycle.quit() }
         function onStartAwakeRequested(seconds) {
             Api.call("awake.start", seconds > 0 ? { mode: "duration", seconds: seconds } : { mode: "indefinite" },
                      () => awakeStatus.refresh())

@@ -18,7 +18,7 @@ qt_add_library(multibit-client STATIC src/DaemonClient.cpp src/DaemonClient.h)
 target_include_directories(multibit-client PUBLIC src)
 target_link_libraries(multibit-client PUBLIC Qt6::Quick Qt6::Network)
 
-qt_add_executable(multibit-ui src/main.cpp src/Desktop.h src/Tray.h)
+qt_add_executable(multibit-ui src/main.cpp src/Desktop.h src/Lifecycle.h src/Tray.h)
 
 # The custom Quick Controls style, design tokens and bundled fonts (IBM Plex, SIL OFL 1.1).
 qt_add_qml_module(multibit-style

@@ -294,9 +294,11 @@ impl TilingEngine {
                 float_rule: matches_rules(&self.rules, w),
             });
         }
-        self.tiler.sync(&present);
+        let unreachable = backend.unreachable_windows().unwrap_or_default();
+        self.tiler.sync_with(&present, &unreachable);
         self.frames = windows.iter().map(|w| (w.id, w.frame)).collect();
-        self.originals.retain(|id, _| self.frames.contains_key(id));
+        self.originals
+            .retain(|id, _| self.frames.contains_key(id) || unreachable.contains(id));
         for w in &windows {
             // A window already parked has no meaningful original (left by a crashed run).
             if !parked.contains_key(&w.id) {

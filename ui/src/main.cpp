@@ -1,5 +1,6 @@
 #include "DaemonClient.h"
 #include "Desktop.h"
+#include "Lifecycle.h"
 #include "Tray.h"
 
 #include <QApplication>
@@ -13,6 +14,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
+#include <QWindow>
 
 int main(int argc, char *argv[])
 {
@@ -38,14 +40,36 @@ int main(int argc, char *argv[])
 
     DaemonClient client;
     Desktop desktop;
+    Lifecycle lifecycle(&client);
     Tray tray;
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("daemon"), &client);
     engine.rootContext()->setContextProperty(QStringLiteral("desktop"), &desktop);
     engine.rootContext()->setContextProperty(QStringLiteral("tray"), &tray);
+    engine.rootContext()->setContextProperty(QStringLiteral("lifecycle"), &lifecycle);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule("MultiBit", "Main");
+
+    // With a tray icon, closing the window leaves MultiBit running in the tray (tiling and
+    // hotkeys keep working); Quit in the tray or app menu really quits. Activating the app again
+    // (Dock icon, Cmd-Tab) brings the window back.
+    if (tray.available()) {
+        app.setQuitOnLastWindowClosed(false);
+        QObject::connect(&app, &QGuiApplication::applicationStateChanged, &app,
+                         [&engine](Qt::ApplicationState state) {
+                             if (state != Qt::ApplicationActive)
+                                 return;
+                             for (QObject *root : engine.rootObjects()) {
+                                 auto *window = qobject_cast<QWindow *>(root);
+                                 if (window && !window->isVisible()) {
+                                     window->show();
+                                     window->raise();
+                                     window->requestActivate();
+                                 }
+                             }
+                         });
+    }
 
     // A packaged install ships `multibitd` next to this executable. If the daemon is not
     // answering shortly after launch, start it so a double-clicked app works out of the box.

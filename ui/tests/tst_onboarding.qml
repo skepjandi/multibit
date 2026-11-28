@@ -32,6 +32,19 @@ TestCase {
         compare(L.stateTone("denied", true), "dim")
         compare(L.stateTone("unknown", false), "dim")
     }
+    function test_allowedButNotYetActiveIsShownAsApplying() {
+        compare(L.stateLabel("granted", false), "Allowed, applying")
+        compare(L.stateLabel("granted", true), "Allowed")
+        compare(L.stateLabel("granted"), "Allowed")
+        compare(L.stateTone("granted", false, false), "warn")
+        compare(L.stateTone("granted", false, true), "ok")
+    }
+    function test_pendingRestartOnlyForGrantedInactive() {
+        verify(L.pendingRestart([{ state: "granted", active: false }]))
+        verify(!L.pendingRestart([{ state: "granted", active: true }, { state: "denied", active: true }]))
+        verify(!L.pendingRestart([]))
+        verify(!L.pendingRestart(undefined))
+    }
     function test_labelsAreHumanWords() {
         compare(L.stateLabel("granted"), "Allowed")
         compare(L.stateLabel("not_determined"), "Not asked yet")

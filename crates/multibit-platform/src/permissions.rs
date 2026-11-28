@@ -7,12 +7,13 @@
 //! Permissions belong to the process that runs `multibitd`: the MultiBit app when it started the
 //! daemon, otherwise the terminal that did. Granting to the wrong one has no effect.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 #[cfg(target_os = "macos")]
 mod macos;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PermissionState {
     Granted,
@@ -33,15 +34,18 @@ pub struct Permission {
     pub required_for: &'static [&'static str],
     /// Optional permissions only matter for one rarely used feature; setup does not insist.
     pub optional: bool,
-    /// Whether granting needs the app to be restarted before the OS honours it.
-    pub needs_restart: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct PermissionStatus {
     #[serde(flatten)]
     pub permission: Permission,
+    /// What the OS says right now, read by a fresh process (a long-running process can keep
+    /// seeing an old answer after the user flips the switch).
     pub state: PermissionState,
+    /// False when `state` is granted but this daemon process still sees it as missing: the
+    /// grant takes effect after a restart.
+    pub active: bool,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -64,15 +68,73 @@ pub fn catalog() -> &'static [Permission] {
     }
 }
 
+/// Set whenever [`statuses`] finds a permission the user granted that this process cannot see
+/// yet; the daemon restarts itself on it.
+static RESTART_WANTED: AtomicBool = AtomicBool::new(false);
+
 /// Current state of every permission in [`catalog`]. Never prompts.
 pub fn statuses() -> Vec<PermissionStatus> {
+    let fresh = probe_states();
+    let items: Vec<PermissionStatus> = catalog()
+        .iter()
+        .map(|p| {
+            let live = state(p.id);
+            let (state, active) = combine(fresh.as_ref().and_then(|f| f.get(p.id)).copied(), live);
+            PermissionStatus {
+                permission: p.clone(),
+                state,
+                active,
+            }
+        })
+        .collect();
+    RESTART_WANTED.store(
+        items.iter().any(|i| !i.permission.optional && !i.active),
+        Ordering::Relaxed,
+    );
+    items
+}
+
+/// Whether the last [`statuses`] call found a required permission that only a restart applies.
+pub fn restart_wanted() -> bool {
+    RESTART_WANTED.load(Ordering::Relaxed)
+}
+
+/// Whether every required permission is already visible to this process (cheap, no probe).
+pub fn required_granted_here() -> bool {
     catalog()
         .iter()
-        .map(|p| PermissionStatus {
-            permission: p.clone(),
-            state: state(p.id),
-        })
-        .collect()
+        .all(|p| p.optional || state(p.id) == PermissionState::Granted)
+}
+
+/// `fresh` is the answer of a freshly started process (when it could be read), `live` this
+/// process's own. A grant only the fresh process sees is allowed but not yet active here.
+fn combine(fresh: Option<PermissionState>, live: PermissionState) -> (PermissionState, bool) {
+    match fresh {
+        Some(PermissionState::Granted) if live != PermissionState::Granted => {
+            (PermissionState::Granted, false)
+        }
+        Some(fresh) => (fresh, true),
+        None => (live, true),
+    }
+}
+
+/// Every state as this process sees it, as JSON: the output of `multibitd --permission-probe`.
+pub fn probe_json() -> String {
+    let map: std::collections::BTreeMap<&str, PermissionState> =
+        catalog().iter().map(|p| (p.id, state(p.id))).collect();
+    serde_json::to_string(&map).unwrap_or_else(|_| "{}".into())
+}
+
+/// Ask a freshly started copy of this executable for the states. `None` when it cannot run.
+fn probe_states() -> Option<std::collections::BTreeMap<String, PermissionState>> {
+    #[cfg(target_os = "macos")]
+    {
+        macos::probe()
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        None
+    }
 }
 
 /// Current state of one permission. Never prompts. Unknown ids report [`PermissionState::Unknown`].
@@ -138,6 +200,25 @@ mod tests {
             open_settings("nope"),
             Err(PermissionError::Unknown(_))
         ));
+    }
+
+    #[test]
+    fn a_grant_only_a_fresh_process_sees_is_allowed_but_not_active() {
+        use PermissionState::*;
+        assert_eq!(combine(Some(Granted), Denied), (Granted, false));
+        assert_eq!(combine(Some(Granted), NotDetermined), (Granted, false));
+        assert_eq!(combine(Some(Granted), Granted), (Granted, true));
+        // A revoked permission is taken at the OS's word at once.
+        assert_eq!(combine(Some(Denied), Granted), (Denied, true));
+        // No probe answer: fall back to what this process sees.
+        assert_eq!(combine(None, Denied), (Denied, true));
+    }
+
+    #[test]
+    fn probe_output_round_trips() {
+        let parsed: std::collections::BTreeMap<String, PermissionState> =
+            serde_json::from_str(&probe_json()).unwrap();
+        assert_eq!(parsed.len(), catalog().len());
     }
 
     #[test]

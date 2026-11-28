@@ -50,7 +50,7 @@ All params and results are JSON objects. Section names: `"visible"`, `"hidden"`,
   show_on_click: true,               // click an empty spot of the menu bar
   show_on_scroll: false,
   auto_rehide: true, rehide_strategy: "timed"|"focus_change"|"smart", rehide_after_secs: 15,
-  hide_app_menus: true,              // while items are shown and would overlap app menus
+  hide_app_menus: false,             // while items are shown and would overlap app menus
   always_hidden_enabled: false,
   use_bar: false,                    // show hidden items in the separate bar instead of expanding in place
   bar_location: "dynamic"|"mouse"|"icon",
@@ -72,6 +72,10 @@ Set `show_on_hover: true` and `use_bar: true`. Hovering the toggle icon or an em
 ## Hotkeys
 
 Every method above can be bound in `config.toml` (`[hotkeys]`), e.g. `"alt+shift+m" = { method = "menubar.toggle", params = { section = "hidden" } }`. No `menubar.*` hotkeys are bound by default.
+
+## First visit
+
+Opening the Menu Bar page does not start the helper unless it already runs. A stopped helper shows "Menu bar manager is off" with a **Turn on** button; that saves `enabled: true` (so the helper also starts with the daemon next time) and starts it. Item previews never move the pointer; with an auto-hidden menu bar they are skipped.
 
 ## Permissions
 
@@ -106,9 +110,9 @@ Everything in the method table is implemented. Verified on macOS 26 / Apple sili
 
 - **Full menu bar on a notch Mac:** macOS does not draw status items that would sit under the notch. Newly created items are placed at the *left* of the existing ones, so on a full bar our own control items and any dummy item land under the notch (`hidden_by_system: true`) and cannot be clicked or dragged. Free some room first (quit or Cmd-drag a few items out), or use an external display. The first run does not seed positions; the user Cmd-drags items left of the divider.
 - **Tint sits above other apps' items.** A public-API overlay can be placed above the system menu bar background (window level 25) but not between it and the third-party status items, so the tint is drawn *over* titles and icons. Use translucent tints; an opaque tint hides them. Level 24 is invisible on macOS 26 (it lands behind the opaque "Menubar" window). No private API is used.
-- **Permissions belong to the process that launches the helper** (usually your terminal or the MultiBit app). Accessibility is required to resolve item owners and titles on macOS 26, to click and to move; Screen Recording is required for images.
+- **Permissions belong to the process that launches the helper** (usually your terminal or the MultiBit app). Accessibility is required to resolve item owners and titles on macOS 26, to click and to move; Screen Recording is required for images. Previews are skipped while the system menu bar is auto-hidden (the pointer is never moved for them).
 - **Spacing relaunches apps.** `menubar.spacing.apply/reset` write `NSStatusItemSpacing` / `NSStatusItemSelectionPadding` to the current-host global domain and quit and reopen every app that owns a status item (never `com.apple.*`, never apps without a bundle). The CLI only previews unless `--yes` is passed; the UI asks for confirmation. `MULTIBIT_MENUBAR_DRY_RUN=1` is read **by the helper process**, so it must be set where the helper starts (the daemon's environment), not on the CLI.
-- **`hide_app_menus`** makes the helper a regular app while items are shown, so a Dock icon appears briefly.
+- **`hide_app_menus`** makes the helper a regular app while items are shown, so a second Dock icon appears while it is active. Off by default.
 - Windows and Linux: not applicable; the module only returns the unsupported error.
 - Clean-room: the feature set follows the public README of Ice (GPL-3.0). None of its source was read or used.
 

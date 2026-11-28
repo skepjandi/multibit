@@ -21,6 +21,10 @@
 
 Pages: Dashboard (`stats.snapshot`, `stats.history`, `stats.sensors`, alerts), Processes (`processes.list|kill|set_priority`), Ports (`ports.list|find|kill|kill_port`), Windows & Tiling (`tiling.*`, `windows.list|focus`, direction pad for focus/swap/move/resize/display), Downloads (`downloads.*`), Clipboard (`clipboard.*`), Wallpapers (`wallpaper.*` incl. live, scenes, rotation), Cleaner (`clean.scan|run`, `disk.analyze`), Settings (`config.get|reload`, `hotkeys.list|status`), Menu Bar (`menubar.*`, page 8; see [menu-bar.md](menu-bar.md): overview and permissions, drag-and-drop layout editor, behavior, appearance with live preview, spacing, search and hotkey samples), Awake (`awake.*`, page 11; see [awake.md](awake.md): session card with quick durations, custom duration, until-time, while-app and while-download starts; settings card with every `awake.settings` key; trigger list with a condition-builder dialog fed by `awake.environment`). Polls `awake.status` every 1 s and `awake.triggers.list` every 2 s while visible; `awake.environment` loads once and refreshes only while the trigger dialog, a picker or drive keep-alive needs it.
 
+### App lifecycle
+
+`ui/src/Lifecycle.h` (`lifecycle` in QML): `quit()` and `restart()` (quit, then reopen the bundle). On `aboutToQuit` it stops the daemon that sits next to the app (identified by `ping.pid` / `ping.exe`), waits up to 4 s, then SIGKILLs; a hard exit fires 3 s after `aboutToQuit`. With a tray icon, closing the window hides it (`quitOnLastWindowClosed` off) and activating the app shows it again.
+
 ### Onboarding
 
 `ui/qml/Onboarding.qml` is a full-window overlay in `Main.qml` shown the first time `setup.status` says setup was not completed, and on `Api.onboardingRequested(step)` (Settings > Setup, the permissions banner). Steps: welcome, permissions (`permissions.status` polled every 1.5 s, `permissions.request`, `permissions.open_settings`; skipped when the OS lists none), done (`setup.complete`). `Main.qml` shows a banner while required permissions are missing. See [Onboarding](./onboarding.md).

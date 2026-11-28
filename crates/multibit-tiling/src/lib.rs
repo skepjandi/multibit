@@ -171,6 +171,10 @@ pub struct Tiler {
     floating_focus: Option<WindowId>,
     /// Last non-parked display each window was observed on.
     seen: HashMap<WindowId, DisplayId>,
+    /// Windows that exist but cannot be observed or moved now (another native desktop,
+    /// minimized, hidden app). They keep their workspace but take no part in the layout, so the
+    /// windows that can be seen fill the screen.
+    unreachable: HashSet<WindowId>,
 }
 
 fn new_space(config: &Config, display: DisplayId) -> Space {
@@ -197,6 +201,7 @@ impl Tiler {
             by_rule: HashSet::new(),
             floating_focus: None,
             seen: HashMap::new(),
+            unreachable: HashSet::new(),
         }
     }
 
@@ -385,9 +390,16 @@ impl Tiler {
 
     /// Reconcile with the windows that currently exist: drop vanished ones, add new ones to
     /// the workspace shown on their display, follow windows the user dragged to another
-    /// display.
+    /// display. `unreachable` windows exist but cannot be observed right now (another native
+    /// desktop); they keep their workspace and flags.
     pub fn sync(&mut self, present: &[Present]) {
-        let ids: HashSet<WindowId> = present.iter().map(|p| p.id).collect();
+        self.sync_with(present, &[]);
+    }
+
+    pub fn sync_with(&mut self, present: &[Present], unreachable: &[WindowId]) {
+        let mut ids: HashSet<WindowId> = present.iter().map(|p| p.id).collect();
+        ids.extend(unreachable.iter().copied());
+        self.unreachable = unreachable.iter().copied().collect();
         for space in &mut self.spaces {
             space.windows.retain(|id| ids.contains(id));
             if space.focused.is_some_and(|id| !ids.contains(&id)) {
@@ -547,8 +559,14 @@ impl Tiler {
             main_ratio: space.ratio,
             ..self.config.params
         };
-        let rects = compute(space.layout, display.area, space.windows.len(), params);
-        space.windows.iter().copied().zip(rects).collect()
+        let windows: Vec<WindowId> = space
+            .windows
+            .iter()
+            .copied()
+            .filter(|id| !self.unreachable.contains(id))
+            .collect();
+        let rects = compute(space.layout, display.area, windows.len(), params);
+        windows.into_iter().zip(rects).collect()
     }
 
     /// Windows of hidden workspaces with the display they are homed on; they must be moved
@@ -1047,6 +1065,66 @@ mod tests {
         assert!(t.is_floating(1));
         assert!(!t.status().workspaces.iter().any(|w| w.windows.contains(&1)));
         assert_eq!(t.move_focused_to(3), Err(TilingError::Floating));
+    }
+
+    #[test]
+    fn windows_on_another_native_desktop_keep_their_workspace() {
+        let mut t = tiler(&[1, 2]);
+        t.move_focused_to(3).unwrap();
+        let before = t
+            .status()
+            .workspaces
+            .iter()
+            .map(|w| w.windows.clone())
+            .collect::<Vec<_>>();
+        // The user switches macOS Space: only window 2 is observable, 1 is alive but unreachable.
+        t.sync_with(&[present(2, 1)], &[1]);
+        let after = t
+            .status()
+            .workspaces
+            .iter()
+            .map(|w| w.windows.clone())
+            .collect::<Vec<_>>();
+        assert_eq!(before, after);
+    }
+
+    #[test]
+    fn unreachable_windows_leave_no_hole_in_the_layout() {
+        let mut t = tiler(&[1, 2]);
+        t.sync_with(&[present(2, 1)], &[1]);
+        let placed = t.placements();
+        assert_eq!(placed.len(), 1);
+        assert_eq!(placed[0].0, 2);
+        assert_eq!(placed[0].1, spec(1, 0.0, true).area);
+        // Back on the first desktop both are laid out again.
+        t.sync_with(&[present(1, 1), present(2, 1)], &[]);
+        assert_eq!(t.placements().len(), 2);
+    }
+
+    #[test]
+    fn a_round_trip_through_another_desktop_keeps_every_workspace() {
+        let mut t = tiler(&[1, 2, 3]);
+        t.move_focused_to(2).unwrap();
+        let before = t
+            .status()
+            .workspaces
+            .iter()
+            .map(|w| w.windows.clone())
+            .collect::<Vec<_>>();
+        // Desktop B shows two unrelated windows; A's three are out of reach meanwhile.
+        t.sync_with(&[present(10, 1), present(11, 1)], &[1, 2, 3]);
+        t.sync_with(&[present(1, 1), present(2, 1), present(3, 1)], &[10, 11]);
+        let after = t
+            .status()
+            .workspaces
+            .iter()
+            .map(|w| w.windows.clone())
+            .collect::<Vec<_>>();
+        for (i, windows) in before.iter().enumerate() {
+            for w in windows {
+                assert!(after[i].contains(w), "window {w} left workspace {}", i + 1);
+            }
+        }
     }
 
     #[test]

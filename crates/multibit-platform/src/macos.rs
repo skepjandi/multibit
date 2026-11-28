@@ -336,6 +336,19 @@ impl WindowBackend for MacBackend {
         Ok(ax_windows()?.into_iter().map(|w| w.info).collect())
     }
 
+    fn unreachable_windows(&self) -> Result<Vec<WindowId>, PlatformError> {
+        // Accessibility only lists windows on the current Space (and none while a Space switch is
+        // animating). CGWindowList (OptionAll) still reports every live window, so any window it
+        // knows that Accessibility does not is alive but out of reach.
+        let reachable: BTreeSet<WindowId> = ax_windows()?.into_iter().map(|w| w.info.id).collect();
+        Ok(self
+            .list_windows()?
+            .into_iter()
+            .filter(|w| !reachable.contains(&w.id))
+            .map(|w| w.id)
+            .collect())
+    }
+
     fn set_frames(&self, frames: &[(WindowId, Rect)]) -> Result<(), PlatformError> {
         if frames.is_empty() {
             return Ok(());
