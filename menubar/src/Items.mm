@@ -348,11 +348,9 @@ NSImage *OWCaptureItemImage(OWMenuBarItem *item) { return OWCaptureItemImageWith
 NSDictionary *OWItemImagePayload(OWMenuBarItem *item, NSString **error) {
     NSString *reason = nil;
     // An auto-hidden menu bar parks item windows above the screen where they cannot be captured.
-    CGPoint saved = CursorPosition();
-    BOOL moved = item.frame.origin.y < DisplayTopY(item) - 1 && OWHasAccessibility();
-    if (moved) { OWMenuBarItem *shown = RevealMenuBar(item); if (shown) item = shown; }
+    // Never move the user's pointer for a passive preview: report unavailable instead.
+    if (item.frame.origin.y < DisplayTopY(item) - 1) { *error = @"menu bar is auto-hidden"; return nil; }
     NSImage *img = OWCaptureItemImageWithReason(item, &reason);
-    if (moved) CGWarpMouseCursorPosition(saved);
     if (!img) { *error = reason ?: @"capture failed"; return nil; }
     CGImageRef cg = [img CGImageForProposedRect:NULL context:nil hints:nil];
     NSBitmapImageRep *rep = [[NSBitmapImageRep alloc] initWithCGImage:cg];

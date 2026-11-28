@@ -110,6 +110,9 @@ fn permissions_status() -> Value {
         "os": std::env::consts::OS,
         "permissions": items,
         "missing_required": missing_required,
+        // A required permission was granted that only a restart makes this daemon see; the
+        // daemon restarts itself, the app shows "applying" until it is back.
+        "restart_required": permissions::restart_wanted(),
     })
 }
 

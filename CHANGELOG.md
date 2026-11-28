@@ -6,6 +6,14 @@ All notable fixes and feature changes to MultiBit are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/multibit/wiki) is the public-facing main wiki — architecture, protocol, module and platform docs. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR fixes belong here, not as new wiki pages.
 
+## 2026-11-28
+
+### fix(ui,core,platform,tiling): permissions that look missing, quit that does not quit, menu bar first visit, Spaces
+
+**What:** (1) Permission state is read by a freshly started process; a grant the running daemon cannot see yet makes it restart itself (at most twice), and the setup screen shows "Allowed, applying" plus a Restart MultiBit button. (2) Quitting the app now stops the daemon and menu bar helper that ship with it (they used to outlive the app with stale permissions); the app hard-exits 3 s after a quit starts (macOS answers a system quit with "cancel" and Qt could stay alive without a window); closing the window with a tray icon hides it. (3) The packaged app pins each executable's designated requirement to its identifier so macOS permissions survive upgrades instead of binding to a per-build hash. (4) The Menu Bar page no longer starts the helper on first visit (explicit Turn on), previews never move the pointer, `hide_app_menus` defaults to off. (5) Switching macOS desktops no longer collapses every window into one workspace: windows Accessibility cannot see (other Space, minimized) keep their workspace and leave no hole in the layout. `ping` gains `pid` and `exe`.
+
+**Verified:** see the PR. **Not verified:** the designated-requirement trick surviving a real upgrade, macOS "Quit & Reopen" end to end, switching real Spaces, notch Macs.
+
 ## 2026-11-26
 
 ### chore(release): 0.0.2

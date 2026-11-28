@@ -199,7 +199,7 @@ Rectangle {
                                 border.color: modelData.state === "granted" ? Qt.alpha(Theme.ok, 0.4) : Theme.line
                                 radius: Theme.radius
                                 Accessible.role: Accessible.Grouping
-                                Accessible.name: modelData.name + ", " + L.stateLabel(modelData.state)
+                                Accessible.name: modelData.name + ", " + L.stateLabel(modelData.state, modelData.active)
 
                                 RowLayout {
                                     id: row
@@ -219,8 +219,8 @@ Rectangle {
                                                 color: Theme.text
                                             }
                                             Badge {
-                                                text: L.stateLabel(modelData.state)
-                                                tone: Theme[L.stateTone(modelData.state, modelData.optional)]
+                                                text: L.stateLabel(modelData.state, modelData.active)
+                                                tone: Theme[L.stateTone(modelData.state, modelData.optional, modelData.active)]
                                             }
                                             Badge { visible: modelData.optional; text: qsTr("optional") }
                                         }
@@ -241,8 +241,8 @@ Rectangle {
                                             Layout.fillWidth: true
                                         }
                                         Text {
-                                            visible: modelData.needs_restart && modelData.state !== "granted"
-                                            text: qsTr("macOS may ask you to quit and reopen MultiBit after you allow this.")
+                                            visible: modelData.state === "granted" && modelData.active === false
+                                            text: qsTr("Allowed. MultiBit restarts its background service by itself to apply this; use Restart MultiBit below if it does not.")
                                             font.family: Theme.mono
                                             font.pixelSize: 11
                                             color: Theme.warn
@@ -323,6 +323,12 @@ Rectangle {
                 onClicked: onboarding.back()
             }
             Item { Layout.fillWidth: true }
+            Button {
+                visible: onboarding.step === 1 && L.pendingRestart(onboarding.perms)
+                text: qsTr("Restart MultiBit")
+                Accessible.name: qsTr("Restart MultiBit to apply permissions")
+                onClicked: lifecycle.restart()
+            }
             Button {
                 visible: onboarding.position < onboarding.steps.length - 1 && onboarding.step !== 0
                 text: qsTr("Skip for now")

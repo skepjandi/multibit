@@ -76,6 +76,20 @@ echo "minimum macOS: $MINOS"
 # Ad-hoc signature: required for arm64 to run modified binaries; NOT a Developer ID signature,
 # so Gatekeeper still asks the user to confirm on first launch (see README.txt in the DMG).
 codesign --force --deep --sign - "$APP"
+# An ad-hoc signature's default designated requirement is the binary's hash, which changes with
+# every build; macOS privacy permissions (Accessibility, Input Monitoring, Screen Recording) are
+# bound to that requirement, so each upgrade would show the old switch as on while denying the new
+# binary. Pin the requirement to the identifier instead, so a grant survives upgrades. Our own
+# executables are signed first, then the bundle (without --deep, which would redo them).
+sign_stable() {
+  codesign --force --sign - --identifier "$1" -r="designated => identifier \"$1\"" "$2"
+}
+ID=io.github.skepjandi.multibit
+sign_stable "$ID.daemon"  "$APP/Contents/MacOS/multibitd"
+sign_stable "$ID.menubar" "$APP/Contents/MacOS/multibit-menubar"
+sign_stable "$ID.live"    "$APP/Contents/MacOS/multibit-live"
+sign_stable "$ID.cli"     "$APP/Contents/MacOS/multibit"
+sign_stable "$ID"         "$APP"
 codesign --verify --deep --strict "$APP"
 
 # DMG layout: the app, an Applications link, and a short README.
@@ -89,8 +103,8 @@ MultiBit $VERSION for macOS $MINOS or later ($ARCH)
 2. First launch: this build is signed ad hoc, not with an Apple Developer ID, so macOS blocks it.
    Right-click MultiBit.app > Open > Open, or run:
        xattr -dr com.apple.quarantine /Applications/MultiBit.app
-3. Grant Accessibility (System Settings > Privacy & Security > Accessibility) for window tiling
-   and global hotkeys. The app starts its own daemon (multibitd) when it opens.
+3. The first launch walks you through the permissions MultiBit needs (Accessibility, Input
+   Monitoring, Screen Recording). The app starts its own daemon (multibitd) when it opens.
 4. Menu bar manager (hide/show menu bar items): the daemon starts the bundled helper
    multibit-menubar on demand. Window titles in its item list and item images need Screen
    Recording (System Settings > Privacy & Security > Screen & System Audio Recording); moving

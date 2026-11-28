@@ -303,7 +303,11 @@ impl Service {
             return result;
         }
         match request.method.as_str() {
-            method::PING => Ok(json!({ "version": env!("CARGO_PKG_VERSION") })),
+            method::PING => Ok(json!({
+                "version": env!("CARGO_PKG_VERSION"),
+                "pid": std::process::id(),
+                "exe": std::env::current_exe().ok().map(|p| p.display().to_string()),
+            })),
             method::STATS_SNAPSHOT => {
                 let mut collector = self.collector.lock().map_err(|e| e.to_string())?;
                 to_value(&collector.snapshot())

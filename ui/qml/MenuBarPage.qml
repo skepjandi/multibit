@@ -19,8 +19,20 @@ ScrollView {
     readonly property bool waiting: !macosOnly && !statusPoll.loaded && statusPoll.error === ""
     readonly property bool helperProblem: !macosOnly && statusPoll.error !== ""
     readonly property bool helperStopped: !macosOnly && statusPoll.loaded && statusPoll.error === "" && status.running === false
-    // The daemon starts the helper on the first non-status call, which settings.get provides.
-    readonly property bool starting: helperStopped && !status.error && settingsPoll.error === "" && !settingsPoll.loaded
+    // The daemon starts the helper on the first non-status call, which settings.get provides. That
+    // call is held back until the helper already runs or the user turned the manager on: opening
+    // this page alone must not launch a process that rearranges the menu bar.
+    property bool turnedOn: false
+    readonly property bool needsIntro: helperStopped && !turnedOn && !status.error && status.helper_found !== false
+    readonly property bool starting: helperStopped && turnedOn && !status.error && settingsPoll.error === "" && !settingsPoll.loaded
+    function turnOn() {
+        turnedOn = true
+        // Saved by the helper, so it also starts with the daemon next time.
+        Api.call("menubar.settings.set", { enabled: true }, function () {
+            statusPoll.refresh()
+            settingsPoll.refresh()
+        })
+    }
     readonly property string helperMessage: statusPoll.error || (status.error ? String(status.error) : "")
         || settingsPoll.error || qsTr("The helper is not running.")
     function retry() {
@@ -52,7 +64,7 @@ ScrollView {
         id: settingsPoll
         method: "menubar.settings.get"
         interval: 5000
-        active: menuPage.polling
+        active: menuPage.polling && (menuPage.turnedOn || status.running === true)
         onUpdated: {
             // Never overwrite an edit that is still on its way to the helper.
             if (!menuPage.inFlight && L.isEmpty(menuPage.queued) && !debounce.running) {
@@ -270,6 +282,16 @@ ScrollView {
                 hint: qsTr("Windows and Linux have no macOS-style menu bar to hide or rearrange; nothing here needs your attention.")
             }
             MbNotice {
+                visible: menuPage.needsIntro
+                title: qsTr("Menu bar manager is off")
+                message: qsTr("It adds two small divider items to your menu bar so you can hide, show and rearrange the items to their right. "
+                              + "Nothing changes until you turn it on, and quitting MultiBit puts every item back.")
+                hint: qsTr("Moving items needs Accessibility; item previews need Screen Recording. Previews never move your pointer. "
+                           + "On a Mac with a notch, keep a few items free first: macOS hides items that do not fit.")
+                actionText: qsTr("Turn on")
+                onAction: menuPage.turnOn()
+            }
+            MbNotice {
                 visible: menuPage.waiting || menuPage.starting
                 title: daemon.connected ? qsTr("Connecting") : qsTr("Daemon offline")
                 message: !daemon.connected ? qsTr("The daemon is not running, so there is no menu bar state to show.")
@@ -277,7 +299,7 @@ ScrollView {
                 hint: daemon.connected ? "" : qsTr("Start multibitd; this page connects by itself.")
             }
             MbNotice {
-                visible: (menuPage.helperProblem || menuPage.helperStopped) && !menuPage.starting
+                visible: (menuPage.helperProblem || menuPage.helperStopped) && !menuPage.starting && !menuPage.needsIntro
                 tone: Theme.bad
                 title: qsTr("Menu bar helper unavailable")
                 message: menuPage.helperMessage

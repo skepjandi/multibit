@@ -23,7 +23,7 @@ NSDictionary *OWSettingsDefaults(void) {
         @"auto_rehide": @YES,
         @"rehide_strategy": @"timed",
         @"rehide_after_secs": @15,
-        @"hide_app_menus": @YES,
+        @"hide_app_menus": @NO,
         @"always_hidden_enabled": @NO,
         @"use_bar": @NO,
         @"bar_location": @"dynamic",

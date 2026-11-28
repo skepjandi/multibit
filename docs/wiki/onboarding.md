@@ -26,11 +26,17 @@ Screen Recording cannot tell "refused" from "never asked": it reports `denied` e
 
 Permissions belong to the process that runs `multibitd`. Started by the app, that is MultiBit; started from a terminal, it is the terminal. Usage strings for the Microphone and Automation prompts live in `packaging/macos/Info.plist.in`.
 
+## Why a grant can look missing, and what MultiBit does about it
+
+- **A long-running process can keep an old answer.** `permissions.status` therefore asks a freshly started copy of the daemon (`multibitd --permission-probe`) for each state. If the fresh copy sees a required permission that the running daemon does not (`active: false`, `restart_required: true`), the daemon shuts down cleanly and restarts itself in place (same pid, windows put back first). It does this at most twice per start, so a grant it can never see cannot loop. The setup screen shows "Allowed, applying" meanwhile and offers **Restart MultiBit**.
+- **Quit means quit.** Quitting the app (tray Quit, Cmd-Q, the system's "Quit & Reopen") stops a daemon that ships next to the app (found through `ping.pid` / `ping.exe`) and, with it, the menu bar helper. Before, they survived the app and kept the permissions of their own start. A hard exit 3 s after the quit starts guarantees the app really ends. Closing the window with a tray icon present only hides it; activating the app shows it again. A daemon started by hand from elsewhere is never stopped by the app.
+- **Upgrades keep the grants.** An ad-hoc signature's default designated requirement is the binary's hash, which changes every build; macOS ties each grant to it, so after an upgrade the switch in System Settings stays on while the new binary is denied. `scripts/package-macos.sh` pins the requirement of every MultiBit executable to its identifier instead. The first install after this change needs one fresh grant. Trade-off: any ad-hoc binary with the same identifier satisfies the requirement; a Developer ID signature would remove that.
+
 ## Methods
 
 | Method | Params | Result |
 |--------|--------|--------|
-| `permissions.status` | none | `{ os, permissions: [{ id, name, description, required_for: string[], optional, needs_restart, state }], missing_required }`. `state` is `granted`, `denied`, `not_determined` or `unknown`. Never prompts. Empty list on Windows and Linux |
+| `permissions.status` | none | `{ os, permissions: [{ id, name, description, required_for: string[], optional, state, active }], missing_required, restart_required }`. `state` is `granted`, `denied`, `not_determined` or `unknown`, read by a freshly started process (see below). `active` is false when granted but this daemon does not see it yet. Never prompts. Empty list on Windows and Linux |
 | `permissions.request` | `{ id }` | `{ id, state }`, the state right after asking (the user may still be looking at the prompt). Error `unknown permission: <id>` |
 | `permissions.open_settings` | `{ id }` | `null`; opens the System Settings pane |
 | `setup.status` | none | `{ completed, revision }` |

@@ -27,7 +27,7 @@ One JSON object per line (`\n`-terminated). The server answers each request with
 
 | Method | Params | Result |
 |--------|--------|--------|
-| `ping` | none | `{ "version": string }` |
+| `ping` | none | `{ "version": string, "pid": u32, "exe": string\|null }`; the app uses `pid` and `exe` to stop a daemon bundled with it when it quits |
 | `stats.snapshot` | none | `Snapshot` — see [Ports & Stats](./ports-and-stats.md) |
 | `ports.list` | none | `PortEntry[]` |
 | `ports.kill` | `{ "pid": u32 }` | `null`; error if pid is 0/1, the daemon itself, missing, or cannot be killed |

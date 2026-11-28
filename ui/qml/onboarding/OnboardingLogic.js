@@ -28,7 +28,9 @@ const tips = [
     "Run this setup again, or review permissions, from Settings."
 ]
 
-function stateLabel(state) {
+// `active` is false when the permission is granted but the running daemon has not picked it up.
+function stateLabel(state, active) {
+    if (state === "granted" && active === false) return "Allowed, applying"
     switch (state) {
     case "granted": return "Allowed"
     case "not_determined": return "Not asked yet"
@@ -37,10 +39,14 @@ function stateLabel(state) {
     }
 }
 
+function pendingRestart(perms) {
+    return (perms || []).some(p => p.state === "granted" && p.active === false)
+}
+
 // Name of the Theme color for a state: granted is "ok"; a missing required permission is
 // "warn", a missing optional or unchecked one is "dim".
-function stateTone(state, optional) {
-    if (state === "granted") return "ok"
+function stateTone(state, optional, active) {
+    if (state === "granted") return active === false ? "warn" : "ok"
     if (state === "unknown" || optional) return "dim"
     return "warn"
 }
