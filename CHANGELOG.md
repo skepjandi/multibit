@@ -8,6 +8,10 @@ All notable fixes and feature changes to MultiBit are documented here.
 
 ## 2026-11-29
 
+### chore(release): 0.0.3
+
+**What:** Version bump to 0.0.3 (workspace, UI, live renderer, menu bar helper, packaging scripts). Highlights since 0.0.2: in-app update check and install (`multibit update`, Settings > Updates), first-run onboarding and permission requests, the clipboard quick-access popup, a menu bar that never takes over the pointer, and the current logo in the app. Only the macOS DMG and CLI tarball are built for this release; Windows and Linux builds were not produced (the latest are in v0.0.2 and v0.0.1). Version 0.0.2 has no updater, so it has to be upgraded by hand once.
+
 ### feat(update): check for and install new releases from the app
 
 **What:** New crate `multibit-update`, `update.*` methods, `multibit update ...` and an Updates card in Settings (plus a banner when a newer version exists). The daemon checks GitHub's latest release once a day (switchable) or on request. *Download and install* fetches `MultiBit-<version>-macos-<arch>.dmg` over HTTPS from GitHub hosts only, requires the published SHA-256 (release API digest or the `.sha256` file), mounts it, copies the app beside the installed one and checks its signature, bundle identifier and version. *Restart to update* then quits the app and daemon and a detached script swaps the bundle in and reopens it, restoring the old bundle if the swap fails. Install works for `MultiBit.app` in a writable folder; other installs and OSes get the check and a link to the release page. See `docs/wiki/update.md`.

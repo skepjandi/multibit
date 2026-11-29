@@ -20,3 +20,4 @@ CMakeUserPresets.txt
 .env
 /live/build/
 /dist/
+/menubar/build/
