@@ -8,6 +8,12 @@ All notable fixes and feature changes to MultiBit are documented here.
 
 ## 2026-11-29
 
+### fix(update): `multibit update apply` stops the running app too
+
+**What:** `update.apply` without `ui_pid` (the CLI) stopped only the daemon, so a running app survived the swap and `open` re-activated the old process. The daemon now also stops every running `multibit-ui` of the bundle being replaced.
+
+**Verified:** unit test that discovers a process by its bundle executable path. **Not verified:** a full update with the GUI running (needs a release newer than the installed app); this fix ships with the next release.
+
 ### chore(release): 0.0.3
 
 **What:** Version bump to 0.0.3 (workspace, UI, live renderer, menu bar helper, packaging scripts). Highlights since 0.0.2: in-app update check and install (`multibit update`, Settings > Updates), first-run onboarding and permission requests, the clipboard quick-access popup, a menu bar that never takes over the pointer, and the current logo in the app. Only the macOS DMG and CLI tarball are built for this release; Windows and Linux builds were not produced (the latest are in v0.0.2 and v0.0.1). Version 0.0.2 has no updater, so it has to be upgraded by hand once.

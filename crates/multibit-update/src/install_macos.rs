@@ -198,19 +198,34 @@ fn verify(app: &Path, version: &str) -> Result<(), UpdateError> {
     Ok(())
 }
 
-/// Starts the detached swap: it stops this daemon and `ui_pid` (0 for none), replaces the
-/// bundle with `staged`, and opens it.
+/// Pids of every running app window process of the bundle at `target`. The CLI cannot name
+/// the app's pid, and an old app left running would survive the swap: `open` would then only
+/// re-activate it instead of starting the new one.
+fn app_pids(target: &Path) -> Vec<u32> {
+    use sysinfo::{ProcessesToUpdate, System};
+    let ui = target.join("Contents/MacOS/multibit-ui");
+    let mut system = System::new();
+    system.refresh_processes(ProcessesToUpdate::All, true);
+    system
+        .processes()
+        .values()
+        .filter(|p| p.exe().is_some_and(|exe| exe == ui))
+        .map(|p| p.pid().as_u32())
+        .collect()
+}
+
+/// Starts the detached swap: it stops this daemon, the app (`ui_pid` when the caller knows it,
+/// plus any other running copy of the bundle's app), replaces the bundle with `staged`, and
+/// opens it.
 pub fn apply(target: &Path, staged: &Path, work: &Path, ui_pid: u32) -> Result<(), UpdateError> {
     if !staged.is_dir() {
         return Err(UpdateError::Invalid("the downloaded update is gone".into()));
     }
-    spawn_swap(
-        LAUNCHER,
-        target,
-        staged,
-        work,
-        &[std::process::id(), ui_pid],
-    )
+    let mut pids = vec![std::process::id(), ui_pid];
+    pids.extend(app_pids(target));
+    pids.sort_unstable();
+    pids.dedup();
+    spawn_swap(LAUNCHER, target, staged, work, &pids)
 }
 
 fn spawn_swap(
@@ -336,6 +351,23 @@ mod tests {
         let error = stage(&foreign, &target, "9.9.9", work.path()).unwrap_err();
         assert!(error.to_string().contains("com.example.other"), "{error}");
         assert!(!staging_path(&target).exists());
+    }
+
+    #[test]
+    fn finds_a_running_app_of_the_bundle_without_being_told_its_pid() {
+        let dir = tempfile::tempdir().unwrap();
+        let bundle = dir.path().canonicalize().unwrap().join(BUNDLE_NAME);
+        let ui = bundle.join("Contents/MacOS/multibit-ui");
+        std::fs::create_dir_all(ui.parent().unwrap()).unwrap();
+        std::fs::copy("/bin/sleep", &ui).unwrap();
+        let mut child = Command::new(&ui).arg("30").spawn().unwrap();
+        let found = app_pids(&bundle);
+        let other = tempfile::tempdir().unwrap();
+        let none = app_pids(&other.path().join(BUNDLE_NAME));
+        let _ = child.kill();
+        let _ = child.wait();
+        assert_eq!(found, [child.id()]);
+        assert!(none.is_empty());
     }
 
     #[test]
