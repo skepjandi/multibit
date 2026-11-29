@@ -4,8 +4,8 @@
 <dict>
   <key>CFBundleIdentifier</key><string>io.github.skepjandi.multibit.menubar</string>
   <key>CFBundleName</key><string>MultiBit Menu Bar</string>
-  <key>CFBundleVersion</key><string>0.0.3</string>
-  <key>CFBundleShortVersionString</key><string>0.0.3</string>
+  <key>CFBundleVersion</key><string>0.0.4</string>
+  <key>CFBundleShortVersionString</key><string>0.0.4</string>
   <key>LSUIElement</key><true/>
   <key>NSHighResolutionCapable</key><true/>
 </dict>

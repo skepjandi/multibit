@@ -2350,7 +2350,7 @@ dependencies = [
 
 [[package]]
 name = "multibit-awake"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "chrono",
  "core-foundation",
@@ -2366,7 +2366,7 @@ dependencies = [
 
 [[package]]
 name = "multibit-cleaner"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "serde",
  "tempfile",
@@ -2375,7 +2375,7 @@ dependencies = [
 
 [[package]]
 name = "multibit-cli"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "clap",
  "interprocess",
@@ -2387,7 +2387,7 @@ dependencies = [
 
 [[package]]
 name = "multibit-clipboard"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "arboard",
  "multibit-config",
@@ -2399,7 +2399,7 @@ dependencies = [
 
 [[package]]
 name = "multibit-config"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "multibit-layout",
  "serde",
@@ -2410,7 +2410,7 @@ dependencies = [
 
 [[package]]
 name = "multibit-core"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "libc",
  "multibit-awake",
@@ -2436,7 +2436,7 @@ dependencies = [
 
 [[package]]
 name = "multibit-daemon"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "interprocess",
  "multibit-config",
@@ -2448,7 +2448,7 @@ dependencies = [
 
 [[package]]
 name = "multibit-downloads"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "futures-util",
  "librqbit",
@@ -2467,7 +2467,7 @@ dependencies = [
 
 [[package]]
 name = "multibit-eq"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "base64 0.22.1",
  "cpal",
@@ -2486,7 +2486,7 @@ dependencies = [
 
 [[package]]
 name = "multibit-keyboard"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "multibit-config",
  "multibit-platform",
@@ -2499,14 +2499,14 @@ dependencies = [
 
 [[package]]
 name = "multibit-layout"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "multibit-mouse"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "accessibility-sys",
  "core-foundation",
@@ -2525,7 +2525,7 @@ dependencies = [
 
 [[package]]
 name = "multibit-platform"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "accessibility-sys",
  "block2",
@@ -2543,7 +2543,7 @@ dependencies = [
 
 [[package]]
 name = "multibit-ports"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "libc",
  "listeners",
@@ -2555,7 +2555,7 @@ dependencies = [
 
 [[package]]
 name = "multibit-stats"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "nvml-wrapper",
  "serde",
@@ -2568,7 +2568,7 @@ dependencies = [
 
 [[package]]
 name = "multibit-tiling"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "multibit-layout",
  "serde",
@@ -2577,7 +2577,7 @@ dependencies = [
 
 [[package]]
 name = "multibit-update"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "libc",
  "multibit-config",
@@ -2592,7 +2592,7 @@ dependencies = [
 
 [[package]]
 name = "multibit-wallpaper"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "fastrand",
  "libc",

@@ -8,6 +8,10 @@ All notable fixes and feature changes to MultiBit are documented here.
 
 ## 2026-11-29
 
+### chore(release): 0.0.4
+
+**What:** Version bump to 0.0.4. Contains the fix for `multibit update apply` leaving a running app behind (see below). 0.0.3 installs reach 0.0.4 through the Updates card in Settings, which was not affected; the CLI `apply` of 0.0.3 can leave the old app running, so quit it first.
+
 ### fix(update): `multibit update apply` stops the running app too
 
 **What:** `update.apply` without `ui_pid` (the CLI) stopped only the daemon, so a running app survived the swap and `open` re-activated the old process. The daemon now also stops every running `multibit-ui` of the bundle being replaced.
