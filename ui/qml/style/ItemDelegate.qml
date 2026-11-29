@@ -25,7 +25,7 @@ T.ItemDelegate {
     }
     background: Rectangle {
         implicitHeight: 34
-        color: control.down ? Theme.bg3 : control.highlighted ? Theme.bg2 : control.hovered ? Theme.bg2 : "transparent"
+        color: control.down ? Theme.bg3 : control.highlighted ? Theme.brandSoft : control.hovered ? Theme.bg2 : "transparent"
         Rectangle {
             visible: control.highlighted
             width: 2

@@ -10,7 +10,7 @@ static inline NSColor *hex(uint32_t rgb, CGFloat a) {
     return [NSColor colorWithSRGBRed:((rgb >> 16) & 255) / 255.0 green:((rgb >> 8) & 255) / 255.0
                                 blue:(rgb & 255) / 255.0 alpha:a];
 }
-static inline NSColor *amber(void) { return hex(0xffb224, 1); }
+static inline NSColor *amber(void) { return hex(0xffb547, 1); }
 static inline NSColor *warmWhite(void) { return hex(0xf2ede4, 1); }
 static inline NSColor *dimText(void) { return hex(0xf2ede4, 0.55); }
 

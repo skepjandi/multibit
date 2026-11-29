@@ -8,6 +8,12 @@ All notable fixes and feature changes to MultiBit are documented here.
 
 ## 2026-11-30
 
+### feat(ui): colors taken from the logo
+
+**What:** The app palette now follows the logo: surfaces are graphite with an indigo cast, the selected rail row is tinted with the logo's indigo (`#2b2a6f`), the accent is the logo's amber (`#ffb547`) and "ok" is its mint (`#7cf0c8`). The menu bar helper's panels use the same amber. All values live in `ui/qml/style/Theme.qml`; `ui/DESIGN.md` updated.
+
+**Verified:** UI builds, Dashboard checked on screen. **Not verified:** the menu bar helper panels, every page's contrast.
+
 ### fix(ui): page content no longer overlaps the banners above it
 
 **What:** After switching pages, the page was moved to y = 0 by its fade-and-rise animation, so the permission and update banners drew on top of the page title. The rise is now a transform and the layout keeps the page below the banners.

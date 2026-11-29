@@ -3,7 +3,7 @@
 @implementation OWPanelRowView
 - (void)drawSelectionInRect:(NSRect)r {
     NSRect b = NSInsetRect(self.bounds, 6, 1);
-    [hex(0xffb224, 0.12) setFill];
+    [hex(0xffb547, 0.12) setFill];
     [[NSBezierPath bezierPathWithRoundedRect:b xRadius:4 yRadius:4] fill];
     [amber() setFill];
     NSRectFill(NSMakeRect(b.origin.x, b.origin.y + 6, 2, b.size.height - 12));
