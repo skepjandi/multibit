@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import OWStyle
 
-// A bordered instrument panel: tiny mono caption with an amber pip, optional right-aligned
+// A bordered instrument panel: tiny mono caption with an accent pip, optional right-aligned
 // `meta` text, then the content.
 Frame {
     id: card

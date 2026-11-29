@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Templates as T
 import OWStyle
 
-// Default: outlined. `highlighted`: solid amber (the one primary action). `flat`: text only.
+// Default: outlined. `highlighted`: solid accent (the one primary action). `flat`: text only.
 T.Button {
     id: control
     implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,

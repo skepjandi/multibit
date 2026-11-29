@@ -8,6 +8,12 @@ All notable fixes and feature changes to MultiBit are documented here.
 
 ## 2026-11-30
 
+### feat(ui): indigo accent instead of amber
+
+**What:** The accent (selection, primary buttons, chart lines, caption pips) is now a light indigo `#8d8cff` from the logo tile; amber looked gold on the dark surfaces. Menu bar helper panels match. Warnings stay orange, "ok" stays mint.
+
+**Verified:** UI builds, pages checked on screen. **Not verified:** the menu bar helper panels (compiled only), contrast on every page.
+
 ### feat(ui): colors taken from the logo
 
 **What:** The app palette now follows the logo: surfaces are graphite with an indigo cast, the selected rail row is tinted with the logo's indigo (`#2b2a6f`), the accent is the logo's amber (`#ffb547`) and "ok" is its mint (`#7cf0c8`). The menu bar helper's panels use the same amber. All values live in `ui/qml/style/Theme.qml`; `ui/DESIGN.md` updated.

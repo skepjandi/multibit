@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 
 // Design tokens for the "instrument panel" look: indigo-tinted graphite ground, cool-white text,
-// the logo's amber as the one accent and its mint for "ok", mono capitals for labels and
+// a light indigo from the logo tile as the one accent and its mint for "ok", mono capitals for labels and
 // readouts. The hues come from the logo (assets/logo/multibit-mark.svg). Every color in the UI
 // comes from here.
 QtObject {
@@ -26,9 +26,9 @@ QtObject {
     readonly property color faint: "#65667f"
     readonly property color muted: dim
 
-    // Signal colors: amber and mint are the logo's.
-    readonly property color accent: "#ffb547"
-    readonly property color accentText: "#1a1100"
+    // Accent is a light tone of the logo's indigo; mint is the logo's.
+    readonly property color accent: "#8d8cff"
+    readonly property color accentText: "#0b0b22"
     readonly property color ok: "#7cf0c8"
     readonly property color warn: "#ff8a3d"
     readonly property color bad: "#ff4d6d"
