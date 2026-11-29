@@ -334,6 +334,9 @@ ApplicationWindow {
                 Layout.fillHeight: true
                 currentIndex: nav.currentIndex
                 onCurrentIndexChanged: reveal.restart()
+                // A transform, not `y`: animating y of a layout item ends at y = 0 and pulls the
+                // page up under the banners above it.
+                transform: Translate { id: rise }
                 Dashboard {}
                 Processes {}
                 Ports {}
@@ -353,7 +356,7 @@ ApplicationWindow {
                 ParallelAnimation {
                     id: reveal
                     NumberAnimation { target: stack; property: "opacity"; from: 0; to: 1; duration: 240; easing.type: Easing.OutCubic }
-                    NumberAnimation { target: stack; property: "y"; from: 10; to: 0; duration: 240; easing.type: Easing.OutCubic }
+                    NumberAnimation { target: rise; property: "y"; from: 10; to: 0; duration: 240; easing.type: Easing.OutCubic }
                 }
             }
 
