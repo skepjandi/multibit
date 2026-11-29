@@ -8,6 +8,10 @@ All notable fixes and feature changes to MultiBit are documented here.
 
 ## 2026-11-30
 
+### chore(release): 0.0.5
+
+**What:** Version bump to 0.0.5. Highlights since 0.0.4: colors taken from the logo with an indigo accent, the banner/page-title overlap fix, and the command-line `update apply` fix shipped in 0.0.4.
+
 ### feat(ui): indigo accent instead of amber
 
 **What:** The accent (selection, primary buttons, chart lines, caption pips) is now a light indigo `#8d8cff` from the logo tile; amber looked gold on the dark surfaces. Menu bar helper panels match. Warnings stay orange, "ok" stays mint.

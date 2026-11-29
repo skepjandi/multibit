@@ -6,7 +6,7 @@
 # GUI note: the Qt app and live-wallpaper renderer are not part of this package.
 set -euo pipefail
 
-VERSION="${VERSION:-0.0.4}"
+VERSION="${VERSION:-0.0.5}"
 TARGET=x86_64-pc-windows-gnu
 OUT="${CARGO_TARGET_DIR:-target}/$TARGET/release"
 NAME="multibit-$VERSION-windows-x86_64"
