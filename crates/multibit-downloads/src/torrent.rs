@@ -109,10 +109,7 @@ fn delete_files(record: &Record) {
         };
         if let Err(e) = std::fs::remove_file(&path) {
             if e.kind() != std::io::ErrorKind::NotFound {
-                eprintln!(
-                    "multibit-downloads: cannot delete {}: {e}",
-                    path.display()
-                );
+                eprintln!("multibit-downloads: cannot delete {}: {e}", path.display());
             }
         }
         if multi {

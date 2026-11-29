@@ -322,9 +322,8 @@ fn remap(action: RemapAction, call: Call) -> Result<Value, String> {
 }
 
 fn parse_id<T: DeserializeOwned>(what: &str, id: &str) -> Result<T, String> {
-    serde_json::from_value(json!(id)).map_err(|_| {
-        format!("unknown {what} `{id}` (see `multibit mouse catalog` for valid ids)")
-    })
+    serde_json::from_value(json!(id))
+        .map_err(|_| format!("unknown {what} `{id}` (see `multibit mouse catalog` for valid ids)"))
 }
 
 fn build_action(args: &ActionArgs) -> Result<Action, String> {
