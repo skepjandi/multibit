@@ -9,7 +9,7 @@
 #   cmake --build build-ui && cmake --build live/build && cmake --build menubar/build && scripts/package-macos.sh
 set -euo pipefail
 
-VERSION="${VERSION:-0.0.2}"
+VERSION="${VERSION:-0.0.3}"
 ARCH="${ARCH:-$(uname -m)}"
 [ "$ARCH" = "arm64" ] || [ "$ARCH" = "x86_64" ] || { echo "unsupported arch $ARCH" >&2; exit 1; }
 RUST_BIN="${RUST_BIN:-${CARGO_TARGET_DIR:-target}/release}"
