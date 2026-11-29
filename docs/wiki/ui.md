@@ -25,6 +25,10 @@ Pages: Dashboard (`stats.snapshot`, `stats.history`, `stats.sensors`, alerts), P
 
 `ui/src/Lifecycle.h` (`lifecycle` in QML): `quit()` and `restart()` (quit, then reopen the bundle). On `aboutToQuit` it stops the daemon that sits next to the app (identified by `ping.pid` / `ping.exe`), waits up to 4 s, then SIGKILLs; a hard exit fires 3 s after `aboutToQuit`. With a tray icon, closing the window hides it (`quitOnLastWindowClosed` off) and activating the app shows it again.
 
+### Updates
+
+`ui/qml/UpdateCard.qml` (top of Settings) polls `update.status` (500 ms while downloading, else 5 s) and drives `update.check`, `update.install`, `update.apply` and `update.set_auto_check`; `Restart to update` passes `lifecycle.pid()` and then `lifecycle.quit()`. `Main.qml` polls every 30 s and shows a banner while a newer version exists. Text and button rules are in `ui/qml/update/UpdateLogic.js` (tested by `ui/tests/tst_update.qml`). See [Updates](./update.md).
+
 ### Onboarding
 
 `ui/qml/Onboarding.qml` is a full-window overlay in `Main.qml` shown the first time `setup.status` says setup was not completed, and on `Api.onboardingRequested(step)` (Settings > Setup, the permissions banner). Steps: welcome, permissions (`permissions.status` polled every 1.5 s, `permissions.request`, `permissions.open_settings`; skipped when the OS lists none), done (`setup.complete`). `Main.qml` shows a banner while required permissions are missing. See [Onboarding](./onboarding.md).

@@ -75,6 +75,8 @@ qt_add_qml_module(multibit-ui
         qml/Wallpapers.qml
         qml/Cleaner.qml
         qml/Settings.qml
+        qml/UpdateCard.qml
+        qml/update/UpdateLogic.js
         qml/MenuBarPage.qml
         qml/Awake.qml
         qml/awake/AwakeConditionRow.qml

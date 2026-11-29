@@ -25,6 +25,7 @@ multibit-keyboard = { path = "crates/multibit-keyboard" }
 multibit-tiling = { path = "crates/multibit-tiling" }
 multibit-awake = { path = "crates/multibit-awake" }
 multibit-eq = { path = "crates/multibit-eq" }
+multibit-update = { path = "crates/multibit-update" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
