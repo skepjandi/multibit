@@ -688,10 +688,7 @@ fn delete_path(path: &Path) {
     };
     if let Err(e) = result {
         if e.kind() != std::io::ErrorKind::NotFound {
-            eprintln!(
-                "multibit-downloads: cannot delete {}: {e}",
-                path.display()
-            );
+            eprintln!("multibit-downloads: cannot delete {}: {e}", path.display());
         }
     }
 }

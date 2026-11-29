@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import OWStyle
 import "onboarding/OnboardingLogic.js" as L
+import "update/UpdateLogic.js" as UpdateLogic
 
 ApplicationWindow {
     id: root
@@ -41,6 +42,10 @@ ApplicationWindow {
     ]
     property string toast: ""
     readonly property bool tilingOn: !!(tilingState.result && tilingState.result.enabled)
+
+    DaemonPoll { id: updateState; method: "update.status"; interval: 30000; active: daemon.connected }
+    readonly property int settingsPage: pages.indexOf(qsTr("Settings"))
+    readonly property string updateBanner: UpdateLogic.bannerText(updateState.result)
 
     DaemonPoll { id: tilingState; method: "tiling.status"; interval: 3000; active: daemon.connected }
     DaemonPoll { id: setupState; method: "setup.status"; interval: 3000; active: daemon.connected && !root.setupChecked }
@@ -290,6 +295,35 @@ ApplicationWindow {
                         text: qsTr("Review")
                         Accessible.name: qsTr("Review permissions")
                         onClicked: onboarding.show(1)
+                    }
+                }
+            }
+
+            Rectangle {
+                visible: daemon.connected && root.updateBanner !== "" && nav.currentIndex !== root.settingsPage
+                Layout.fillWidth: true
+                implicitHeight: updateRow.implicitHeight + 20
+                color: Qt.alpha(Theme.accent, 0.12)
+                Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Qt.alpha(Theme.accent, 0.5) }
+                RowLayout {
+                    id: updateRow
+                    anchors.fill: parent
+                    anchors.margins: 10
+                    anchors.leftMargin: 28
+                    anchors.rightMargin: 28
+                    spacing: 12
+                    Text {
+                        Layout.fillWidth: true
+                        wrapMode: Text.Wrap
+                        font.family: Theme.mono
+                        font.pixelSize: 12
+                        color: Theme.accent
+                        text: root.updateBanner
+                    }
+                    Button {
+                        text: qsTr("View")
+                        Accessible.name: qsTr("View the update")
+                        onClicked: nav.currentIndex = root.settingsPage
                     }
                 }
             }

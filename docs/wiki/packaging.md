@@ -24,7 +24,7 @@ Versions: the Rust workspace (`Cargo.toml`), `ui/CMakeLists.txt` and `live/CMake
 - **No Windows or Linux GUI and no live-wallpaper renderer on those OSes in 0.0.1.** A full Linux Qt bundle was attempted but not produced: `rustc` segfaults under qemu amd64 emulation (no Rosetta in the podman VM) and the Qt toolchain needs ~15 GB of build space, which exhausted the build machine's disk. The right fix is CI runners (or a real x86_64 host) rather than emulation.
 - `macdeployqt` over-deploys plugins; the script prunes ones whose framework is missing (virtual keyboard, PDF, 3D scene plugins). The bundle is ~150 MB.
 - The app starts `multibitd` (found next to its executable) if none answers; quitting the app leaves the daemon running. Set `MULTIBIT_NO_AUTOSTART=1` to disable.
-- CI (`.github/workflows/ci.yml`) builds all three OSes but could not run when this release was cut (account billing); a release workflow does not exist yet.
+- CI (`.github/workflows/ci.yml`) builds all three OSes but could not run when this release was cut (account billing); a release workflow does not exist yet. Releases are built by hand with the scripts above and attached with `gh release create`; the in-app updater ([Updates](./update.md)) depends on the macOS file names `MultiBit-<version>-macos-<arch>.dmg` and `.sha256`.
 
 ## Licences shipped
 

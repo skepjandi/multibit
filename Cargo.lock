@@ -2426,6 +2426,7 @@ dependencies = [
  "multibit-ports",
  "multibit-stats",
  "multibit-tiling",
+ "multibit-update",
  "multibit-wallpaper",
  "serde",
  "serde_json",
@@ -2572,6 +2573,20 @@ dependencies = [
  "multibit-layout",
  "serde",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "multibit-update"
+version = "0.0.2"
+dependencies = [
+ "libc",
+ "multibit-config",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "thiserror 2.0.21",
+ "ureq",
 ]
 
 [[package]]

@@ -124,6 +124,8 @@ ScrollView {
                 }
             }
 
+            UpdateCard {}
+
             Card {
                 title: qsTr("Configuration")
                 meta: qsTr("effective, read-only")

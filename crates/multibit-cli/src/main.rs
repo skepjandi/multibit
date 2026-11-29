@@ -10,6 +10,7 @@ use std::process::ExitCode;
 
 mod eq;
 mod mouse;
+mod update;
 
 #[derive(Parser)]
 #[command(name = "multibit", version, about = "Control the multibit daemon")]
@@ -118,6 +119,11 @@ enum Command {
     Setup {
         #[command(subcommand)]
         action: Option<SetupAction>,
+    },
+    /// Check for a newer release and install it (macOS app only; elsewhere check only)
+    Update {
+        #[command(subcommand)]
+        action: Option<update::UpdateAction>,
     },
 }
 
@@ -1286,6 +1292,10 @@ fn main() -> ExitCode {
             permissions_request(action.unwrap_or(PermissionsAction::Status))
         }
         Command::Setup { action } => setup_request(action.unwrap_or(SetupAction::Status)),
+        Command::Update { action } => {
+            let action = action.unwrap_or(update::UpdateAction::Status);
+            return finish(update::run(action, &call));
+        }
         Command::Mouse { action } => {
             let action = action.unwrap_or(mouse::MouseAction::Status);
             return finish(mouse::run(action, &call));

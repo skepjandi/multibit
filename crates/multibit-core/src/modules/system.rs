@@ -126,8 +126,7 @@ impl Module for System {
                     .ok_or("params.priority must be one of low, normal, high")?;
                 let priority = Priority::parse(name)
                     .ok_or_else(|| format!("unknown priority: {name} (low, normal, high)"))?;
-                multibit_ports::process::set_priority(pid, priority)
-                    .map_err(|e| e.to_string())?;
+                multibit_ports::process::set_priority(pid, priority).map_err(|e| e.to_string())?;
                 Ok(Value::Null)
             })(),
             "ports.find" => (|| {

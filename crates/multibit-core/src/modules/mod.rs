@@ -12,6 +12,7 @@ pub mod menubar;
 pub mod mouse;
 pub mod setup;
 pub mod system;
+pub mod update;
 pub mod wallpaper;
 
 pub trait Module: Send + Sync {
@@ -35,5 +36,6 @@ pub fn all() -> Vec<Box<dyn Module>> {
         Box::new(cleaner::Cleaner::new()),
         Box::new(mouse::Mouse::new()),
         Box::new(setup::Setup::new()),
+        Box::new(update::Update::new()),
     ]
 }

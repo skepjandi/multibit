@@ -586,9 +586,7 @@ mod unix {
             let helper = (self.locator)();
             let error = self.lock().gave_up.clone().or_else(|| {
                 helper.is_none().then(|| {
-                    format!(
-                        "{HELPER_NAME} not found next to multibitd, in ../Resources or on PATH"
-                    )
+                    format!("{HELPER_NAME} not found next to multibitd, in ../Resources or on PATH")
                 })
             });
             json!({

@@ -8,6 +8,12 @@ All notable fixes and feature changes to MultiBit are documented here.
 
 ## 2026-11-29
 
+### feat(update): check for and install new releases from the app
+
+**What:** New crate `multibit-update`, `update.*` methods, `multibit update ...` and an Updates card in Settings (plus a banner when a newer version exists). The daemon checks GitHub's latest release once a day (switchable) or on request. *Download and install* fetches `MultiBit-<version>-macos-<arch>.dmg` over HTTPS from GitHub hosts only, requires the published SHA-256 (release API digest or the `.sha256` file), mounts it, copies the app beside the installed one and checks its signature, bundle identifier and version. *Restart to update* then quits the app and daemon and a detached script swaps the bundle in and reopens it, restoring the old bundle if the swap fails. Install works for `MultiBit.app` in a writable folder; other installs and OSes get the check and a link to the release page. See `docs/wiki/update.md`.
+
+**Verified:** unit tests for version ordering, release/asset selection, the host allow-list, checksum parsing, status and settings; on macOS a real DMG staged and verified (wrong version and foreign bundle id refused, staged copy removed) and the swap script run for success and for rollback; CLI install/apply flow against a scripted daemon; QML logic tests; live `update.check` against the real repository. **Not verified:** the download of a real release and the restart into it inside the Qt app (needs a release newer than the running app; checked after release, see the PR), the Updates card on screen, non-macOS builds of the stub.
+
 ### fix(ui): use the current logo in the sidebar
 
 Replaced the old four-tile sidebar glyph with the bundled MultiBit icon and updated the menu bar logo toggle to match its pane layout.

@@ -24,6 +24,7 @@ multibit-cleaner.workspace = true
 multibit-awake.workspace = true
 multibit-eq.workspace = true
 multibit-mouse.workspace = true
+multibit-update.workspace = true
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

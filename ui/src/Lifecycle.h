@@ -40,6 +40,9 @@ public:
     // Quit the app and the daemon that belongs to it.
     Q_INVOKABLE void quit() { QCoreApplication::quit(); }
 
+    // This process's id; the updater waits for it to exit before replacing the app.
+    Q_INVOKABLE qint64 pid() const { return QCoreApplication::applicationPid(); }
+
     // Quit, then open the app again. Used when a permission only applies to a new process.
     Q_INVOKABLE void restart()
     {
