@@ -55,6 +55,9 @@ cmake -S ui -B build-ui -DCMAKE_PREFIX_PATH=<qt prefix> && cmake --build build-u
 - Tests must be deterministic and must not depend on what happens to be running on the host (no assertions on specific processes, ports or windows other than ones the test creates itself).
 - Do not use screenshots or LLM visual inspection as test evidence. Verify behavior programmatically; leave manual UI testing to the user and state clearly what remains unverified in the PR.
 - OS-specific code (`#[cfg(target_os = ...)]`) must compile-check on its OS in CI. If you cannot run it locally, say so in the PR instead of claiming it works.
+- For macOS integration and UI testing, prefer a lightweight macOS VM on Apple hardware, with an interactive desktop the user can open and use as well as the agent. Keep the VM and its data persistent between sessions; share only the test worktree or build artifacts needed for the task.
+- Tell the user how to open the VM and which build was tested. Do not assume a VM is installed or claim VM coverage without running the test there; if it is unavailable, report that and the environment actually used. A VM does not replace checks requiring real hardware or macOS permissions.
+- Never reset, delete, or change access to a shared VM without the user's permission; do not expose its desktop or files to the network without explicit authorization.
 
 ## Self-Documenting Code
 

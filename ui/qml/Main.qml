@@ -100,22 +100,17 @@ ApplicationWindow {
                 anchors.fill: parent
                 spacing: 0
 
-                // Wordmark: a 2x2 tiled-window glyph, one tile lit.
+                // Wordmark.
                 RowLayout {
                     Layout.leftMargin: 22
                     Layout.topMargin: 26
                     Layout.bottomMargin: 26
                     spacing: 12
-                    Grid {
-                        columns: 2
-                        spacing: 3
-                        Repeater {
-                            model: 4
-                            delegate: Rectangle {
-                                width: 9; height: 9
-                                color: index === 3 ? Theme.accent : Theme.line2
-                            }
-                        }
+                    Image {
+                        Layout.preferredWidth: 32
+                        Layout.preferredHeight: 32
+                        source: "qrc:/qt/qml/MultiBit/qml/icons/multibit-256.png"
+                        fillMode: Image.PreserveAspectFit
                     }
                     ColumnLayout {
                         spacing: 1
