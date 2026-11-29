@@ -15,7 +15,7 @@ AppKit needs a main-thread run loop, which the daemon does not have, so the work
 
 ## How hiding works (public API only)
 
-Two or three NSStatusItems act as control items ("dividers"). A divider's `length` is set to a very large value to push every item to its left off the edge of the screen (hidden) and back to a small width to reveal them. Three sections result: *visible* (right of the toggle icon), *hidden* (between the dividers) and *always hidden* (left of the second divider). Item order is persisted by macOS (`autosaveName` positions); the user rearranges items with Cmd-drag, or with `menubar.move`, which synthesizes that same drag with Quartz events.
+Two or three NSStatusItems act as control items ("dividers"). A divider's `length` is set to a very large value to push every item to its left off the edge of the screen (hidden) and back to a small width to reveal them. Three sections result: *visible* (right of the toggle icon), *hidden* (between the dividers) and *always hidden* (left of the second divider). Item order is persisted by macOS (`autosaveName` positions); the user rearranges items with Cmd-drag. MultiBit never moves or drives the pointer, so `menubar.move` only validates the request and returns an error telling the user where to Cmd-drag the item.
 
 ## Methods
 
@@ -30,9 +30,10 @@ All params and results are JSON objects. Section names: `"visible"`, `"hidden"`,
 | `menubar.items` | `{section?, include_own?: false}` | `[Item]` in left-to-right order per display |
 | `menubar.item_image` | `{id}` | `{png_base64, width, height, scale}`; error `screen recording permission required` when denied |
 | `menubar.move` | `{id, section, before?: id, after?: id}` | `{item: Item}` |
-| `menubar.click` | `{id, button?: "left"\|"right"}` | `null` (reveals the item if hidden, clicks it, rehides per settings) |
+| `menubar.click` | `{id, button?: "left"\|"right"}` | `null` (reveals the item if hidden, performs its AX press / show-menu action, rehides per settings; never moves the pointer, fails if the item has no AX action) |
 | `menubar.search` | `{query}` | `[Item]` (case-insensitive match on owner, title) |
 | `menubar.search.show` / `menubar.search.hide` | none | `null` (native search panel) |
+| `menubar.clipboard.toggle` | none | `null` (clipboard history popup, see [Clipboard](./clipboard.md); bound to `shift+super+c` by default) |
 | `menubar.bar.show` / `menubar.bar.hide` / `menubar.bar.toggle` | `{section?}` | `{visible}` (the separate bar that shows hidden items under the menu bar) |
 | `menubar.divider_icons.toggle` | none | `{visible}` |
 | `menubar.app_menus.toggle` | none | `{hidden}` |
@@ -84,7 +85,7 @@ Opening the Menu Bar page does not start the helper unless it already runs. A st
 | Hiding, showing, dividers, hover/click/scroll triggers, auto-rehide, appearance, spacing, login item | none |
 | Item list, names, positions | Screen Recording for window titles (owner and frame work without it) |
 | Item images (layout editor, bar), search by title | Screen Recording |
-| `menubar.move`, `menubar.click`, bar item clicks | Accessibility (synthesized Quartz events) |
+| `menubar.click`, bar item clicks | Accessibility (AX press / show-menu only; the pointer is never moved). `menubar.move` needs nothing: it answers with the Cmd-drag the user must do by hand |
 
 ## Status (v0.0.1 work)
 
@@ -101,7 +102,7 @@ Everything in the method table is implemented. Verified on macOS 26 / Apple sili
 
 **Not verified (needs hardware or input this Mac could not provide):**
 
-- Cmd-drag **move** and the **synthesized-click** fallback against a visible item (see Limits: the bar here is full).
+- Clicking items that expose no AX press / show-menu action (they now fail with an error instead of a synthesized click).
 - **Hover, click-on-empty-bar and scroll triggers**, auto-rehide timing and app-menu hiding (they need real pointer input; compiled and reviewed only).
 - **Multiple displays**, an always-visible (non auto-hidden) menu bar, full-screen Spaces.
 - A **real spacing apply** and a **real login item** (dry-run only), because both restart or install things on the user's machine.

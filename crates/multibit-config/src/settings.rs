@@ -443,6 +443,7 @@ fn default_float_rules() -> Vec<FloatRule> {
 /// | `alt+minus` / `alt+equal` | shrink / grow the main pane |
 /// | `alt+shift+b` | balance (reset ratio) |
 /// | `alt+shift+e` | enable/disable tiling |
+/// | `shift+super+c` | macOS only: clipboard history popup (`menubar.clipboard.toggle`) |
 pub fn default_hotkeys() -> Vec<HotkeyEntry> {
     let mut out = Vec::new();
     let mut add = |chord: &str, method: &str, params: Value| {
@@ -519,6 +520,10 @@ pub fn default_hotkeys() -> Vec<HotkeyEntry> {
     );
     add("alt+shift+b", "tiling.balance", Value::Null);
     add("alt+shift+e", "tiling.toggle_enabled", Value::Null);
+    // The popup lives in the macOS menu bar helper; other OSes have no such method.
+    if cfg!(target_os = "macos") {
+        add("shift+super+c", "menubar.clipboard.toggle", Value::Null);
+    }
     out
 }
 
@@ -674,8 +679,10 @@ mod tests {
             serde_json::json!({ "section": "hidden" })
         );
         assert_eq!(find("alt+shift+s").action.method, "menubar.search.show");
+        // The only default menu bar binding is the clipboard popup, and only on macOS.
         assert!(default_hotkeys()
             .iter()
-            .all(|e| !e.action.method.starts_with("menubar.")));
+            .filter(|e| e.action.method.starts_with("menubar."))
+            .all(|e| cfg!(target_os = "macos") && e.action.method == "menubar.clipboard.toggle"));
     }
 }
