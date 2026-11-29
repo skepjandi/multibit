@@ -51,14 +51,13 @@ static NSImage *ToggleIcon(NSString *kind, BOOL expanded) {
             [[NSColor.blackColor colorWithAlphaComponent:a] set];
             for (int i = 0; i < 3; i++) [[NSBezierPath bezierPathWithOvalInRect:NSMakeRect(2.7 + i * 5, 7.2, 3.6, 3.6)] fill];
         } else if ([kind isEqualToString:@"logo"]) {
-            // 2x2 tiles; the accented tile moves when the section is expanded.
-            for (int i = 0; i < 4; i++) {
-                int col = i % 2, row = i / 2;
-                BOOL accent = expanded ? (i == 3) : (i == 0);
-                [[NSColor.blackColor colorWithAlphaComponent:accent ? 1.0 : 0.4] set];
-                NSRect t = NSMakeRect(3.5 + col * 6, 3.5 + row * 6, 5, 5);
-                [[NSBezierPath bezierPathWithRoundedRect:t xRadius:1.3 yRadius:1.3] fill];
-            }
+            // The logo's window panes, rendered as a monochrome menu bar template.
+            [[NSBezierPath bezierPathWithRoundedRect:NSMakeRect(4, 4, 4, 10) xRadius:1.2 yRadius:1.2] fill];
+            [[NSColor.blackColor colorWithAlphaComponent:expanded ? 0.5 : 1.0] set];
+            [[NSBezierPath bezierPathWithRoundedRect:NSMakeRect(9, 9.5, 5, 4.5) xRadius:1.2 yRadius:1.2] fill];
+            [NSColor.blackColor set];
+            [[NSBezierPath bezierPathWithRoundedRect:NSMakeRect(9, 4, 2, 4.5) xRadius:1 yRadius:1] fill];
+            [[NSBezierPath bezierPathWithRoundedRect:NSMakeRect(12, 4, 2, 4.5) xRadius:1 yRadius:1] fill];
         } else {   // chevron: points left (reveal leftwards) when collapsed
             NSBezierPath *p = [NSBezierPath bezierPath];
             CGFloat a = expanded ? 7 : 11, b = expanded ? 11 : 7;

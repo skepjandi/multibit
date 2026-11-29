@@ -8,6 +8,10 @@ All notable fixes and feature changes to MultiBit are documented here.
 
 ## 2026-11-29
 
+### fix(ui): use the current logo in the sidebar
+
+Replaced the old four-tile sidebar glyph with the bundled MultiBit icon and updated the menu bar logo toggle to match its pane layout.
+
 ### feat(clipboard): Maccy-style quick-access popup (macOS)
 
 **What:** Shift+Cmd+C (default hotkey, `menubar.clipboard.toggle`) opens a native panel over the current app listing the clipboard history. Type to filter, Return or Cmd+1..9 pastes (copy + Cmd+V key event), Option+Return copies only, Cmd+P pins, Cmd+Delete removes. Never touches the pointer. Panel chrome moved to a shared `PanelKit` used by the search panel too. See `docs/wiki/clipboard.md`.
