@@ -5,7 +5,7 @@
 #import "Registry.h"
 
 // Spotlight-style panel listing every menu bar item; typing filters, Return clicks the selection.
-// Look follows ui/DESIGN.md: graphite surface, one amber accent, mono letter-spaced captions.
+// Look follows ui/DESIGN.md: graphite surface, one indigo accent, mono letter-spaced captions.
 
 static const CGFloat kWidth = 640, kFieldH = 52, kRowH = 44, kMaxRows = 8;
 
@@ -179,7 +179,7 @@ static NSString *sectionTag(OWSection s) {
     [_panel orderFrontRegardless];
     [_panel makeKeyWindow];
     [_panel makeFirstResponder:_field];
-    ((NSTextView *)_field.currentEditor).insertionPointColor = amber();
+    ((NSTextView *)_field.currentEditor).insertionPointColor = accent();
     _visible = YES;
 }
 

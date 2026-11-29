@@ -4,7 +4,7 @@
 square-ish corners (2 px), data first. Nothing decorative that is not also information.
 
 **Color.** `Theme.bg0..bg3` graphite surfaces with the logo's indigo cast (`Theme.brand` `#2b2a6f` marks the selected rail row), `Theme.line/line2` hairlines. Warm-white text
-(`Theme.text`), `Theme.dim`, `Theme.faint`. One accent, the logo's amber `#ffb547` (selection, the primary
+(`Theme.text`), `Theme.dim`, `Theme.faint`. One accent, a light indigo `#8d8cff` (the logo tile's hue) (selection, the primary
 action, the live series). Status only: `ok` the logo's mint `#7cf0c8`, `warn` orange, `bad` red. Never use the
 accent for status and never use status colors for decoration.
 

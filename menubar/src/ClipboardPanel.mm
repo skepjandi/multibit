@@ -46,7 +46,7 @@ static NSAttributedString *caption(NSString *s, NSColor *color) {
     NSString *preview = [entry[@"preview"] isKindOfClass:NSString.class] ? entry[@"preview"] : @"";
     _title.stringValue = OWClipboardPreviewLine(preview);
     BOOL pinned = [entry[@"pinned"] boolValue];
-    _pin.attributedStringValue = caption(pinned ? @"PIN" : @"", amber());
+    _pin.attributedStringValue = caption(pinned ? @"PIN" : @"", accent());
     _key.attributedStringValue = caption(row < 9 ? [NSString stringWithFormat:@"\u2318%ld", (long)row + 1] : @"",
                                          hex(0xf2ede4, 0.4));
     [self setNeedsLayout:YES];
@@ -164,7 +164,7 @@ static NSAttributedString *caption(NSString *s, NSColor *color) {
     [_panel orderFrontRegardless];
     [_panel makeKeyWindow];
     [_panel makeFirstResponder:_field];
-    ((NSTextView *)_field.currentEditor).insertionPointColor = amber();
+    ((NSTextView *)_field.currentEditor).insertionPointColor = accent();
     _visible = YES;
 }
 

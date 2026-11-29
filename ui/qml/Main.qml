@@ -148,7 +148,7 @@ ApplicationWindow {
                     Accessible.role: Accessible.PageTabList
                     Accessible.name: qsTr("Navigation")
 
-                    // The amber marker slides to the current row.
+                    // The accent marker slides to the current row.
                     highlightFollowsCurrentItem: false
                     Rectangle {
                         parent: nav.contentItem

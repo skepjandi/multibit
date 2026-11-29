@@ -4,13 +4,13 @@
 NS_ASSUME_NONNULL_BEGIN
 
 // Shared look and key routing for the helper's Spotlight-style panels (search, clipboard).
-// Look follows ui/DESIGN.md: graphite surface, one amber accent, mono letter-spaced captions.
+// Look follows ui/DESIGN.md: graphite surface, one indigo accent, mono letter-spaced captions.
 
 static inline NSColor *hex(uint32_t rgb, CGFloat a) {
     return [NSColor colorWithSRGBRed:((rgb >> 16) & 255) / 255.0 green:((rgb >> 8) & 255) / 255.0
                                 blue:(rgb & 255) / 255.0 alpha:a];
 }
-static inline NSColor *amber(void) { return hex(0xffb547, 1); }
+static inline NSColor *accent(void) { return hex(0x8d8cff, 1); }
 static inline NSColor *warmWhite(void) { return hex(0xf2ede4, 1); }
 static inline NSColor *dimText(void) { return hex(0xf2ede4, 0.55); }
 
@@ -23,7 +23,7 @@ static inline NSFont *sansFont(CGFloat size, NSFontWeight w) {
     return f ?: [NSFont systemFontOfSize:size weight:w];
 }
 
-// Table row with the amber selection bar.
+// Table row with the accent selection bar.
 @interface OWPanelRowView : NSTableRowView @end
 
 // Borderless key-capable panel that never activates the helper; key-downs go to `onKey` first
