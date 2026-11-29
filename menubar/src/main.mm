@@ -1,5 +1,6 @@
 #import <Cocoa/Cocoa.h>
 #import "Appearance.h"
+#import "ClipboardPanel.h"
 #import "IceBar.h"
 #import "Items.h"
 #import "LoginItem.h"
@@ -44,6 +45,7 @@ int main(int argc, const char *argv[]) {
         OWAppearanceInstall();
         OWBarInstall();
         OWSearchPanelInstall();
+        OWClipboardPanelInstall();
         OWServerStart();   // last: only accept requests once every method is registered
 
         [app run];

@@ -70,7 +70,7 @@ System Preferences). Any daemon method can be bound.
 Default hotkeys (alt based, i3/AeroSpace-like): `alt+h/j/k/l` focus, `alt+shift+h/j/k/l` swap,
 `alt+1..0` workspace 1..10, `alt+shift+1..0` move to workspace, `alt+comma/period` focus display
 left/right, `alt+shift+comma/period` move to display, `alt+slash` cycle layout, `alt+shift+space`
-toggle float, `alt+minus/equal` resize, `alt+shift+b` balance, `alt+shift+e` toggle tiling.
+toggle float, `alt+minus/equal` resize, `alt+shift+b` balance, `alt+shift+e` toggle tiling. On macOS also `shift+super+c` (Shift+Cmd+C): clipboard history popup, see [Clipboard](./clipboard.md).
 
 ## Global hotkeys
 

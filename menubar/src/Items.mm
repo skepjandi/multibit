@@ -291,9 +291,7 @@ static OWMenuBarItem *FreshItem(OWMenuBarItem *old) {
 
 #pragma mark - Capture
 
-static CGPoint CursorPosition(void);
 static CGFloat DisplayTopY(OWMenuBarItem *item);
-static OWMenuBarItem *RevealMenuBar(OWMenuBarItem *item);
 
 // Reason strings are the protocol errors.
 static CGImageRef CaptureWindowImage(OWMenuBarItem *item, CGFloat *scale, NSString **error) {
@@ -361,48 +359,9 @@ NSDictionary *OWItemImagePayload(OWMenuBarItem *item, NSString **error) {
              @"height": @(CGImageGetHeight(cg)), @"scale": @(scale)};
 }
 
-#pragma mark - Event synthesis
-
-static CGPoint CursorPosition(void) {
-    CGEventRef e = CGEventCreate(NULL);
-    CGPoint p = CGEventGetLocation(e);
-    CFRelease(e);
-    return p;
-}
-
-static void PostMouse(CGEventType type, CGPoint p, CGMouseButton button, CGEventFlags flags, int64_t clickState, CGPoint delta) {
-    CGEventRef e = CGEventCreateMouseEvent(NULL, type, p, button);
-    if (!e) return;
-    CGEventSetFlags(e, flags);
-    if (clickState) CGEventSetIntegerValueField(e, kCGMouseEventClickState, clickState);
-    CGEventSetIntegerValueField(e, kCGMouseEventDeltaX, (int64_t)delta.x);
-    CGEventSetIntegerValueField(e, kCGMouseEventDeltaY, (int64_t)delta.y);
-    CGEventPost(kCGHIDEventTap, e);
-    CFRelease(e);
-}
+#pragma mark - Auto-hidden menu bar
 
 static CGFloat DisplayTopY(OWMenuBarItem *item) { return CGDisplayBounds(item.display).origin.y; }
-
-// With "automatically hide the menu bar" the status item windows sit above the screen until the
-// cursor touches the top edge. Returns the refreshed item once its window is on the bar.
-static OWMenuBarItem *RevealMenuBar(OWMenuBarItem *item) {
-    CGFloat top = DisplayTopY(item);
-    OWMenuBarItem *cur = FreshItem(item);
-    if (!cur) return nil;
-    if (cur.frame.origin.y >= top - 1) return cur;
-    CGRect db = CGDisplayBounds(cur.display);
-    CGFloat x = CGRectGetMidX(cur.frame);
-    if (x < db.origin.x || x >= CGRectGetMaxX(db)) x = CGRectGetMidX(db);
-    __block OWMenuBarItem *result = nil;
-    PumpUntil(1.8, ^BOOL{
-        PostMouse(kCGEventMouseMoved, CGPointMake(x, top + 1), kCGMouseButtonLeft, 0, 0, CGPointZero);
-        Pause(0.12);
-        OWMenuBarItem *f = FreshItem(item);
-        if (f && f.frame.origin.y >= top - 1) { result = f; return YES; }
-        return NO;
-    });
-    return result;
-}
 
 #pragma mark - Sections handling shared by click and move
 
@@ -481,23 +440,11 @@ static NSString *ClickSync(OWMenuBarItem *item, BOOL right) {
     if (!RevealItem(cur, &changed)) { Restore(changed, cur.pid); return @"item did not become visible"; }
     cur = FreshItem(item);
     if (!cur) { Restore(changed, item.pid); return @"item no longer exists"; }
-    BOOL ok = !right && AXPerform(cur, right);
-    if (!ok && cur.hiddenBySystem) { Restore(changed, cur.pid); return @"item is hidden by the system (no room left of the notch)"; }
-    if (!ok) {
-        OWMenuBarItem *shown = RevealMenuBar(cur);
-        if (!shown) { Restore(changed, cur.pid); return @"menu bar did not appear"; }
-        CGPoint saved = CursorPosition();
-        CGPoint c = CGPointMake(CGRectGetMidX(shown.frame), CGRectGetMidY(shown.frame));
-        CGMouseButton btn = right ? kCGMouseButtonRight : kCGMouseButtonLeft;
-        CGEventType down = right ? kCGEventRightMouseDown : kCGEventLeftMouseDown;
-        CGEventType up = right ? kCGEventRightMouseUp : kCGEventLeftMouseUp;
-        PostMouse(kCGEventMouseMoved, c, btn, 0, 0, CGPointZero);
-        Pause(0.08);
-        PostMouse(down, c, btn, 0, 1, CGPointZero);
-        Pause(0.05);
-        PostMouse(up, c, btn, 0, 1, CGPointZero);
-        Pause(0.1);
-        CGWarpMouseCursorPosition(saved);
+    // Accessibility only: a synthesized click would take over the user's pointer.
+    if (!AXPerform(cur, right)) {
+        Restore(changed, cur.pid);
+        return cur.hiddenBySystem ? @"item is hidden by the system (no room left of the notch)"
+                                  : @"item does not support the accessibility action (the pointer is never moved to click it)";
     }
     InvalidateCache();
     Restore(changed, cur.pid);
@@ -514,105 +461,21 @@ void OWClickItem(OWMenuBarItem *item, BOOL rightButton, void (^done)(NSString *)
 
 #pragma mark - Move
 
-static NSInteger IndexOf(NSArray<OWMenuBarItem *> *list, OWMenuBarItem *item) {
-    for (NSUInteger i = 0; i < list.count; i++) if (list[i].windowID == item.windowID) return (NSInteger)i;
-    return -1;
-}
-
-static BOOL MoveSatisfied(OWMenuBarItem *cur, OWSection section, OWMenuBarItem *before, OWMenuBarItem *after) {
-    NSArray *list = AllItems();
-    NSInteger i = IndexOf(list, cur);
-    if (i < 0 || cur.section != section) return NO;
-    if (before) { NSInteger b = IndexOf(list, FreshItem(before)); if (b != i + 1) return NO; }
-    if (after) { NSInteger a = IndexOf(list, FreshItem(after)); if (a != i - 1) return NO; }
-    return YES;
-}
-
-static void Drag(CGPoint from, CGPoint to) {
-    const CGEventFlags cmd = kCGEventFlagMaskCommand;
-    PostMouse(kCGEventMouseMoved, from, kCGMouseButtonLeft, cmd, 0, CGPointZero);
-    Pause(0.12);
-    PostMouse(kCGEventLeftMouseDown, from, kCGMouseButtonLeft, cmd, 1, CGPointZero);
-    Pause(0.15);
-    CGFloat dx = to.x - from.x;
-    int steps = MAX(8, (int)(fabs(dx) / 5));
-    CGPoint prev = from;
-    for (int s = 1; s <= steps; s++) {
-        CGPoint p = CGPointMake(from.x + dx * s / steps, from.y);
-        PostMouse(kCGEventLeftMouseDragged, p, kCGMouseButtonLeft, cmd, 0, CGPointMake(p.x - prev.x, 0));
-        prev = p;
-        Pause(0.012);
-    }
-    Pause(0.2);
-    PostMouse(kCGEventLeftMouseUp, to, kCGMouseButtonLeft, cmd, 1, CGPointZero);
-    Pause(0.35);
-}
-
+// Moving a status item needs a real Cmd-drag, and synthesizing one takes over the user's pointer.
+// MultiBit never does that: it validates the request and tells the user how to do it by hand.
 static NSString *MoveSync(OWMenuBarItem *item, OWSection section, OWMenuBarItem *before, OWMenuBarItem *after) {
-    if (!OWHasAccessibility()) return @"accessibility permission required";
     OWMenuBarItem *cur = FreshItem(item);
     if (!cur) return @"item no longer exists";
     if (!cur.movable) return @"item cannot be moved";
     if (cur.hiddenBySystem) return @"item is hidden by the system (no room left of the notch)";
     if (before && after && before.windowID == after.windowID) return @"before and after must differ";
     if ((before && before.windowID == cur.windowID) || (after && after.windowID == cur.windowID)) return @"cannot move an item relative to itself";
-
-    ExpandedByUs changed = {NO, NO};
-    NSString *failure = nil;
-    CGPoint saved = CursorPosition();
-    NSMutableArray<OWMenuBarItem *> *involved = [NSMutableArray arrayWithObject:cur];
-    if (before) [involved addObject:before];
-    if (after) [involved addObject:after];
-    BOOL needHidden = section != OWSectionVisible, needAH = section == OWSectionAlwaysHidden;
-    for (OWMenuBarItem *i in involved) {
-        needHidden |= i.section != OWSectionVisible;
-        needAH |= i.section == OWSectionAlwaysHidden;
-    }
-    if (needHidden && !OWSectionIsExpanded(OWSectionHidden)) { OWSetSectionExpanded(OWSectionHidden, YES, @"item move"); changed.hidden = YES; }
-    if (needAH && !OWSectionIsExpanded(OWSectionAlwaysHidden)) { OWSetSectionExpanded(OWSectionAlwaysHidden, YES, @"item move"); changed.ah = YES; }
-    if (changed.hidden || changed.ah) {
-        BOOL landed = PumpUntil(2.0, ^BOOL{
-            for (OWMenuBarItem *i in involved) if (!OnScreen(i)) return NO;
-            return YES;
-        });
-        if (!landed) failure = @"items did not become visible";
-    }
-
-    for (int attempt = 0; !failure && attempt < 3; attempt++) {
-        cur = RevealMenuBar(item);
-        if (!cur) { failure = @"menu bar did not appear"; break; }
-        OWMenuBarItem *b = before ? FreshItem(before) : nil, *a = after ? FreshItem(after) : nil;
-        if ((before && !b) || (after && !a)) { failure = @"target item no longer exists"; break; }
-        if (MoveSatisfied(cur, section, b, a)) break;
-        CGRect bf = b.frame, af = a.frame;
-        CGFloat x = 0;
-        NSString *err = nil;
-        if (!OWMoveTargetX(section, OWDividerFrame(OWSectionHidden), OWDividerFrame(OWSectionAlwaysHidden),
-                           b ? &bf : NULL, a ? &af : NULL, &x, &err)) { failure = err; break; }
-        CGPoint from = CGPointMake(CGRectGetMidX(cur.frame), CGRectGetMidY(cur.frame));
-        if (getenv("OW_ITEMS_DEBUG")) fprintf(stderr, "drag attempt %d from %.0f,%.0f to x=%.0f (cur %s)\n", attempt, from.x, from.y, x, NSStringFromRect(cur.frame).UTF8String);
-        Drag(from, CGPointMake(x, from.y));
-    }
-    if (!failure) {
-        OWMenuBarItem *res = FreshItem(item);
-        OWMenuBarItem *b = before ? FreshItem(before) : nil, *a = after ? FreshItem(after) : nil;
-        if (!res || !MoveSatisfied(res, section, b, a)) failure = @"move did not take effect";
-    }
-    CGWarpMouseCursorPosition(saved);
-    ExpandedByUs restore = changed;
-    if (changed.ah) OWSetSectionExpanded(OWSectionAlwaysHidden, NO, @"item move done");
-    if (restore.hidden) OWSetSectionExpanded(OWSectionHidden, NO, @"item move done");
-    InvalidateCache();
-    return failure;
-}
-
-void OWMoveItem(OWMenuBarItem *item, OWSection section, OWMenuBarItem *before, OWMenuBarItem *after,
-                void (^done)(NSString *)) {
-    dispatch_async(dispatch_get_main_queue(), ^{
-        NSString *err = kBusyError;
-        if (!gBusy) { gBusy = YES; err = MoveSync(item, section, before, after); gBusy = NO; }
-        if (done) done(err);
-    });
+    NSString *where = section == OWSectionVisible ? @"to the right of the MultiBit divider"
+        : section == OWSectionHidden ? @"between the MultiBit dividers"
+        : @"to the left of the second MultiBit divider";
+    NSString *name = cur.title.length ? cur.title : cur.owner;
+    return [NSString stringWithFormat:@"MultiBit never moves your mouse, so it cannot drag \"%@\" for you. "
+            "Hold Cmd and drag its icon in the menu bar %@.", name, where];
 }
 
 #pragma mark - Protocol

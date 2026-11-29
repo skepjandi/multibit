@@ -104,26 +104,3 @@ BOOL OWAXFrameMatchesWindow(CGRect ax, CGRect w) {
     CGRect inflated = CGRectInset(w, -3, -3);
     return CGRectContainsPoint(inflated, CGPointMake(CGRectGetMidX(ax), CGRectGetMidY(ax)));
 }
-
-BOOL OWMoveTargetX(OWSection section, CGRect hidden, CGRect alwaysHidden, const CGRect *before, const CGRect *after,
-                   CGFloat *outX, NSString **error) {
-    static const CGFloat margin = 8;
-    if (before) { *outX = CGRectGetMinX(*before) + 2; return YES; }
-    if (after) { *outX = CGRectGetMaxX(*after) - 2; return YES; }
-    switch (section) {
-        case OWSectionVisible:
-            if (!OWDividerPresent(hidden)) { *error = @"the hidden section is not available"; return NO; }
-            *outX = CGRectGetMaxX(hidden) + margin;
-            return YES;
-        case OWSectionHidden:
-            if (!OWDividerPresent(hidden)) { *error = @"the hidden section is not available"; return NO; }
-            *outX = CGRectGetMinX(hidden) - margin;
-            return YES;
-        case OWSectionAlwaysHidden:
-            if (!OWDividerPresent(alwaysHidden)) { *error = @"the always hidden section is not enabled"; return NO; }
-            *outX = CGRectGetMinX(alwaysHidden) - margin;
-            return YES;
-    }
-    *error = @"invalid section";
-    return NO;
-}

@@ -6,6 +6,21 @@ All notable fixes and feature changes to MultiBit are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/multibit/wiki) is the public-facing main wiki — architecture, protocol, module and platform docs. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR fixes belong here, not as new wiki pages.
 
+## 2026-11-29
+
+### feat(clipboard): Maccy-style quick-access popup (macOS)
+
+**What:** Shift+Cmd+C (default hotkey, `menubar.clipboard.toggle`) opens a native panel over the current app listing the clipboard history. Type to filter, Return or Cmd+1..9 pastes (copy + Cmd+V key event), Option+Return copies only, Cmd+P pins, Cmd+Delete removes. Never touches the pointer. Panel chrome moved to a shared `PanelKit` used by the search panel too. See `docs/wiki/clipboard.md`.
+
+**Not verified:** pasting into other apps needs Accessibility for the installed build and real keyboard input.
+
+### fix(menubar): never take over the pointer
+
+`menubar.item_image` no longer moves the pointer to reveal an auto-hidden bar, `menubar.click` uses AX
+press / show-menu only (no synthesized mouse click), and `menubar.move` no longer synthesizes a
+Cmd-drag: it validates the request and returns the instruction to Cmd-drag the item by hand. Removed
+the Quartz event synthesis and `OWMoveTargetX`.
+
 ## 2026-11-28
 
 ### fix(ui,core,platform,tiling): permissions that look missing, quit that does not quit, menu bar first visit, Spaces

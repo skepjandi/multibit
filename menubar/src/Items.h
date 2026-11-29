@@ -32,12 +32,9 @@ NSImage *_Nullable OWCaptureItemImage(OWMenuBarItem *item);
 NSImage *_Nullable OWCaptureItemImageWithReason(OWMenuBarItem *item, NSString *_Nullable *_Nullable reason);
 // {png_base64,width,height,scale} for menubar.item_image; nil with *error set on failure.
 NSDictionary *_Nullable OWItemImagePayload(OWMenuBarItem *item, NSString *_Nullable *_Nonnull error);
-// Reveals the item if needed, posts the click (Accessibility required), then restores state.
-// `done` is called on the main thread with nil on success.
+// Reveals the item if needed and performs its Accessibility press / show-menu action, then
+// restores state. Never moves the pointer. `done` is called on the main thread with nil on success.
 void OWClickItem(OWMenuBarItem *item, BOOL rightButton, void (^_Nullable done)(NSString *_Nullable error));
-// Cmd-drag the item to `section`, optionally before/after another item. Async; `done` on main.
-void OWMoveItem(OWMenuBarItem *item, OWSection section, OWMenuBarItem *_Nullable before,
-                OWMenuBarItem *_Nullable after, void (^_Nullable done)(NSString *_Nullable error));
 
 BOOL OWHasAccessibility(void);
 BOOL OWHasScreenRecording(void);
