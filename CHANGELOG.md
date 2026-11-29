@@ -6,6 +6,14 @@ All notable fixes and feature changes to MultiBit are documented here.
 >
 > **Wiki**: the [GitHub Wiki](https://github.com/skepjandi/multibit/wiki) is the public-facing main wiki — architecture, protocol, module and platform docs. Source-controlled editing surface is `docs/wiki/` in this repo; CI (`.github/workflows/sync-wiki.yml`) mirrors it to the GitHub Wiki on every merge to `main`. New single-PR fixes belong here, not as new wiki pages.
 
+## 2026-11-30
+
+### fix(ui): page content no longer overlaps the banners above it
+
+**What:** After switching pages, the page was moved to y = 0 by its fade-and-rise animation, so the permission and update banners drew on top of the page title. The rise is now a transform and the layout keeps the page below the banners.
+
+**Verified:** UI builds; QML tests pass. **Verified on screen:** Awake page under the permission banner no longer overlaps.
+
 ## 2026-11-29
 
 ### chore(release): 0.0.4
