@@ -27,7 +27,7 @@ cp live/build/multibit-live target/debug/    # the daemon looks next to its own 
 
 ```bash
 ./target/debug/multibitd           # daemon; Ctrl-C or SIGTERM to stop
-./target/debug/multibit ping       # CLI: {"version": "0.0.4"}
+./target/debug/multibit ping       # CLI: {"version": "0.0.5"}
 ./build-ui/multibit-ui             # QML UI; reconnects every 3 s if the daemon is down
 ```
 
