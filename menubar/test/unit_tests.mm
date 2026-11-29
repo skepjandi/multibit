@@ -4,6 +4,7 @@
 #import "LoginItem.h"
 #import "Registry.h"
 #import "Items.h"
+#import "ClipboardLogic.h"
 #import "Settings.h"
 #import "Spacing.h"
 
@@ -134,6 +135,13 @@ static void TestLoadSave(void) {
     [NSFileManager.defaultManager removeItemAtPath:dir error:nil];
 }
 
+static void TestClipboardLogic(void) {
+    CHECK([OWClipboardPreviewLine(@"  a\n\n\tb   c \n") isEqual:@"a b c"]);
+    CHECK([OWClipboardPreviewLine(@"\n\n") isEqual:@""]);
+    CHECK(OWClipboardQuickRow(@"1") == 0 && OWClipboardQuickRow(@"9") == 8);
+    CHECK(OWClipboardQuickRow(@"0") == -1 && OWClipboardQuickRow(@"p") == -1 && OWClipboardQuickRow(@"12") == -1);
+}
+
 int main(void) {
     @autoreleasepool {
         TestSettings();
@@ -141,6 +149,7 @@ int main(void) {
         TestSpacing();
         TestLoginPlist();
         TestLoadSave();
+        TestClipboardLogic();
     }
     if (failures) { fprintf(stderr, "%d check(s) failed\n", failures); return 1; }
     printf("ow-tests: all checks passed\n");

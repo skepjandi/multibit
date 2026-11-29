@@ -1,29 +1,13 @@
 #import <Cocoa/Cocoa.h>
 #import "SearchPanel.h"
 #import "Items.h"
+#import "PanelKit.h"
 #import "Registry.h"
 
 // Spotlight-style panel listing every menu bar item; typing filters, Return clicks the selection.
 // Look follows ui/DESIGN.md: graphite surface, one amber accent, mono letter-spaced captions.
 
 static const CGFloat kWidth = 640, kFieldH = 52, kRowH = 44, kMaxRows = 8;
-
-static NSColor *hex(uint32_t rgb, CGFloat a) {
-    return [NSColor colorWithSRGBRed:((rgb >> 16) & 255) / 255.0 green:((rgb >> 8) & 255) / 255.0
-                                blue:(rgb & 255) / 255.0 alpha:a];
-}
-static NSColor *amber(void) { return hex(0xffb224, 1); }
-static NSColor *warmWhite(void) { return hex(0xf2ede4, 1); }
-static NSColor *dimText(void) { return hex(0xf2ede4, 0.55); }
-
-static NSFont *monoFont(CGFloat size) {
-    NSFont *f = [NSFont fontWithName:@"IBMPlexMono" size:size];
-    return f ?: [NSFont monospacedSystemFontOfSize:size weight:NSFontWeightRegular];
-}
-static NSFont *sansFont(CGFloat size, NSFontWeight w) {
-    NSFont *f = [NSFont fontWithName:@"IBMPlexSans" size:size];
-    return f ?: [NSFont systemFontOfSize:size weight:w];
-}
 
 static NSString *sectionTag(OWSection s) {
     switch (s) {
@@ -35,17 +19,6 @@ static NSString *sectionTag(OWSection s) {
 }
 
 #pragma mark - Row
-
-@interface OWSearchRowView : NSTableRowView @end
-@implementation OWSearchRowView
-- (void)drawSelectionInRect:(NSRect)r {
-    NSRect b = NSInsetRect(self.bounds, 6, 1);
-    [hex(0xffb224, 0.12) setFill];
-    [[NSBezierPath bezierPathWithRoundedRect:b xRadius:4 yRadius:4] fill];
-    [amber() setFill];
-    NSRectFill(NSMakeRect(b.origin.x, b.origin.y + 6, 2, b.size.height - 12));
-}
-@end
 
 @interface OWSearchCell : NSView
 - (void)configureWithItem:(OWMenuBarItem *)item image:(nullable NSImage *)image;
@@ -94,26 +67,6 @@ static NSString *sectionTag(OWSection s) {
 }
 @end
 
-#pragma mark - Panel
-
-@interface OWSearchPanel : NSPanel
-@property (nonatomic, copy) void (^onKey)(NSEvent *e, BOOL *handled);
-@end
-@implementation OWSearchPanel
-- (BOOL)canBecomeKeyWindow { return YES; }
-- (BOOL)canBecomeMainWindow { return NO; }
-- (void)route:(NSEvent *)e handled:(BOOL *)h { if (self.onKey) self.onKey(e, h); }
-- (void)sendEvent:(NSEvent *)e {
-    BOOL handled = NO;
-    if (e.type == NSEventTypeKeyDown) [self route:e handled:&handled];
-    if (!handled) [super sendEvent:e];
-}
-- (BOOL)performKeyEquivalent:(NSEvent *)e {
-    BOOL handled = NO;
-    if (e.type == NSEventTypeKeyDown) [self route:e handled:&handled];
-    return handled ?: [super performKeyEquivalent:e];
-}
-@end
 
 #pragma mark - Controller
 
@@ -131,7 +84,7 @@ static NSString *sectionTag(OWSection s) {
 @end
 
 @implementation OWSearchController {
-    OWSearchPanel *_panel;
+    OWKeyPanel *_panel;
     NSTextField *_field;
     NSTableView *_table;
     NSScrollView *_scroll;
@@ -162,34 +115,11 @@ static NSString *sectionTag(OWSection s) {
 
 - (void)build {
     if (_panel) return;
-    _panel = [[OWSearchPanel alloc] initWithContentRect:NSMakeRect(0, 0, kWidth, kFieldH)
-        styleMask:NSWindowStyleMaskBorderless | NSWindowStyleMaskNonactivatingPanel
-        backing:NSBackingStoreBuffered defer:NO];
-    _panel.floatingPanel = YES;                  // before level: it resets the level
-    _panel.level = NSStatusWindowLevel;
-    _panel.opaque = NO;
-    _panel.backgroundColor = NSColor.clearColor;
-    _panel.hasShadow = YES;
-    _panel.hidesOnDeactivate = NO;
-    _panel.releasedWhenClosed = NO;
-    _panel.appearance = [NSAppearance appearanceNamed:NSAppearanceNameDarkAqua];
-    _panel.collectionBehavior = NSWindowCollectionBehaviorCanJoinAllSpaces |
-        NSWindowCollectionBehaviorFullScreenAuxiliary | NSWindowCollectionBehaviorIgnoresCycle;
+    NSVisualEffectView *fx = nil;
+    _panel = OWMakeGraphitePanel(kWidth, kFieldH, &fx);
     _panel.delegate = self;
     __weak OWSearchController *weak = self;
     _panel.onKey = ^(NSEvent *e, BOOL *handled) { *handled = [weak handleKey:e]; };
-
-    NSVisualEffectView *fx = [[NSVisualEffectView alloc] initWithFrame:NSMakeRect(0, 0, kWidth, kFieldH)];
-    fx.material = NSVisualEffectMaterialHUDWindow;
-    fx.blendingMode = NSVisualEffectBlendingModeBehindWindow;
-    fx.state = NSVisualEffectStateActive;
-    fx.wantsLayer = YES;
-    fx.layer.cornerRadius = 12;
-    fx.layer.masksToBounds = YES;
-    fx.layer.backgroundColor = hex(0x14151a, 0.93).CGColor;     // graphite tint over the blur
-    fx.layer.borderWidth = 0.5;
-    fx.layer.borderColor = hex(0xf2ede4, 0.16).CGColor;
-    _panel.contentView = fx;
 
     _field = [NSTextField new];
     _field.bordered = NO;
@@ -307,23 +237,16 @@ static BOOL itemMatches(OWMenuBarItem *it, NSString *q) {
 }
 
 - (void)placeOnMouseScreen {
-    NSScreen *screen = NSScreen.mainScreen ?: NSScreen.screens.firstObject;
-    NSPoint m = NSEvent.mouseLocation;
-    for (NSScreen *s in NSScreen.screens) {
-        NSRect f = s.frame;   // inclusive edges: the pointer sits on the top edge in the menu bar
-        if (m.x >= NSMinX(f) && m.x <= NSMaxX(f) && m.y >= NSMinY(f) && m.y <= NSMaxY(f)) screen = s;
-    }
-    NSRect sf = screen.frame;
     CGFloat h = _panel.frame.size.height;
-    CGFloat top = NSMaxY(sf) - sf.size.height * 0.22;
-    [_panel setFrame:NSMakeRect(NSMidX(sf) - kWidth / 2, top - h, kWidth, h) display:NO];
+    NSPoint o = OWPanelOriginOnMouseScreen(NSMakeSize(kWidth, h));
+    [_panel setFrame:NSMakeRect(o.x, o.y, kWidth, h) display:NO];
     [self layoutPanel];
 }
 
 #pragma mark Table
 
 - (NSInteger)numberOfRowsInTableView:(NSTableView *)t { return _results.count; }
-- (NSTableRowView *)tableView:(NSTableView *)t rowViewForRow:(NSInteger)row { return [OWSearchRowView new]; }
+- (NSTableRowView *)tableView:(NSTableView *)t rowViewForRow:(NSInteger)row { return [OWPanelRowView new]; }
 - (NSView *)tableView:(NSTableView *)t viewForTableColumn:(NSTableColumn *)c row:(NSInteger)row {
     OWSearchCell *cell = [t makeViewWithIdentifier:@"cell" owner:self];
     if (!cell) { cell = [[OWSearchCell alloc] initWithFrame:NSMakeRect(0, 0, kWidth, kRowH)]; cell.identifier = @"cell"; }

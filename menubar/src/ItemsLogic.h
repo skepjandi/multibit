@@ -49,9 +49,4 @@ BOOL OWHiddenByNotch(CGRect item, CGRect display, CGFloat notchRightEdge);
 // the (slightly inflated) window frame.
 BOOL OWAXFrameMatchesWindow(CGRect axFrame, CGRect windowFrame);
 
-// Cursor x at which a Cmd-drag of an item `itemWidth` wide should be released so that it lands
-// in `section`, or relative to a neighbour. Returns NO + error when the target is impossible.
-BOOL OWMoveTargetX(OWSection section, CGRect hiddenDivider, CGRect alwaysHiddenDivider, const CGRect *_Nullable before,
-                   const CGRect *_Nullable after, CGFloat *outX, NSString *_Nullable *_Nonnull error);
-
 NS_ASSUME_NONNULL_END

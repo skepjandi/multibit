@@ -162,8 +162,8 @@ ScrollView {
         rawItems = list ? Array.from(list) : []
         pruneImages()
     }
-    // Moves take a second or two (the helper replays a real drag); the list shows the result at
-    // once and snaps back with the error when the helper refuses.
+    // `menubar.move` never moves the pointer: the helper only validates and answers with an
+    // instruction (Cmd-drag by hand). The list shows the move at once and snaps back with that message.
     function moveItem(params) {
         if (moving)
             return

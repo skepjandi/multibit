@@ -85,19 +85,6 @@ static void testNotch(void) {
     CHECK(!OWHiddenByNotch(CGRectMake(-500, 0, 46, 24), d, 848));   // off-screen by a divider, not by the notch
 }
 
-static void testMoveTarget(void) {
-    CGRect hidden = R(900, 12), ah = R(600, 12), b = R(700, 30), a = R(750, 30);
-    CGFloat x = 0;
-    NSString *err = nil;
-    CHECK(OWMoveTargetX(OWSectionVisible, hidden, ah, NULL, NULL, &x, &err) && x > 912);
-    CHECK(OWMoveTargetX(OWSectionHidden, hidden, ah, NULL, NULL, &x, &err) && x < 900 && x > 612);
-    CHECK(OWMoveTargetX(OWSectionAlwaysHidden, hidden, ah, NULL, NULL, &x, &err) && x < 600);
-    CHECK(OWMoveTargetX(OWSectionHidden, hidden, ah, &b, NULL, &x, &err) && x > 700 && x < 715);
-    CHECK(OWMoveTargetX(OWSectionHidden, hidden, ah, NULL, &a, &x, &err) && x < 780 && x > 765);
-    CHECK(!OWMoveTargetX(OWSectionAlwaysHidden, hidden, CGRectZero, NULL, NULL, &x, &err) && [err containsString:@"always hidden"]);
-    CHECK(!OWMoveTargetX(OWSectionHidden, CGRectZero, CGRectZero, NULL, NULL, &x, &err) && [err containsString:@"hidden section"]);
-}
-
 int main(void) {
     @autoreleasepool {
         testClassification();
@@ -106,7 +93,6 @@ int main(void) {
         testMovable();
         testGeometry();
         testNotch();
-        testMoveTarget();
     }
     printf(failures ? "%d FAILURES\n" : "all items logic tests passed\n", failures);
     return failures ? 1 : 0;
