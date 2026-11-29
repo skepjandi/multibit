@@ -1,11 +1,11 @@
 # MultiBit UI design brief
 
-**Tone — instrument panel.** A dark rack-unit control surface: graphite ground, hairline borders,
+**Tone — instrument panel.** A dark rack-unit control surface: indigo-tinted graphite ground, hairline borders,
 square-ish corners (2 px), data first. Nothing decorative that is not also information.
 
-**Color.** `Theme.bg0..bg3` graphite surfaces, `Theme.line/line2` hairlines. Warm-white text
-(`Theme.text`), `Theme.dim`, `Theme.faint`. One accent, amber `#ffb224` (selection, the primary
-action, the live series). Status only: `ok` teal-green, `warn` orange, `bad` red. Never use the
+**Color.** `Theme.bg0..bg3` graphite surfaces with the logo's indigo cast (`Theme.brand` `#2b2a6f` marks the selected rail row), `Theme.line/line2` hairlines. Warm-white text
+(`Theme.text`), `Theme.dim`, `Theme.faint`. One accent, the logo's amber `#ffb547` (selection, the primary
+action, the live series). Status only: `ok` the logo's mint `#7cf0c8`, `warn` orange, `bad` red. Never use the
 accent for status and never use status colors for decoration.
 
 **Type.** IBM Plex Mono (SIL OFL 1.1, bundled) for every label, number, path and state word,
